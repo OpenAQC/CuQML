@@ -1,0 +1,34 @@
+name: 🚀 Feature Request
+description: Suggest an idea for this project 💡!
+labels: [enhancement]
+
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for helping us improve CuQML.
+
+  - type: checkboxes
+    attributes:
+      label: Required prerequisites
+      description: Make sure you've completed the following steps before submitting your feature request -- thank you!
+      options:
+        - label: Search the [issue tracker](https://github.com/OpenAQC/CuQML/issues) to check if your feature has already been mentioned or rejected in other issues.
+          required: true
+        - label: Check [docs/known-limits.md](https://github.com/OpenAQC/CuQML/blob/main/docs/known-limits.md), which lists what is not done and what to write instead.
+          required: true
+
+  - type: textarea
+    attributes:
+      label: Describe the feature
+    validations:
+      required: true
+
+  - type: textarea
+    attributes:
+      label: The need behind it
+      description: |
+        Who needs it, for what workload, and what CUDA-Q itself offers for it today.
+        CuQML adds only what CUDA-Q does not cover well, so a feature is built for a
+        workload that cannot be served today.
+    validations:
+      required: true

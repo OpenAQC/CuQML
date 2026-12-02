@@ -1,0 +1,6 @@
+scenario,n,batch,params,terms,path,plan cuTN,first call cuqml,fwd cuqml,fwd cuTN,fwd speedup,grad cuqml,grad cuTN,grad speedup,fwd cuqml 1 stream,fwd speedup 1 stream,grad cuqml 1 stream,grad speedup 1 stream,cuTN timed,max |dE|,max |dg|,spread,note
+hea,20,32,40,2,own,147,178,0.083,0.593,7.18x,0.278,1.535,5.53x,0.194,3.07x,0.696,2.21x,median,4.4e-16,2.8e-16,1.05x,-
+hea,40,32,80,2,own,847,61,0.099,1.335,13.43x,0.333,3.354,10.07x,0.296,4.52x,1.066,3.15x,median,4.4e-16,2.2e-16,1.03x,-
+hea,60,32,120,2,own,925,80,0.131,1.746,13.36x,0.402,4.500,11.18x,0.394,4.43x,1.422,3.16x,median,3.3e-16,2.8e-16,1.02x,-
+hea,80,32,160,2,own,1907,101,0.128,19.858,155.56x,0.415,755.730,1822.66x,0.488,40.68x,1.775,425.77x,median,7.8e-16,3.9e-16,1.02x,-
+hea,100,32,200,2,own,5665,124,0.129,1918.082,14867.14x,0.425,15.741,37.01x,0.585,3280.30x,2.127,7.40x,median,4.4e-16,2.2e-16,1.02x,term 1's backward on the other path (182.69 GiB more than is free)

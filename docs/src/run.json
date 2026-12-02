@@ -1,0 +1,1734 @@
+{
+ "schema": 1,
+ "complete": true,
+ "stamp": {
+  "commit": "010193914df48047eddbfe246b5f8c8453d1eedd",
+  "dirty": [],
+  "script_sha256": "338764b9f4e54196de9895984021a5ca241fca49d8b16c04be01d3834ac7813c",
+  "cuqml": "0.1.0",
+  "cudaq": "CUDA-Q Version amd64-cu13-0.16.0 (https://github.com/NVIDIA/cuda-quantum 62fce8b862302158e0119c65e3ce57538f3af048)",
+  "torch": "2.12.0+cu130",
+  "gpu": "NVIDIA GeForce RTX 5090, 32.5 of its 33.7 GB free as the run began"
+ },
+ "cells": [
+  {
+   "name": "helpers",
+   "table": true,
+   "stdout": "| helper | what it does |\n|---|---|\n| `cell(name, table=False)` | Open a cell: its lines of this file, what they print and the records they make. An exception nothing expected ends the cell as a failed record, and the run goes on. |\n| `use(target, option=None)` | Select a target, then seed it, in that order: `prb-seed-before-target` is the other. |\n| `reference(target, option=None)` | A `with` block on a CUDA-Q target of its own, seeded, where reference values are taken; afterwards the cuqml target it found is selected again. |\n| `bar(script, name, key=None)` | A bar of agreement, read with ast from a constant of that script of verify/ in the checkout and returned with where it was read. This file types no tolerance. |\n| `drawn(exact, shots)` | The bar for a mean of `shots` draws of +1 or -1 around CUDA-Q's `exact` value, computed by verify/tensornet.py's own `_within`. |\n| `check(id, what, got, ref, bar=None, against=None)` | Compare `got` with `ref`, the answer in the same run of the CUDA-Q target the cell last took reference values on, or of what `against` names: equal where `bar` is None, otherwise within `bar` -- one bar, or a list of them, one for each of `got`'s parts. A `ref` that is itself inside the bar fails: there a wrong answer would pass on its size. |\n| `tripwire(id, what, holds)` | State a fact of this run that CUDA-Q has no say in -- the page's own entries, torch's behaviour, cuqml against itself -- and fail the run if it does not hold. |\n| `refused(error, id)` | A table's cell for a call that raised where the refusal `id` is expected: that id. What was raised is kept, and the last cell fails unless it is what the record of that id holds. An error raised where none is expected, or one whose text does not name cuqml, is raised again. |\n| `said(call)` | The text of the exception `call` raises, on one line; None if it raises nothing. |\n| `refuse(id, call, says=())` | Make a call that must be refused, and show the exception's type, whether its text names cuqml, and the text. Fails if nothing is raised or a phrase of `says` is missing. |\n| `probe(id, call)` | Make a call whose outcome is not known ahead, and show it: what was raised, as `refuse` shows it, or what came back -- in the call's own words where it returns a sentence. Never fails. |\n| `child(id, source, must=None)` | Run `source` from a file of its own in a fresh interpreter and return its stdout. Under an `id`, show how it ended, with the last line of stderr if it failed; `must` is phrases that line must hold, as the last line of a Python exception: a child ended by a signal fails it. With no `id` the child is no record of its own, and has to end with status 0. |\n| `describe(value)` | What a call returned, in a few words: its type, and a tensor's shape, dtype, device and whether it requires grad. |\n",
+   "seconds": 0.0,
+   "records": [],
+   "source": "\"\"\"The one run behind cuqml-beside-cudaq.md: every number, message and code sample on it.\n\n    python3 sample.py\n\nOne process, one GPU. It prints as it goes and writes run.json beside itself after every\ncell, so a run that stops early leaves a record that says so. A cell is a `with cell(...)`\nblock at column 0, and a kernel is module-level, in the first cell that needs it. Exits\nnon-zero if any record is not ok.\n\"\"\"\nimport ast\nimport collections\nimport contextlib\nimport hashlib\nimport importlib.metadata\nimport inspect\nimport io\nimport itertools\nimport json\nimport pathlib\nimport signal\nimport subprocess\nimport sys\nimport tempfile\nimport textwrap\nimport time\nimport traceback\n\nimport cuqml  # before cudaq: `ref-import-order` is the other order\nimport cudaq\nimport numpy as np\nimport torch\n\nSEED, SHOTS = 20261113, 4000\nHERE = pathlib.Path(__file__).resolve()\nCHECKOUT = pathlib.Path(cuqml.__file__).resolve().parents[1]\nSOURCE = HERE.read_bytes()    # read once: the lines the cells show are the lines the stamp hashes\nLINES = SOURCE.decode().splitlines()\nRUN = {\"schema\": 1, \"complete\": False, \"stamp\": {}, \"cells\": []}\nCONFIGS = {\"cuqml-fp32\": (\"cuqml\", \"fp32\"), \"cuqml-fp64\": (\"cuqml\", \"fp64\"),\n           \"tn-fp32\": (\"cuqml-tensornet\", \"fp32\"), \"tn-fp64\": (\"cuqml-tensornet\", \"fp64\")}\nDTYPE = {\"fp32\": torch.float32, \"fp64\": torch.float64}\n_ON = []                      # the CUDA-Q target the open cell last took reference values on\n_MET = []                     # each refusal a table named by an id: that id, and what was raised\n\n\nclass _Tee(io.StringIO):\n    \"\"\"What a cell prints, kept as well as shown.\"\"\"\n\n    def write(self, text):\n        sys.__stdout__.write(text)\n        return super().write(text)\n\n\ndef _save():\n    (HERE.parent / \"run.json\").write_text(json.dumps(RUN, indent=1) + \"\\n\")\n\n\ndef _note(id, kind, ok, **more):\n    RUN[\"cells\"][-1][\"records\"].append({\"id\": id, \"kind\": kind, \"ok\": bool(ok), **more})\n\n\ndef _failed():\n    return [record[\"id\"] for entry in RUN[\"cells\"] for record in entry[\"records\"]\n            if not record[\"ok\"]]\n\n\ndef _say(mark, id, text):\n    \"\"\"One line about a record -- unless the cell's output is a table, which holds it.\"\"\"\n    if not RUN[\"cells\"][-1][\"table\"]:\n        print(f\"{mark:<4} {id}: {text}\")\n\n\ndef _raised(error):\n    \"\"\"An exception as a record holds it: its type as an `except` clause can name it -- a\n    builtin by its name, any other by its module and name, then the first builtin it derives\n    from -- its text on one line, and whether that names cuqml.\"\"\"\n    kind, message = type(error), \" \".join(str(error).split())\n    name = kind.__name__\n    if kind.__module__ != \"builtins\":\n        builtin = next(base for base in kind.__mro__ if base.__module__ == \"builtins\")\n        name = f\"{kind.__module__}.{kind.__qualname__} ({builtin.__name__})\"\n    return {\"exception\": name, \"message\": message, \"names_cuqml\": \"cuqml\" in message}\n\n\ndef _attempt(call):\n    \"\"\"What `call` returned, and what it raised as a record holds it; one of them is None.\"\"\"\n    try:\n        return call(), None\n    except Exception as error:  # noqa: BLE001 -- whatever is raised is what is shown\n        return None, _raised(error)\n\n\ndef _shown(raised):\n    return (f\"{raised['exception']}{', names cuqml' * raised['names_cuqml']}: \"\n            f\"{raised['message']}\")\n\n\ndef _values(result):\n    \"\"\"A result as an array: a tensor off the GPU, a cudaq.State's amplitudes, a list.\"\"\"\n    if isinstance(result, torch.Tensor):\n        return torch.as_tensor(result).detach().cpu().numpy()\n    if isinstance(result, (list, tuple)):\n        return np.array([_values(item) for item in result])\n    return np.asarray(result)\n\n\ndef _defined(script, name):\n    \"\"\"The top-level statement of that script of verify/ which defines `name`.\"\"\"\n    for node in ast.parse((CHECKOUT / \"verify\" / script).read_text()).body:\n        targets = [node] if isinstance(node, ast.FunctionDef) else getattr(node, \"targets\", [])\n        if name in [getattr(target, \"name\", getattr(target, \"id\", None)) for target in targets]:\n            return node\n    raise LookupError(f\"sample.py: verify/{script} defines no {name!r} at its top level\")\n\n\n@contextlib.contextmanager\ndef cell(name, table=False):\n    \"\"\"Open a cell: its lines of this file, what they print and the records they make. An\n    exception nothing expected ends the cell as a failed record, and the run goes on.\"\"\"\n    at = next(k for k, line in enumerate(LINES) if line.startswith(f'with cell(\"{name}\"'))\n    body = itertools.takewhile(lambda line: not line.strip() or line[0] == \" \", LINES[at + 1:])\n    lines = textwrap.dedent(\"\\n\".join(body)).strip().splitlines()\n    entry = {\"name\": name, \"table\": table, \"stdout\": \"\", \"seconds\": 0.0, \"records\": [],\n             \"source\": \"\\n\".join(([] if RUN[\"cells\"] else LINES[:at]) + lines) + \"\\n\"}\n    RUN[\"cells\"].append(entry)\n    _ON.clear()\n    shown, began = _Tee(), time.perf_counter()\n    try:\n        with contextlib.redirect_stdout(shown):\n            yield\n    except Exception as error:  # noqa: BLE001 -- whatever it is: the cell ends, not the run\n        traceback.print_exc()\n        _note(f\"cell-{name}\", \"tripwire\", False, **_raised(error))\n    entry[\"stdout\"], entry[\"seconds\"] = shown.getvalue(), round(time.perf_counter() - began, 2)\n    sys.__stdout__.flush()\n    _save()\n\n\ndef use(target, option=None):\n    \"\"\"Select a target, then seed it, in that order: `prb-seed-before-target` is the other.\"\"\"\n    cudaq.set_target(target, **({\"option\": option} if option else {}))\n    cudaq.set_random_seed(SEED)\n    if not target.startswith(\"cuqml\"):\n        _ON[:] = [f\"{target} {option or ''}\".strip()]\n\n\n@contextlib.contextmanager\ndef reference(target, option=None):\n    \"\"\"A `with` block on a CUDA-Q target of its own, seeded, where reference values are\n    taken; afterwards the cuqml target it found is selected again.\"\"\"\n    found = cudaq.get_target()\n    use(target, option)\n    try:\n        yield\n    finally:\n        use(found.name, found.get_precision().name)\n\n\ndef bar(script, name, key=None):\n    \"\"\"A bar of agreement, read with ast from a constant of that script of verify/ in the\n    checkout and returned with where it was read. This file types no tolerance.\"\"\"\n    value = ast.literal_eval(_defined(script, name).value)\n    where = f\"verify/{script} {name}\"\n    return (value, where) if key is None else (value[key], f\"{where}[{key!r}]\")\n\n\ndef drawn(exact, shots):\n    \"\"\"The bar for a mean of `shots` draws of +1 or -1 around CUDA-Q's `exact` value, computed\n    by verify/tensornet.py's own `_within`.\"\"\"\n    scope = {\"np\": np}\n    exec(compile(ast.Module([_defined(\"tensornet.py\", \"_within\")], []), \"_within\", \"exec\"),\n         scope)\n    limits = [scope[\"_within\"](np.zeros(shots), value)[1] for value in np.ravel(exact)]\n    return np.reshape(limits, np.shape(exact)), \"verify/tensornet.py _within\"\n\n\ndef check(id, what, got, ref, bar=None, against=None):\n    \"\"\"Compare `got` with `ref`, the answer in the same run of the CUDA-Q target the cell last\n    took reference values on, or of what `against` names: equal where `bar` is None, otherwise\n    within `bar` -- one bar, or a list of them, one for each of `got`'s parts. A `ref` that is\n    itself inside the bar fails: there a wrong answer would pass on its size.\"\"\"\n    if not (against or _ON):\n        raise LookupError(f\"sample.py: {id} compares with a reference, and names none\")\n    record = {\"what\": what, \"reference\": against or _ON[0]}\n    if bar is None:\n        ok = got == ref\n        text = (\"holds\" if ref is True else \"equal\") if ok else f\"{got!r} is not {ref!r}\"\n    else:\n        mine, theirs = _values(got), _values(ref)\n        if mine.shape != theirs.shape:\n            raise ValueError(f\"sample.py: {id} compares shapes {mine.shape}, {theirs.shape}\")\n        if isinstance(bar, list):\n            edge = (slice(None),) + (None,) * (mine.ndim - 1)\n            bar = np.array([limit for limit, _ in bar])[edge], \"; \".join(w for _, w in bar)\n        difference, limits = np.broadcast_arrays(np.abs(mine - theirs), bar[0])\n        worst, largest = np.argmax(difference / limits), float(np.abs(theirs).max())\n        record.update(difference=float(difference.flat[worst]), bar=float(limits.flat[worst]),\n                      bar_source=bar[1])\n        ok = record[\"difference\"] <= record[\"bar\"] and largest > limits.max()\n        text = (f\"{record['difference']:.1e} {'<=' if ok else '>'} {record['bar']:.0e}\"\n                if largest > limits.max() else\n                f\"decides nothing: CUDA-Q's largest value, {largest:.1e}, is inside the bar\")\n    _note(id, \"check\", ok, **record)\n    _say(\"ok\" if ok else \"FAIL\", id, f\"{what}: {text}\" + (f\" ({bar[1]})\" if bar else \"\"))\n    return text if ok else f\"FAIL {text}\"\n\n\ndef tripwire(id, what, holds):\n    \"\"\"State a fact of this run that CUDA-Q has no say in -- the page's own entries, torch's\n    behaviour, cuqml against itself -- and fail the run if it does not hold.\"\"\"\n    _note(id, \"tripwire\", holds, what=what)\n    _say(\"ok\" if holds else \"FAIL\", id, what)\n\n\ndef refused(error, id):\n    \"\"\"A table's cell for a call that raised where the refusal `id` is expected: that id. What\n    was raised is kept, and the last cell fails unless it is what the record of that id holds.\n    An error raised where none is expected, or one whose text does not name cuqml, is raised\n    again.\"\"\"\n    if id is None or \"cuqml\" not in str(error):\n        raise error\n    _MET.append((id, _raised(error)))\n    return f\"refused: `{id}`\"\n\n\ndef said(call):\n    \"\"\"The text of the exception `call` raises, on one line; None if it raises nothing.\"\"\"\n    return (_attempt(call)[1] or {}).get(\"message\")\n\n\ndef refuse(id, call, says=()):\n    \"\"\"Make a call that must be refused, and show the exception's type, whether its text\n    names cuqml, and the text. Fails if nothing is raised or a phrase of `says` is missing.\"\"\"\n    _, raised = _attempt(call)\n    missing = [phrase for phrase in says if phrase not in raised[\"message\"]] if raised else []\n    ok = bool(raised) and not missing\n    _note(id, \"refusal\", ok, **(raised or {\"what\": \"nothing was raised\"}))\n    _say(\"ok\" if ok else \"FAIL\", id, (_shown(raised) if raised else \"nothing was raised\")\n         + (f\" [does not say {missing}]\" if missing else \"\"))\n\n\ndef probe(id, call):\n    \"\"\"Make a call whose outcome is not known ahead, and show it: what was raised, as\n    `refuse` shows it, or what came back -- in the call's own words where it returns a\n    sentence. Never fails.\"\"\"\n    came, raised = _attempt(call)\n    what = (f\"raised {_shown(raised)}\" if raised else\n            f\"no error; {came if isinstance(came, str) else 'returned ' + describe(came)}\")\n    _note(id, \"probe\", True, **(raised or {\"what\": what}))\n    _say(\"\", id, what)\n\n\ndef child(id, source, must=None):\n    \"\"\"Run `source` from a file of its own in a fresh interpreter and return its stdout. Under\n    an `id`, show how it ended, with the last line of stderr if it failed; `must` is phrases\n    that line must hold, as the last line of a Python exception: a child ended by a signal\n    fails it. With no `id` the child is no record of its own, and has to end with status 0.\"\"\"\n    with tempfile.TemporaryDirectory() as folder:\n        path = pathlib.Path(folder, \"child.py\")\n        path.write_text(textwrap.dedent(source))\n        done = subprocess.run([sys.executable, str(path)], capture_output=True, text=True)\n    last = (done.stderr.strip().splitlines() or [\"\"])[-1]\n    ended = (f\"signal {signal.Signals(-done.returncode).name}\" if done.returncode < 0\n             else f\"exit status {done.returncode}\")\n    if id is None and done.returncode:\n        raise RuntimeError(f\"sample.py: a child that had to end with status 0 ended with \"\n                           f\"{ended}; stderr ends: {last}\")\n    if id is None:\n        return done.stdout\n    kind, _, text = last.partition(\": \")\n    raised = ({\"exception\": kind, \"message\": text, \"names_cuqml\": \"cuqml\" in text}\n              if done.returncode > 0 and kind.replace(\".\", \"\").isidentifier() else {})\n    ok = must is None or (bool(raised) and all(phrase in text for phrase in must))\n    _note(id, \"child\", ok, what=ended, **raised)\n    _say(\"\" if must is None else \"ok\" if ok else \"FAIL\", id,\n         ended + (f\"; stderr ends: {last}\" if done.returncode else \"\"))\n    return done.stdout\n\n\ndef describe(value):\n    \"\"\"What a call returned, in a few words: its type, and a tensor's shape, dtype, device\n    and whether it requires grad.\"\"\"\n    if isinstance(value, torch.Tensor):\n        text = (f\"{type(value).__name__} {tuple(value.shape)} {str(value.dtype)[6:]} on \"\n                f\"{value.device.type}\" + \", requires grad\" * value.requires_grad)\n        return text + (f\", {value.item():.6g}\" if value.dim() == 0 else \"\")\n    if isinstance(value, np.ndarray):\n        return f\"ndarray {value.shape} {value.dtype}\"\n    if isinstance(value, (list, tuple)) and value:\n        return f\"{type(value).__name__} of {len(value)} {type(value[0]).__name__}\"\n    if isinstance(value, (float, complex)):\n        return f\"{type(value).__name__} {value:.6g}\"\n    if value is None or isinstance(value, (bool, int, str)):\n        return repr(value)\n    return type(value).__name__\n\n\nVALUE = {\"cuqml-fp32\": bar(\"equivalence.py\", \"TOL\"), \"cuqml-fp64\": bar(\"fp64.py\", \"TOL\"),\n         \"tn-fp32\": bar(\"tensornet.py\", \"BAR\", \"fp32\"),\n         \"tn-fp64\": bar(\"tensornet.py\", \"BAR\", \"fp64\")}\nGRADIENT = bar(\"gradients.py\", \"TOL\")\n\nprint(\"| helper | what it does |\\n|---|---|\")\nfor name, helper in list(globals().items()):\n    if inspect.isfunction(helper) and helper.__module__ == __name__ and name[0] != \"_\":\n        print(f\"| `{name}{inspect.signature(helper)}` | \"\n              f\"{' '.join(inspect.getdoc(helper).split())} |\")\n"
+  },
+  {
+   "name": "stamp",
+   "table": true,
+   "stdout": "| | this run |\n|---|---|\n| commit | `010193914df48047eddbfe246b5f8c8453d1eedd` |\n| dirty | `nothing` |\n| script_sha256 | `338764b9f4e54196de9895984021a5ca241fca49d8b16c04be01d3834ac7813c` |\n| cuqml | `0.1.0` |\n| cudaq | `CUDA-Q Version amd64-cu13-0.16.0 (https://github.com/NVIDIA/cuda-quantum 62fce8b862302158e0119c65e3ce57538f3af048)` |\n| torch | `2.12.0+cu130` |\n| gpu | `NVIDIA GeForce RTX 5090, 32.5 of its 33.7 GB free as the run began` |\n",
+   "seconds": 0.08,
+   "records": [],
+   "source": "def git(*arguments):\n    \"\"\"What a read-only git command prints in the checkout cuqml was imported from.\"\"\"\n    try:\n        return subprocess.run([\"git\", \"-C\", str(CHECKOUT), *arguments], check=True,\n                              capture_output=True, text=True).stdout\n    except (OSError, subprocess.CalledProcessError) as error:\n        sys.exit(\"sample.py: the run is stamped with the commit of the checkout cuqml was \"\n                 f\"imported from, and `git {arguments[0]}` could not read it \"\n                 f\"({type(error).__name__}); nothing after this would be true of a commit\")\n\ndef checked_out():\n    \"\"\"The checkout's commit, and its tracked files that differ from that commit.\"\"\"\n    tracked = (\"cuqml\", \"verify\", \"benchmarks\", \"README.md\")\n    return {\"commit\": git(\"rev-parse\", \"HEAD\").strip(),\n            \"dirty\": [line[3:] for line in git(\"status\", \"--porcelain\",\n                                               \"--untracked-files=no\", \"--\", *tracked)\n                      .splitlines()]}\n\nfree, total = (amount / 1e9 for amount in torch.cuda.mem_get_info())\nRUN[\"stamp\"] = {\n    **checked_out(), \"script_sha256\": hashlib.sha256(SOURCE).hexdigest(),\n    \"cuqml\": importlib.metadata.version(\"cuqml\"), \"cudaq\": cudaq.__version__,\n    \"torch\": torch.__version__,\n    \"gpu\": f\"{torch.cuda.get_device_name(0)}, {free:.1f} of its {total:.1f} GB free as the \"\n           \"run began\"}\nprint(\"| | this run |\\n|---|---|\")\nfor key, value in RUN[\"stamp\"].items():\n    print(f\"| {key} | `{value or 'nothing'}` |\")\n"
+  },
+  {
+   "name": "example",
+   "table": false,
+   "stdout": "X: Tensor (8, 12) float32 on cuda | XB: Tensor (4, 12) float32 on cuda\n",
+   "seconds": 0.04,
+   "records": [],
+   "source": "@cudaq.kernel\ndef block(theta: list[float]):\n    q = cudaq.qvector(4)\n    for i in range(4):\n        ry(theta[i], q[i])                        # four inputs\n    for depth in range(2):\n        for i in range(3):\n            x.ctrl(q[i], q[i + 1])\n        for i in range(4):\n            rx(theta[4 + 4 * depth + i], q[i])    # then two layers of four weights\n\n@cudaq.kernel\ndef encode(xs: list[float], w: list[float], scale: float):\n    q = cudaq.qvector(4)\n    for i in range(4):\n        ry(scale * xs[i], q[i])                   # angles computed from the arguments\n    for i in range(3):\n        x.ctrl(q[i], q[i + 1])\n    for i in range(4):\n        rz(2.0 * w[i], q[i])\n        ry(np.sin(w[i]) * xs[i], q[i])\n\n@cudaq.kernel\ndef flag() -> bool:                               # a kernel that returns, as cudaq.run takes\n    q = cudaq.qubit()\n    x(q)\n    return mz(q)\n\ndef energy(theta):                                # <H> at one row, as cudaq.gradients takes\n    return cudaq.observe(block, H, theta).expectation()\n\nH = (cudaq.spin.z(0) * cudaq.spin.z(1) + 0.5 * cudaq.spin.x(2)\n     - 0.25 * cudaq.spin.y(1) * cudaq.spin.y(3))\nOBS = [cudaq.spin.z(k) for k in range(4)]\ntorch.manual_seed(SEED)\nX = 2 * torch.rand(8, 12, device=\"cuda\") - 1      # eight rows of twelve angles\nROWS = X.double().tolist()                        # the same rows, as cudaq.observe takes them\nBITS = [[np.pi * (k >> i & 1) for i in range(4)] + [0.0] * 8 for k in (1, 2, 5, 11)]\nXB = torch.tensor(BITS, device=\"cuda\")            # four rows of `block` with one outcome each\nprint(\"X:\", describe(X), \"| XB:\", describe(XB))\n"
+  },
+  {
+   "name": "surface",
+   "table": false,
+   "stdout": "dir(cuqml): ['TorchLayer', 'get_state_batch', 'observe_batch', 'sample_batch']\nok   chk-surface-names: the public names are the four this page has an entry for\ncuqml.TorchLayer(kernel, weight_shape: 'int | tuple[int, ...]', observables=None, *, amplitudes=None, init=None, diff_method: 'str' = 'adjoint', args: 'tuple' = ()) -> 'None'\ncuqml.get_state_batch(kernel, *args) -> 'torch.Tensor | BatchNetworkState'\ncuqml.observe_batch(kernel, hamiltonian, *args, shots_count: 'int' = 0, diff_method: 'str' = 'adjoint') -> 'torch.Tensor'\ncuqml.sample_batch(kernel, *args, shots_count: 'int' = 1000, explicit_measurements: 'bool' = False) -> 'torch.Tensor'\ncuqml.TorchLayer.forward(self, x: 'torch.Tensor') -> 'torch.Tensor'\nshots_count=0 is the default of cuqml.observe_batch\nshots_count=-1 is the default of cudaq.observe\nok   ref-absent-name: AttributeError, names cuqml: module 'cuqml' has no attribute 'run_batch'\nimportlib.metadata.version('cuqml'): 0.1.0\non cuqml: BatchState adds ['amplitude', 'amplitudes', 'to_numpy']\non cuqml: BatchSampleResult adds ['count', 'expectation', 'get_marginal_counts', 'most_probable']\non cuqml-tensornet: BatchNetworkState adds ['amplitude', 'amplitudes', 'to_numpy']\non cuqml-tensornet: BatchSampleResult adds ['count', 'expectation', 'get_marginal_counts', 'most_probable']\nok   chk-surface-accessors: the accessors found are the ones the entries cover\na layer holds: ['training', 'kernel', 'observables', 'amplitudes', 'diff_method', 'n_qubits'] and the parameters ['weights']\n",
+   "seconds": 0.36,
+   "records": [
+    {
+     "id": "chk-surface-names",
+     "kind": "tripwire",
+     "ok": true,
+     "what": "the public names are the four this page has an entry for"
+    },
+    {
+     "id": "ref-absent-name",
+     "kind": "refusal",
+     "ok": true,
+     "exception": "AttributeError",
+     "message": "module 'cuqml' has no attribute 'run_batch'",
+     "names_cuqml": true
+    },
+    {
+     "id": "chk-surface-accessors",
+     "kind": "tripwire",
+     "ok": true,
+     "what": "the accessors found are the ones the entries cover"
+    }
+   ],
+   "source": "print(\"dir(cuqml):\", dir(cuqml))\ntripwire(\"chk-surface-names\", \"the public names are the four this page has an entry for\",\n         dir(cuqml) == [\"TorchLayer\", \"get_state_batch\", \"observe_batch\", \"sample_batch\"])\nfor name in dir(cuqml):\n    print(f\"cuqml.{name}{inspect.signature(getattr(cuqml, name))}\")\nprint(f\"cuqml.TorchLayer.forward{inspect.signature(cuqml.TorchLayer.forward)}\")\nfor call in (cuqml.observe_batch, cudaq.observe):\n    default = inspect.signature(call).parameters[\"shots_count\"].default\n    print(f\"shots_count={default} is the default of {call.__module__.split('.')[0]}.\"\n          f\"{call.__name__}\")\nrefuse(\"ref-absent-name\", lambda: cuqml.run_batch, (\"cuqml\",))\nprint(\"importlib.metadata.version('cuqml'):\", importlib.metadata.version(\"cuqml\"))\naccessors = {}\nfor target in (\"cuqml\", \"cuqml-tensornet\"):\n    use(target)\n    for result in (cuqml.get_state_batch(block, X), cuqml.sample_batch(block, X)):\n        accessors[type(result).__name__] = sorted(\n            name for name, member in vars(type(result)).items()\n            if callable(member) and name[0] != \"_\")\n        print(f\"on {target}: {type(result).__name__} adds\",\n              accessors[type(result).__name__])\nstate, outcomes = [\"amplitude\", \"amplitudes\", \"to_numpy\"], [\n    \"count\", \"expectation\", \"get_marginal_counts\", \"most_probable\"]\ntripwire(\"chk-surface-accessors\", \"the accessors found are the ones the entries cover\",\n         accessors == {\"BatchState\": state, \"BatchSampleResult\": outcomes,\n                       \"BatchNetworkState\": state})\nlayer = cuqml.TorchLayer(block, (2, 4), OBS)\nprint(\"a layer holds:\", [name for name in vars(layer) if name[0] != \"_\"],\n      \"and the parameters\", [name for name, _ in layer.named_parameters()])\n"
+  },
+  {
+   "name": "targets",
+   "table": true,
+   "stdout": "| `cudaq.set_target(...)` | name | simulator | precision | `observe_batch` | `get_state_batch` | `sample_batch` | `TorchLayer` |\n|---|---|---|---|---|---|---|---|\n| `\"cuqml\"` | cuqml | cuqml_sv_fp32 | fp32 | Tensor (8,) float32 on cuda | BatchState (8, 16) complex64 on cuda | BatchSampleResult (8, 1000) int64 on cuda | Tensor (8, 4) float32 on cuda, requires grad |\n| `\"cuqml\", option=\"fp64\"` | cuqml | cuqml_sv_fp64 | fp64 | Tensor (8,) float64 on cuda | BatchState (8, 16) complex128 on cuda | BatchSampleResult (8, 1000) int64 on cuda | Tensor (8, 4) float64 on cuda, requires grad |\n| `\"cuqml-tensornet\"` | cuqml-tensornet | cuqml_tn_fp32 | fp32 | Tensor (8,) float32 on cuda | BatchNetworkState | BatchSampleResult (8, 1000) int64 on cuda | Tensor (8, 4) float32 on cuda, requires grad |\n| `\"cuqml-tensornet\", option=\"fp64\"` | cuqml-tensornet | cuqml_tn_fp64 | fp64 | Tensor (8,) float64 on cuda | BatchNetworkState | BatchSampleResult (8, 1000) int64 on cuda | Tensor (8, 4) float64 on cuda, requires grad |\n",
+   "seconds": 0.04,
+   "records": [],
+   "source": "print(\"| `cudaq.set_target(...)` | name | simulator | precision | `observe_batch` | \"\n      \"`get_state_batch` | `sample_batch` | `TorchLayer` |\\n\" + \"|---\" * 8 + \"|\")\nfor target, option in ((\"cuqml\", None), (\"cuqml\", \"fp64\"), (\"cuqml-tensornet\", None),\n                       (\"cuqml-tensornet\", \"fp64\")):\n    use(target, option)\n    active = cudaq.get_target()\n    rows = X.to(DTYPE[active.get_precision().name])\n    layer = cuqml.TorchLayer(block, (2, 4), OBS).to(rows)\n    results = [cuqml.observe_batch(block, H, rows), cuqml.get_state_batch(block, rows),\n               cuqml.sample_batch(block, rows), layer(rows[:, :4])]\n    print(f'| `\"{target}\"' + (f', option=\"{option}\"` | ' if option else \"` | \")\n          + \" | \".join([active.name, active.simulator, active.get_precision().name]\n                       + [describe(result) for result in results]) + \" |\")\n"
+  },
+  {
+   "name": "imports",
+   "table": false,
+   "stdout": "ok   ref-import-order: exit status 1; stderr ends: ImportError: cuqml: torch._dynamo cannot be imported after cudaq. It loads triton, and triton's LLVM on top of CUDA-Q's aborts the process. torch asks for it lazily -- constructing an optimiser is enough -- so import cuqml before cudaq, in a new process: that loads it while it is still safe.\nok   ref-import-unseen: exit status 1; stderr ends: ImportError: cuqml: torch._dynamo cannot be imported after cudaq. It loads triton, and triton's LLVM on top of CUDA-Q's aborts the process. torch asks for it lazily -- constructing an optimiser is enough -- so import cuqml before cudaq, in a new process: that loads it while it is still safe.\ncuqml first, the order that works, builds Adam\nthis script's own: import cuqml; import cudaq; import numpy as np; import torch\nok   chk-plain-no-import: cudaq.observe on cuqml, in a script that never imports cuqml, against the same script's on qpp-cpu: 4.5e-08 <= 2e-04 (verify/equivalence.py TOL)\n",
+   "seconds": 6.2,
+   "records": [
+    {
+     "id": "ref-import-order",
+     "kind": "child",
+     "ok": true,
+     "what": "exit status 1",
+     "exception": "ImportError",
+     "message": "cuqml: torch._dynamo cannot be imported after cudaq. It loads triton, and triton's LLVM on top of CUDA-Q's aborts the process. torch asks for it lazily -- constructing an optimiser is enough -- so import cuqml before cudaq, in a new process: that loads it while it is still safe.",
+     "names_cuqml": true
+    },
+    {
+     "id": "ref-import-unseen",
+     "kind": "child",
+     "ok": true,
+     "what": "exit status 1",
+     "exception": "ImportError",
+     "message": "cuqml: torch._dynamo cannot be imported after cudaq. It loads triton, and triton's LLVM on top of CUDA-Q's aborts the process. torch asks for it lazily -- constructing an optimiser is enough -- so import cuqml before cudaq, in a new process: that loads it while it is still safe.",
+     "names_cuqml": true
+    },
+    {
+     "id": "chk-plain-no-import",
+     "kind": "check",
+     "ok": true,
+     "what": "cudaq.observe on cuqml, in a script that never imports cuqml, against the same script's on qpp-cpu",
+     "reference": "qpp-cpu, in the same child",
+     "difference": 4.496806216280902e-08,
+     "bar": 0.0002,
+     "bar_source": "verify/equivalence.py TOL"
+    }
+   ],
+   "source": "OPTIMISER = \"torch.optim.Adam([torch.nn.Parameter(torch.zeros(1))])\"\nchild(\"ref-import-order\", f\"import cudaq, torch; import cuqml; {OPTIMISER}\", (\"cuqml\",))\nchild(\"ref-import-unseen\", f\"import cudaq; import cuqml; import torch; {OPTIMISER}\",\n      (\"cuqml\",))\nprint(\"cuqml first, the order that works, builds\", child(\n    None, f\"import cuqml; import cudaq, torch; print(type({OPTIMISER}).__name__)\").strip())\nprint(\"this script's own:\", \"; \".join(\n    line.split(\"  #\")[0] for line in LINES if line.startswith(\"import \")\n    and line.split()[1].split(\".\")[0] not in sys.stdlib_module_names))\nPLAIN = \"\"\"\n    import cudaq                                         # cuqml is never imported\n\n    @cudaq.kernel\n    def pair(theta: float):\n        q = cudaq.qvector(2)\n        ry(theta, q[0])\n        x.ctrl(q[0], q[1])\n\n    for target in (\"cuqml\", \"qpp-cpu\"):\n        cudaq.set_target(target)\n        print(cudaq.observe(pair, cudaq.spin.z(0) + cudaq.spin.x(1), 0.4).expectation())\"\"\"\non_cuqml, on_qpp = map(float, child(None, PLAIN).split())\ncheck(\"chk-plain-no-import\", \"cudaq.observe on cuqml, in a script that never imports \"\n      \"cuqml, against the same script's on qpp-cpu\", on_cuqml, on_qpp, VALUE[\"cuqml-fp32\"],\n      against=\"qpp-cpu, in the same child\")\n"
+  },
+  {
+   "name": "map",
+   "table": true,
+   "stdout": "| you have, run here on `qpp-cpu` | write instead | what each returned, the second on `cuqml` | largest difference on `cuqml` | on `cuqml-tensornet` | watch for |\n|---|---|---|---|---|---|\n| `[cudaq.observe(block, H, row).expectation() for row in ROWS]` | `cuqml.observe_batch(block, H, X)` | list of 8 float \u2192 Tensor (8,) float32 on cuda | 4.9e-07 <= 2e-04 | 1.4e-07 <= 1e-05 | \u2014 |\n| `cudaq.observe(block, OBS[0], ROWS[0], shots_count=SHOTS).expectation()` | `cuqml.observe_batch(block, OBS[0], X, shots_count=SHOTS)` | float 0.711 \u2192 Tensor (8,) float32 on cuda | \u2014 | \u2014 | `ref-shots-grad` |\n| `cudaq.gradients.ParameterShift().compute(ROWS[0], energy, energy(ROWS[0]))` | `torch.autograd.functional.jacobian(lambda x: cuqml.observe_batch(block, H, x), X[0])` | list of 12 float \u2192 Tensor (12,) float32 on cuda | 3.3e-07 <= 2e-03 | 3.0e-08 <= 2e-03 | `chk-two-term-off` |\n| `cudaq.optimizers.Adam()` | `torch.optim.Adam([torch.nn.Parameter(X[0])])` | Adam \u2192 Adam | \u2014 | \u2014 | \u2014 |\n| `[cudaq.get_state(block, row) for row in ROWS]` | `cuqml.get_state_batch(block, X)` | list of 8 State \u2192 BatchState (8, 16) complex64 on cuda | 2.2e-07 <= 2e-04 | returns a BatchNetworkState | `ref-tn-whole-state` |\n| `[cudaq.get_state(block, row).amplitude('0111') for row in ROWS]` | `cuqml.get_state_batch(block, X).amplitude('0111')` | list of 8 complex \u2192 Tensor (8,) complex64 on cuda | 2.9e-08 <= 2e-04 | 6.5e-08 <= 1e-05 | \u2014 |\n| `[list(cudaq.sample(block, row, shots_count=8)) for row in BITS]` | `cuqml.sample_batch(block, XB, shots_count=8)` | list of 4 list \u2192 BatchSampleResult (4, 8) int64 on cuda | equal | equal | `ref-sample-grad` |\n| `[cudaq.sample(block, row, shots_count=8).most_probable() for row in BITS]` | `cuqml.sample_batch(block, XB, shots_count=8).most_probable()` | list of 4 str \u2192 list of 4 str | equal | equal | \u2014 |\n| `cudaq.set_random_seed(SEED)` | `cudaq.set_random_seed(SEED)` | None \u2192 None | \u2014 | \u2014 | `prb-seed-before-target` |\n| `cudaq.set_target(\"nvidia\", option=\"fp64\")` | `cudaq.set_target(\"cuqml\", option=\"fp64\")` | nvidia at fp64 \u2192 cuqml at fp64 | \u2014 | \u2014 | `ref-layer-dtype` |\n| `cudaq.set_target(\"tensornet\")` | `cudaq.set_target(\"cuqml-tensornet\", option=\"fp64\")` | tensornet at fp64 \u2192 cuqml-tensornet at fp64 | \u2014 | \u2014 | `ref-layer-dtype` |\n| `cudaq.register_operation(\"hadamard\", np.array([1, 1, 1, -1]) / 2 ** 0.5)` | `cudaq.register_operation(\"hadamard\", np.array([1, 1, 1, -1]) / 2 ** 0.5)` | None \u2192 None | \u2014 | \u2014 | `ref-nonunitary` |\n| `cudaq.run(flag, shots_count=4)` | `cudaq.run(flag, shots_count=4)` | list of 4 bool \u2192 list of 4 bool | equal | refused: `ref-tn-run` | `ref-tn-run` |\n| `[[cudaq.observe(block, o, row[:4] + ROWS[0][4:]).expectation() for o in OBS] for row in ROWS[:2]]` | `cuqml.TorchLayer(block, (2, 4), OBS, init=lambda w: w.copy_(X[0, 4:].view(2, 4))).cuda()(X[:2, :4])` | list of 2 list \u2192 Tensor (2, 4) float32 on cuda, requires grad | 4.4e-07 <= 2e-04 | 9.8e-08 <= 1e-05 | `ref-layer-dtype` |\n",
+   "seconds": 0.43,
+   "records": [
+    {
+     "id": "chk-map-observe@cuqml-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "cuqml.observe_batch(block, H, X) against [cudaq.observe(block, H, row).expectation() for row in ROWS]",
+     "reference": "qpp-cpu",
+     "difference": 4.850696367908469e-07,
+     "bar": 0.0002,
+     "bar_source": "verify/equivalence.py TOL"
+    },
+    {
+     "id": "chk-map-observe@tn-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "cuqml.observe_batch(block, H, X) against [cudaq.observe(block, H, row).expectation() for row in ROWS]",
+     "reference": "qpp-cpu",
+     "difference": 1.3937587794998763e-07,
+     "bar": 1e-05,
+     "bar_source": "verify/tensornet.py BAR['fp32']"
+    },
+    {
+     "id": "chk-map-gradients@cuqml-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "torch.autograd.functional.jacobian(lambda x: cuqml.observe_batch(block, H, x), X[0]) against cudaq.gradients.ParameterShift().compute(ROWS[0], energy, energy(ROWS[0]))",
+     "reference": "qpp-cpu",
+     "difference": 3.3322552028813845e-07,
+     "bar": 0.002,
+     "bar_source": "verify/gradients.py TOL"
+    },
+    {
+     "id": "chk-map-gradients@tn-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "torch.autograd.functional.jacobian(lambda x: cuqml.observe_batch(block, H, x), X[0]) against cudaq.gradients.ParameterShift().compute(ROWS[0], energy, energy(ROWS[0]))",
+     "reference": "qpp-cpu",
+     "difference": 2.9802322387695312e-08,
+     "bar": 0.002,
+     "bar_source": "verify/gradients.py TOL"
+    },
+    {
+     "id": "chk-map-get-state@cuqml-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "cuqml.get_state_batch(block, X) against [cudaq.get_state(block, row) for row in ROWS]",
+     "reference": "qpp-cpu",
+     "difference": 2.1542288225764564e-07,
+     "bar": 0.0002,
+     "bar_source": "verify/equivalence.py TOL"
+    },
+    {
+     "id": "chk-map-state-accessors@cuqml-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "cuqml.get_state_batch(block, X).amplitude('0111') against [cudaq.get_state(block, row).amplitude('0111') for row in ROWS]",
+     "reference": "qpp-cpu",
+     "difference": 2.9433630632390158e-08,
+     "bar": 0.0002,
+     "bar_source": "verify/equivalence.py TOL"
+    },
+    {
+     "id": "chk-map-state-accessors@tn-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "cuqml.get_state_batch(block, X).amplitude('0111') against [cudaq.get_state(block, row).amplitude('0111') for row in ROWS]",
+     "reference": "qpp-cpu",
+     "difference": 6.540794808182538e-08,
+     "bar": 1e-05,
+     "bar_source": "verify/tensornet.py BAR['fp32']"
+    },
+    {
+     "id": "chk-map-sample@cuqml-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "cuqml.sample_batch(block, XB, shots_count=8) against [list(cudaq.sample(block, row, shots_count=8)) for row in BITS]",
+     "reference": "qpp-cpu"
+    },
+    {
+     "id": "chk-map-sample@tn-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "cuqml.sample_batch(block, XB, shots_count=8) against [list(cudaq.sample(block, row, shots_count=8)) for row in BITS]",
+     "reference": "qpp-cpu"
+    },
+    {
+     "id": "chk-map-sample-accessors@cuqml-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "cuqml.sample_batch(block, XB, shots_count=8).most_probable() against [cudaq.sample(block, row, shots_count=8).most_probable() for row in BITS]",
+     "reference": "qpp-cpu"
+    },
+    {
+     "id": "chk-map-sample-accessors@tn-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "cuqml.sample_batch(block, XB, shots_count=8).most_probable() against [cudaq.sample(block, row, shots_count=8).most_probable() for row in BITS]",
+     "reference": "qpp-cpu"
+    },
+    {
+     "id": "chk-map-run@cuqml-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "cudaq.run(flag, shots_count=4) against cudaq.run(flag, shots_count=4)",
+     "reference": "qpp-cpu"
+    },
+    {
+     "id": "chk-map-layer@cuqml-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "cuqml.TorchLayer(block, (2, 4), OBS, init=lambda w: w.copy_(X[0, 4:].view(2, 4))).cuda()(X[:2, :4]) against [[cudaq.observe(block, o, row[:4] + ROWS[0][4:]).expectation() for o in OBS] for row in ROWS[:2]]",
+     "reference": "qpp-cpu",
+     "difference": 4.3852670195132504e-07,
+     "bar": 0.0002,
+     "bar_source": "verify/equivalence.py TOL"
+    },
+    {
+     "id": "chk-map-layer@tn-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "cuqml.TorchLayer(block, (2, 4), OBS, init=lambda w: w.copy_(X[0, 4:].view(2, 4))).cuda()(X[:2, :4]) against [[cudaq.observe(block, o, row[:4] + ROWS[0][4:]).expectation() for o in OBS] for row in ROWS[:2]]",
+     "reference": "qpp-cpu",
+     "difference": 9.791510102719059e-08,
+     "bar": 1e-05,
+     "bar_source": "verify/tensornet.py BAR['fp32']"
+    }
+   ],
+   "source": "MAP = [  # the row; what you have; what to write instead; the bar, where both sides hold a\n    # value (\"equal\" where they are to be the same); the id of what to watch for there\n    (\"observe\", \"[cudaq.observe(block, H, row).expectation() for row in ROWS]\",\n     \"cuqml.observe_batch(block, H, X)\", VALUE, \"\"),\n    (\"shots\", \"cudaq.observe(block, OBS[0], ROWS[0], shots_count=SHOTS).expectation()\",\n     \"cuqml.observe_batch(block, OBS[0], X, shots_count=SHOTS)\", None, \"ref-shots-grad\"),\n    (\"gradients\",\n     \"cudaq.gradients.ParameterShift().compute(ROWS[0], energy, energy(ROWS[0]))\",\n     \"torch.autograd.functional.jacobian(\"\n     \"lambda x: cuqml.observe_batch(block, H, x), X[0])\", GRADIENT, \"chk-two-term-off\"),\n    (\"optimizers\", \"cudaq.optimizers.Adam()\",\n     \"torch.optim.Adam([torch.nn.Parameter(X[0])])\", None, \"\"),\n    (\"get-state\", \"[cudaq.get_state(block, row) for row in ROWS]\",\n     \"cuqml.get_state_batch(block, X)\", VALUE, \"ref-tn-whole-state\"),\n    (\"state-accessors\", \"[cudaq.get_state(block, row).amplitude('0111') for row in ROWS]\",\n     \"cuqml.get_state_batch(block, X).amplitude('0111')\", VALUE, \"\"),\n    (\"sample\", \"[list(cudaq.sample(block, row, shots_count=8)) for row in BITS]\",\n     \"cuqml.sample_batch(block, XB, shots_count=8)\", \"equal\", \"ref-sample-grad\"),\n    (\"sample-accessors\",\n     \"[cudaq.sample(block, row, shots_count=8).most_probable() for row in BITS]\",\n     \"cuqml.sample_batch(block, XB, shots_count=8).most_probable()\", \"equal\", \"\"),\n    (\"seed\", \"cudaq.set_random_seed(SEED)\", \"cudaq.set_random_seed(SEED)\", None,\n     \"prb-seed-before-target\"),\n    (\"target\", 'cudaq.set_target(\"nvidia\", option=\"fp64\")',\n     'cudaq.set_target(\"cuqml\", option=\"fp64\")', None, \"ref-layer-dtype\"),\n    (\"target-wide\", 'cudaq.set_target(\"tensornet\")',\n     'cudaq.set_target(\"cuqml-tensornet\", option=\"fp64\")', None, \"ref-layer-dtype\"),\n    (\"custom\", 'cudaq.register_operation(\"hadamard\", np.array([1, 1, 1, -1]) / 2 ** 0.5)',\n     'cudaq.register_operation(\"hadamard\", np.array([1, 1, 1, -1]) / 2 ** 0.5)', None,\n     \"ref-nonunitary\"),\n    (\"run\", \"cudaq.run(flag, shots_count=4)\", \"cudaq.run(flag, shots_count=4)\", \"equal\",\n     \"ref-tn-run\"),\n    (\"layer\", \"[[cudaq.observe(block, o, row[:4] + ROWS[0][4:]).expectation()\"\n     \" for o in OBS] for row in ROWS[:2]]\",\n     \"cuqml.TorchLayer(block, (2, 4), OBS, init=lambda w: w.copy_(X[0, 4:].view(2, 4)))\"\n     \".cuda()(X[:2, :4])\", VALUE, \"ref-layer-dtype\"),\n]\n\ndef selected(_):\n    \"\"\"What a `cudaq.set_target` left selected: the target, and its precision.\"\"\"\n    return f\"{cudaq.get_target().name} at {cudaq.get_target().get_precision().name}\"\n\nSHOWN = {\"target\": selected, \"target-wide\": selected}    # a row whose calls return nothing\nKEYS = {\"sample\": lambda out: [sorted({format(int(v), \"04b\") for v in row}) for row in out]}\nprint(\"| you have, run here on `qpp-cpu` | write instead | what each returned, the second \"\n      \"on `cuqml` | largest difference on `cuqml` | on `cuqml-tensornet` | watch for |\\n\"\n      + \"|---\" * 6 + \"|\")\nTOOK = {}                                         # the free memory a row's own call took\nfor name, have, write, held, watch in MAP:\n    show, read = SHOWN.get(name, describe), KEYS.get(name, lambda result: result)\n    use(\"qpp-cpu\")\n    before = torch.cuda.mem_get_info()[0]\n    theirs = eval(have)\n    TOOK[name] = before - torch.cuda.mem_get_info()[0]\n    returned, columns = [show(theirs)], []\n    for config in (\"cuqml-fp32\", \"tn-fp32\"):\n        use(*CONFIGS[config])\n        try:\n            mine = eval(write)                    # the call alone: nothing else is a refusal\n        except RuntimeError as error:\n            columns.append(refused(error, watch if config == \"tn-fp32\"\n                                   and watch.startswith(\"ref-tn-\") else None))\n            continue\n        returned.append(show(mine))\n        if held is None:\n            columns.append(\"\u2014\")\n        elif not isinstance(mine, (torch.Tensor, list)):\n            columns.append(f\"returns a {describe(mine)}\")\n        else:\n            columns.append(check(\n                f\"chk-map-{name}@{config}\", f\"{write} against {have}\", read(mine), theirs,\n                None if held == \"equal\" else held[config] if held is VALUE else held))\n    print(f\"| `{have}` | `{write}` | {returned[0]} \u2192 {returned[1]} | {columns[0]} | \"\n          f\"{columns[1]} | \" + (f\"`{watch}`\" if watch else \"\u2014\") + \" |\")\n"
+  },
+  {
+   "name": "tour",
+   "table": true,
+   "stdout": "| call | `cuqml` fp32 | `cuqml` fp64 | `cuqml-tensornet` fp32 | `cuqml-tensornet` fp64 |\n|---|---|---|---|---|\n| `cuqml.observe_batch(encode, H, xs, w, scale)` | 3.0e-07 <= 2e-04 | 4.4e-16 <= 1e-10 | 1.8e-07 <= 1e-05 | 4.4e-16 <= 1e-10 |\n| its gradient in `xs`, `w` and `scale`, by `.sum().backward()` | 9.4e-08 <= 2e-03 | 2.1e-09 <= 2e-03 | 9.5e-08 <= 2e-03 | 2.1e-09 <= 2e-03 |\n| the same with `diff_method='parameter-shift'` | 1.9e-07 <= 2e-03 | 2.1e-09 <= 2e-03 | 1.1e-07 <= 2e-03 | 2.1e-09 <= 2e-03 |\n| `cuqml.observe_batch(encode, OBS[0], xs, w, scale, shots_count=SHOTS)`, on identical rows | 2.1e-03 <= 2e-02 | 2.1e-03 <= 2e-02 | 2.1e-03 <= 2e-02 | 2.1e-03 <= 2e-02 |\n| `cuqml.get_state_batch(encode, xs, w, scale).to_numpy()` | 1.4e-07 <= 2e-04 | 1.1e-16 <= 1e-10 | refused: `ref-tn-whole-state` | refused: `ref-tn-whole-state` |\n| its `.amplitudes(['0111', '0000'])` | 1.4e-07 <= 2e-04 | 1.1e-16 <= 1e-10 | 1.1e-07 <= 1e-05 | 2.5e-16 <= 1e-10 |\n| a gradient in `xs` through those amplitudes | 2.1e-08 <= 2e-03 | 2.2e-10 <= 2e-03 | 5.6e-09 <= 2e-03 | 2.2e-10 <= 2e-03 |\n| `cuqml.sample_batch(encode, xs, w, scale, shots_count=SHOTS).expectation()` | 3.3e-02 <= 6e-02 | 1.1e-02 <= 6e-02 | 1.2e-02 <= 5e-02 | 2.6e-02 <= 6e-02 |\n| `cuqml.TorchLayer(block, (2, 4), OBS)(xs)` | 4.4e-07 <= 2e-04 | 3.9e-16 <= 1e-10 | 1.5e-07 <= 1e-05 | 4.4e-16 <= 1e-10 |\n| its gradient in `xs` and in the layer's weights | 7.4e-07 <= 2e-03 | 2.2e-15 <= 2e-03 | 2.2e-07 <= 2e-03 | 1.3e-15 <= 2e-03 |\n| `cuqml.TorchLayer(block, (2, 4), amplitudes=['0111', '0000'])(xs)` | 2.2e-07 <= 2e-04 | 4.2e-17 <= 1e-10 | 1.1e-07 <= 1e-05 | 1.1e-16 <= 1e-10 |\n| `cuqml.TorchLayer(block, (2, 4))(xs)` | 2.2e-07 <= 2e-04 | 1.1e-16 <= 1e-10 | refused: `ref-tn-layer-state` | refused: `ref-tn-layer-state` |\n| a second derivative of `cuqml.observe_batch(block, H, theta)` at fp64, by `torch.autograd.gradgradcheck` | \u2014 | refused: `ref-second-derivative` | \u2014 | holds |\n",
+   "seconds": 0.87,
+   "records": [
+    {
+     "id": "chk-tour-values@cuqml-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "`cuqml.observe_batch(encode, H, xs, w, scale)`",
+     "reference": "qpp-cpu",
+     "difference": 3.038657401255307e-07,
+     "bar": 0.0002,
+     "bar_source": "verify/equivalence.py TOL"
+    },
+    {
+     "id": "chk-tour-adjoint@cuqml-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "its gradient in `xs`, `w` and `scale`, by `.sum().backward()`",
+     "reference": "qpp-cpu",
+     "difference": 9.430552339040332e-08,
+     "bar": 0.002,
+     "bar_source": "verify/gradients.py TOL"
+    },
+    {
+     "id": "chk-tour-shift@cuqml-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "the same with `diff_method='parameter-shift'`",
+     "reference": "qpp-cpu",
+     "difference": 1.911630711504131e-07,
+     "bar": 0.002,
+     "bar_source": "verify/gradients.py TOL"
+    },
+    {
+     "id": "chk-tour-shots@cuqml-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "`cuqml.observe_batch(encode, OBS[0], xs, w, scale, shots_count=SHOTS)`, on identical rows",
+     "reference": "qpp-cpu",
+     "difference": 0.0021159174785111423,
+     "bar": 0.01837424488561666,
+     "bar_source": "verify/tensornet.py _within"
+    },
+    {
+     "id": "chk-tour-state@cuqml-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "`cuqml.get_state_batch(encode, xs, w, scale).to_numpy()`",
+     "reference": "qpp-cpu",
+     "difference": 1.3859012871830984e-07,
+     "bar": 0.0002,
+     "bar_source": "verify/equivalence.py TOL"
+    },
+    {
+     "id": "chk-tour-amplitudes@cuqml-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "its `.amplitudes(['0111', '0000'])`",
+     "reference": "qpp-cpu",
+     "difference": 1.3859012871830984e-07,
+     "bar": 0.0002,
+     "bar_source": "verify/equivalence.py TOL"
+    },
+    {
+     "id": "chk-tour-amplitude-gradient@cuqml-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "a gradient in `xs` through those amplitudes",
+     "reference": "qpp-cpu",
+     "difference": 2.0504953290867434e-08,
+     "bar": 0.002,
+     "bar_source": "verify/gradients.py TOL"
+    },
+    {
+     "id": "chk-tour-sample@cuqml-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "`cuqml.sample_batch(encode, xs, w, scale, shots_count=SHOTS).expectation()`",
+     "reference": "qpp-cpu",
+     "difference": 0.03291028044320499,
+     "bar": 0.06263937090328726,
+     "bar_source": "verify/tensornet.py _within"
+    },
+    {
+     "id": "chk-tour-layer@cuqml-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "`cuqml.TorchLayer(block, (2, 4), OBS)(xs)`",
+     "reference": "qpp-cpu",
+     "difference": 4.3852670195132504e-07,
+     "bar": 0.0002,
+     "bar_source": "verify/equivalence.py TOL"
+    },
+    {
+     "id": "chk-tour-layer-gradient@cuqml-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "its gradient in `xs` and in the layer's weights",
+     "reference": "qpp-cpu",
+     "difference": 7.374745356614198e-07,
+     "bar": 0.002,
+     "bar_source": "verify/gradients.py TOL"
+    },
+    {
+     "id": "chk-tour-layer-amplitudes@cuqml-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "`cuqml.TorchLayer(block, (2, 4), amplitudes=['0111', '0000'])(xs)`",
+     "reference": "qpp-cpu",
+     "difference": 2.1513102521630856e-07,
+     "bar": 0.0002,
+     "bar_source": "verify/equivalence.py TOL"
+    },
+    {
+     "id": "chk-tour-layer-state@cuqml-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "`cuqml.TorchLayer(block, (2, 4))(xs)`",
+     "reference": "qpp-cpu",
+     "difference": 2.1513102521630856e-07,
+     "bar": 0.0002,
+     "bar_source": "verify/equivalence.py TOL"
+    },
+    {
+     "id": "chk-tour-values@cuqml-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "`cuqml.observe_batch(encode, H, xs, w, scale)`",
+     "reference": "qpp-cpu",
+     "difference": 4.440892098500626e-16,
+     "bar": 1e-10,
+     "bar_source": "verify/fp64.py TOL"
+    },
+    {
+     "id": "chk-tour-adjoint@cuqml-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "its gradient in `xs`, `w` and `scale`, by `.sum().backward()`",
+     "reference": "qpp-cpu",
+     "difference": 2.1191883803339806e-09,
+     "bar": 0.002,
+     "bar_source": "verify/gradients.py TOL"
+    },
+    {
+     "id": "chk-tour-shift@cuqml-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "the same with `diff_method='parameter-shift'`",
+     "reference": "qpp-cpu",
+     "difference": 2.1191880472670732e-09,
+     "bar": 0.002,
+     "bar_source": "verify/gradients.py TOL"
+    },
+    {
+     "id": "chk-tour-shots@cuqml-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "`cuqml.observe_batch(encode, OBS[0], xs, w, scale, shots_count=SHOTS)`, on identical rows",
+     "reference": "qpp-cpu",
+     "difference": 0.0021160290584060215,
+     "bar": 0.01837424488561666,
+     "bar_source": "verify/tensornet.py _within"
+    },
+    {
+     "id": "chk-tour-state@cuqml-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "`cuqml.get_state_batch(encode, xs, w, scale).to_numpy()`",
+     "reference": "qpp-cpu",
+     "difference": 1.1102230246251565e-16,
+     "bar": 1e-10,
+     "bar_source": "verify/fp64.py TOL"
+    },
+    {
+     "id": "chk-tour-amplitudes@cuqml-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "its `.amplitudes(['0111', '0000'])`",
+     "reference": "qpp-cpu",
+     "difference": 1.1102230246251565e-16,
+     "bar": 1e-10,
+     "bar_source": "verify/fp64.py TOL"
+    },
+    {
+     "id": "chk-tour-amplitude-gradient@cuqml-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "a gradient in `xs` through those amplitudes",
+     "reference": "qpp-cpu",
+     "difference": 2.1540094707894752e-10,
+     "bar": 0.002,
+     "bar_source": "verify/gradients.py TOL"
+    },
+    {
+     "id": "chk-tour-sample@cuqml-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "`cuqml.sample_batch(encode, xs, w, scale, shots_count=SHOTS).expectation()`",
+     "reference": "qpp-cpu",
+     "difference": 0.010775760536990031,
+     "bar": 0.05605013063956599,
+     "bar_source": "verify/tensornet.py _within"
+    },
+    {
+     "id": "chk-tour-layer@cuqml-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "`cuqml.TorchLayer(block, (2, 4), OBS)(xs)`",
+     "reference": "qpp-cpu",
+     "difference": 3.885780586188048e-16,
+     "bar": 1e-10,
+     "bar_source": "verify/fp64.py TOL"
+    },
+    {
+     "id": "chk-tour-layer-gradient@cuqml-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "its gradient in `xs` and in the layer's weights",
+     "reference": "qpp-cpu",
+     "difference": 2.220446049250313e-15,
+     "bar": 0.002,
+     "bar_source": "verify/gradients.py TOL"
+    },
+    {
+     "id": "chk-tour-layer-amplitudes@cuqml-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "`cuqml.TorchLayer(block, (2, 4), amplitudes=['0111', '0000'])(xs)`",
+     "reference": "qpp-cpu",
+     "difference": 4.163336342344337e-17,
+     "bar": 1e-10,
+     "bar_source": "verify/fp64.py TOL"
+    },
+    {
+     "id": "chk-tour-layer-state@cuqml-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "`cuqml.TorchLayer(block, (2, 4))(xs)`",
+     "reference": "qpp-cpu",
+     "difference": 1.1102230246251565e-16,
+     "bar": 1e-10,
+     "bar_source": "verify/fp64.py TOL"
+    },
+    {
+     "id": "chk-tour-values@tn-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "`cuqml.observe_batch(encode, H, xs, w, scale)`",
+     "reference": "qpp-cpu",
+     "difference": 1.8465645057474944e-07,
+     "bar": 1e-05,
+     "bar_source": "verify/tensornet.py BAR['fp32']"
+    },
+    {
+     "id": "chk-tour-adjoint@tn-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "its gradient in `xs`, `w` and `scale`, by `.sum().backward()`",
+     "reference": "qpp-cpu",
+     "difference": 9.541578194216527e-08,
+     "bar": 0.002,
+     "bar_source": "verify/gradients.py TOL"
+    },
+    {
+     "id": "chk-tour-shift@tn-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "the same with `diff_method='parameter-shift'`",
+     "reference": "qpp-cpu",
+     "difference": 1.088421335282419e-07,
+     "bar": 0.002,
+     "bar_source": "verify/gradients.py TOL"
+    },
+    {
+     "id": "chk-tour-shots@tn-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "`cuqml.observe_batch(encode, OBS[0], xs, w, scale, shots_count=SHOTS)`, on identical rows",
+     "reference": "qpp-cpu",
+     "difference": 0.0021159174785111423,
+     "bar": 0.01837424488561666,
+     "bar_source": "verify/tensornet.py _within"
+    },
+    {
+     "id": "chk-tour-amplitudes@tn-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "its `.amplitudes(['0111', '0000'])`",
+     "reference": "qpp-cpu",
+     "difference": 1.086390913584994e-07,
+     "bar": 1e-05,
+     "bar_source": "verify/tensornet.py BAR['fp32']"
+    },
+    {
+     "id": "chk-tour-amplitude-gradient@tn-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "a gradient in `xs` through those amplitudes",
+     "reference": "qpp-cpu",
+     "difference": 5.6037920970197774e-09,
+     "bar": 0.002,
+     "bar_source": "verify/gradients.py TOL"
+    },
+    {
+     "id": "chk-tour-sample@tn-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "`cuqml.sample_batch(encode, xs, w, scale, shots_count=SHOTS).expectation()`",
+     "reference": "qpp-cpu",
+     "difference": 0.011769252478532888,
+     "bar": 0.052315372705832766,
+     "bar_source": "verify/tensornet.py _within"
+    },
+    {
+     "id": "chk-tour-layer@tn-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "`cuqml.TorchLayer(block, (2, 4), OBS)(xs)`",
+     "reference": "qpp-cpu",
+     "difference": 1.5047575385729317e-07,
+     "bar": 1e-05,
+     "bar_source": "verify/tensornet.py BAR['fp32']"
+    },
+    {
+     "id": "chk-tour-layer-gradient@tn-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "its gradient in `xs` and in the layer's weights",
+     "reference": "qpp-cpu",
+     "difference": 2.1619978074483015e-07,
+     "bar": 0.002,
+     "bar_source": "verify/gradients.py TOL"
+    },
+    {
+     "id": "chk-tour-layer-amplitudes@tn-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "`cuqml.TorchLayer(block, (2, 4), amplitudes=['0111', '0000'])(xs)`",
+     "reference": "qpp-cpu",
+     "difference": 1.0619405688139238e-07,
+     "bar": 1e-05,
+     "bar_source": "verify/tensornet.py BAR['fp32']"
+    },
+    {
+     "id": "chk-tour-values@tn-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "`cuqml.observe_batch(encode, H, xs, w, scale)`",
+     "reference": "qpp-cpu",
+     "difference": 4.440892098500626e-16,
+     "bar": 1e-10,
+     "bar_source": "verify/tensornet.py BAR['fp64']"
+    },
+    {
+     "id": "chk-tour-adjoint@tn-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "its gradient in `xs`, `w` and `scale`, by `.sum().backward()`",
+     "reference": "qpp-cpu",
+     "difference": 2.119188269311678e-09,
+     "bar": 0.002,
+     "bar_source": "verify/gradients.py TOL"
+    },
+    {
+     "id": "chk-tour-shift@tn-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "the same with `diff_method='parameter-shift'`",
+     "reference": "qpp-cpu",
+     "difference": 2.1191878252224683e-09,
+     "bar": 0.002,
+     "bar_source": "verify/gradients.py TOL"
+    },
+    {
+     "id": "chk-tour-shots@tn-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "`cuqml.observe_batch(encode, OBS[0], xs, w, scale, shots_count=SHOTS)`, on identical rows",
+     "reference": "qpp-cpu",
+     "difference": 0.0021160290584060215,
+     "bar": 0.01837424488561666,
+     "bar_source": "verify/tensornet.py _within"
+    },
+    {
+     "id": "chk-tour-amplitudes@tn-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "its `.amplitudes(['0111', '0000'])`",
+     "reference": "qpp-cpu",
+     "difference": 2.482534153247273e-16,
+     "bar": 1e-10,
+     "bar_source": "verify/tensornet.py BAR['fp64']"
+    },
+    {
+     "id": "chk-tour-amplitude-gradient@tn-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "a gradient in `xs` through those amplitudes",
+     "reference": "qpp-cpu",
+     "difference": 2.1540097483452314e-10,
+     "bar": 0.002,
+     "bar_source": "verify/gradients.py TOL"
+    },
+    {
+     "id": "chk-tour-sample@tn-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "`cuqml.sample_batch(encode, xs, w, scale, shots_count=SHOTS).expectation()`",
+     "reference": "qpp-cpu",
+     "difference": 0.02591031096078311,
+     "bar": 0.06263937090328726,
+     "bar_source": "verify/tensornet.py _within"
+    },
+    {
+     "id": "chk-tour-layer@tn-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "`cuqml.TorchLayer(block, (2, 4), OBS)(xs)`",
+     "reference": "qpp-cpu",
+     "difference": 4.440892098500626e-16,
+     "bar": 1e-10,
+     "bar_source": "verify/tensornet.py BAR['fp64']"
+    },
+    {
+     "id": "chk-tour-layer-gradient@tn-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "its gradient in `xs` and in the layer's weights",
+     "reference": "qpp-cpu",
+     "difference": 1.3322676295501878e-15,
+     "bar": 0.002,
+     "bar_source": "verify/gradients.py TOL"
+    },
+    {
+     "id": "chk-tour-layer-amplitudes@tn-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "`cuqml.TorchLayer(block, (2, 4), amplitudes=['0111', '0000'])(xs)`",
+     "reference": "qpp-cpu",
+     "difference": 1.1102230246251565e-16,
+     "bar": 1e-10,
+     "bar_source": "verify/tensornet.py BAR['fp64']"
+    },
+    {
+     "id": "chk-tour-second@tn-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "a second derivative of `cuqml.observe_batch(block, H, theta)` at fp64, by `torch.autograd.gradgradcheck`",
+     "reference": "torch.autograd.gradgradcheck"
+    }
+   ],
+   "source": "STATES, PARITY = [\"0111\", \"0000\"], OBS[0] * OBS[1] * OBS[2] * OBS[3]\nfixed = dict(init=lambda w: w.copy_(X[0, 4:].view(2, 4)))    # every layer, row 0's weights\nLAYERS = {\"layer\": cuqml.TorchLayer(block, (2, 4), OBS, **fixed),\n          \"layer-amplitudes\": cuqml.TorchLayer(block, (2, 4), amplitudes=STATES, **fixed),\n          \"layer-state\": cuqml.TorchLayer(block, (2, 4), **fixed)}\nREFUSED = {(\"state\", \"cuqml-tensornet\"): \"ref-tn-whole-state\",\n           (\"layer-state\", \"cuqml-tensornet\"): \"ref-tn-layer-state\",\n           (\"second\", \"cuqml\"): \"ref-second-derivative\"}\nuse(\"cuqml\")\nwith reference(\"qpp-cpu\"):                        # four rows; gradients on the first two\n    central, shift = cudaq.gradients.CentralDifference(), cudaq.gradients.ParameterShift()\n    flat = [row[:4] + ROWS[0][4:8] + [0.5] for row in ROWS[:4]]  # xs, then w, then scale\n    layered = [row[:4] + ROWS[0][4:] for row in ROWS[:4]]        # xs, then the weights\n\n    def split(v):\n        return v[:4], v[4:8], v[8]\n\n    def value(v):\n        return cudaq.observe(encode, H, *split(v)).expectation()\n\n    def weight(v):                                # the two states' probability, row 0\n        state = cudaq.get_state(encode, v, *split(flat[0])[1:])\n        return sum(abs(amplitude) ** 2 for amplitude in state.amplitudes(STATES))\n\n    def total(v):\n        return cudaq.observe(block, sum(OBS[1:], OBS[0]), v).expectation()\n\n    def as_torch(slopes):                         # each row's own xs, then what rows share\n        return np.concatenate([slopes[:, :4].ravel(), slopes[:, 4:].sum(0)])\n\n    encoded = [cudaq.get_state(encode, *split(v)) for v in flat]\n    states = [cudaq.get_state(block, v) for v in layered]\n    slope = as_torch(np.array([central.compute(v, value, value(v)) for v in flat[:2]]))\n    REF = {\n        \"values\": [value(v) for v in flat], \"adjoint\": slope, \"shift\": slope,\n        \"shots\": [cudaq.observe(encode, OBS[0], *split(flat[0])).expectation()] * 4,\n        \"state\": encoded,\n        \"amplitudes\": [state.amplitudes(STATES) for state in encoded],\n        \"amplitude-gradient\": central.compute(flat[0][:4], weight, weight(flat[0][:4])),\n        \"sample\": [cudaq.observe(encode, PARITY, *split(v)).expectation() for v in flat],\n        \"layer\": [[cudaq.observe(block, o, v).expectation() for o in OBS] for v in layered],\n        \"layer-gradient\": as_torch(np.array([shift.compute(v, total, total(v))\n                                             for v in layered[:2]])),\n        \"layer-amplitudes\": np.array([state.amplitudes(STATES) for state in states])\n        .view(float),\n        \"layer-state\": np.array([np.array(state) for state in states]).view(float),\n        \"second\": True,\n    }\n\ndef tour(config):\n    \"\"\"Every row of the tour on one configuration: its difference from CUDA-Q, or the id\n    of the refusal met there.\"\"\"\n    target, option = CONFIGS[config]\n    use(target, option)\n    kind = DTYPE[option]\n    xs, w, scale = X[:4, :4].to(kind), X[0, 4:8].to(kind), 0.5\n\n    def leaf(tensor):\n        return tensor.clone().requires_grad_()\n\n    def gradient(method):\n        leaves = [leaf(xs[:2]), leaf(w), torch.tensor(scale, dtype=kind, device=\"cuda\",\n                                                      requires_grad=True)]\n        cuqml.observe_batch(encode, H, *leaves, diff_method=method).sum().backward()\n        return torch.cat([each.grad.flatten() for each in leaves])\n\n    def amplitude_gradient():\n        inputs = leaf(xs)\n        psi = cuqml.get_state_batch(encode, inputs, w, scale)\n        psi.amplitudes(STATES).abs().pow(2).sum().backward()\n        return inputs.grad[0]\n\n    def layer(row):\n        return LAYERS[row].to(device=\"cuda\", dtype=kind)\n\n    def layer_gradient():\n        inputs, made = leaf(xs[:2]), layer(\"layer\")\n        made.zero_grad()\n        made(inputs).sum().backward()\n        return torch.cat([inputs.grad.flatten(), made.weights.grad.flatten()])\n\n    rows = {  # the row: its label in the table, what cuqml gave for it, the bar\n        \"values\": (\"`cuqml.observe_batch(encode, H, xs, w, scale)`\",\n                   lambda: cuqml.observe_batch(encode, H, xs, w, scale), VALUE[config]),\n        \"adjoint\": (\"its gradient in `xs`, `w` and `scale`, by `.sum().backward()`\",\n                    lambda: gradient(\"adjoint\"), GRADIENT),\n        \"shift\": (\"the same with `diff_method='parameter-shift'`\",\n                  lambda: gradient(\"parameter-shift\"), GRADIENT),\n        \"shots\": (\"`cuqml.observe_batch(encode, OBS[0], xs, w, scale, shots_count=SHOTS)`, \"\n                  \"on identical rows\",\n                  lambda: cuqml.observe_batch(encode, OBS[0], xs[:1].expand(4, 4), w, scale,\n                                              shots_count=SHOTS),\n                  drawn(REF[\"shots\"], SHOTS)),\n        \"state\": (\"`cuqml.get_state_batch(encode, xs, w, scale).to_numpy()`\",\n                  lambda: cuqml.get_state_batch(encode, xs, w, scale).to_numpy(),\n                  VALUE[config]),\n        \"amplitudes\": (f\"its `.amplitudes({STATES})`\",\n                       lambda: cuqml.get_state_batch(encode, xs, w, scale)\n                       .amplitudes(STATES), VALUE[config]),\n        \"amplitude-gradient\": (\"a gradient in `xs` through those amplitudes\",\n                               amplitude_gradient, GRADIENT),\n        \"sample\": (\"`cuqml.sample_batch(encode, xs, w, scale, shots_count=SHOTS)\"\n                   \".expectation()`\",\n                   lambda: cuqml.sample_batch(encode, xs, w, scale, shots_count=SHOTS)\n                   .expectation(), drawn(REF[\"sample\"], SHOTS)),\n        \"layer\": (\"`cuqml.TorchLayer(block, (2, 4), OBS)(xs)`\",\n                  lambda: layer(\"layer\")(xs), VALUE[config]),\n        \"layer-gradient\": (\"its gradient in `xs` and in the layer's weights\",\n                           layer_gradient, GRADIENT),\n        \"layer-amplitudes\": (f\"`cuqml.TorchLayer(block, (2, 4), amplitudes={STATES})(xs)`\",\n                             lambda: layer(\"layer-amplitudes\")(xs), VALUE[config]),\n        \"layer-state\": (\"`cuqml.TorchLayer(block, (2, 4))(xs)`\",\n                        lambda: layer(\"layer-state\")(xs), VALUE[config]),\n        \"second\": (\"a second derivative of `cuqml.observe_batch(block, H, theta)` at fp64, \"\n                   \"by `torch.autograd.gradgradcheck`\",\n                   lambda: torch.autograd.gradgradcheck(\n                       lambda theta: cuqml.observe_batch(block, H, theta),\n                       leaf(X[0].to(kind)), raise_exception=False), None),\n    }\n    column = {}\n    for row, (call, got, limit) in rows.items():\n        if row == \"second\" and option == \"fp32\":\n            column[call] = \"\u2014\"\n            continue\n        try:\n            mine = got()                          # the call alone: nothing else is a refusal\n        except RuntimeError as error:\n            column[call] = refused(error, REFUSED.get((row, target)))\n            continue\n        column[call] = check(\n            f\"chk-tour-{row}@{config}\", call, mine, REF[row], limit,\n            against=\"torch.autograd.gradgradcheck\" if row == \"second\" else None)\n    return column\n\ncolumns = [tour(config) for config in CONFIGS]\nprint(\"| call | \" + \" | \".join(f\"`{target}` {option}\" for target, option in CONFIGS.values())\n      + \" |\\n\" + \"|---\" * 5 + \"|\")\nfor call in columns[0]:\n    print(f\"| {call} | \" + \" | \".join(column[call] for column in columns) + \" |\")\n"
+  },
+  {
+   "name": "memory",
+   "table": false,
+   "stdout": "ok   ref-memory-width: torch.OutOfMemoryError (RuntimeError), names cuqml: cuqml.get_state_batch: 40 qubits x batch 2 needs about 52776.56 GB, and only 11.25 GB may be claimed, 70% of the 16.07 GB free or cached of 33.67 GB. cuqml does not spill to host memory (neither does the nvidia target by default), so reduce the qubit count: a smaller batch cannot help, one row alone needing about 26388.28 GB.\nfewer qubits: BatchState (2, 1048576) complex64 on cuda\nthe other target: Tensor (2, 2) complex64 on cuda\nfree at this moment: 16.0 of 33.7 GB; selecting CUDA-Q's `tensornet` in the cell `map` took 16.2 GB of the card\nok   ref-memory-batch: torch.OutOfMemoryError (RuntimeError), names cuqml: cuqml.get_state_batch: 20 qubits x batch 4014 needs about 101.02 GB, and only 11.25 GB may be claimed, 70% of the 16.07 GB free or cached of 33.67 GB. cuqml does not spill to host memory (neither does the nvidia target by default), so reduce the batch or the qubit count.\nthe 4014 rows, in 69 smaller batches: Tensor (4014,) float32 on cuda\nok   ref-memory-depth: torch.OutOfMemoryError (RuntimeError), names cuqml: cuqml.observe_batch: contracting this observable's 1 term(s) at batch 2 needs about 3.19e+15 GB for its largest term, and only 11.2 GB may be claimed, 70% of the 16.1 GB free or cached of 33.7 GB. cuqml-tensornet does not slice a contraction to fit, so reduce the circuit's depth around the terms: a smaller batch cannot help, its largest term needing about 1.6e+15 GB for one row.\na shallow circuit: Tensor (2,) float32 on cuda\n",
+   "seconds": 0.99,
+   "records": [
+    {
+     "id": "ref-memory-width",
+     "kind": "refusal",
+     "ok": true,
+     "exception": "torch.OutOfMemoryError (RuntimeError)",
+     "message": "cuqml.get_state_batch: 40 qubits x batch 2 needs about 52776.56 GB, and only 11.25 GB may be claimed, 70% of the 16.07 GB free or cached of 33.67 GB. cuqml does not spill to host memory (neither does the nvidia target by default), so reduce the qubit count: a smaller batch cannot help, one row alone needing about 26388.28 GB.",
+     "names_cuqml": true
+    },
+    {
+     "id": "ref-memory-batch",
+     "kind": "refusal",
+     "ok": true,
+     "exception": "torch.OutOfMemoryError (RuntimeError)",
+     "message": "cuqml.get_state_batch: 20 qubits x batch 4014 needs about 101.02 GB, and only 11.25 GB may be claimed, 70% of the 16.07 GB free or cached of 33.67 GB. cuqml does not spill to host memory (neither does the nvidia target by default), so reduce the batch or the qubit count.",
+     "names_cuqml": true
+    },
+    {
+     "id": "ref-memory-depth",
+     "kind": "refusal",
+     "ok": true,
+     "exception": "torch.OutOfMemoryError (RuntimeError)",
+     "message": "cuqml.observe_batch: contracting this observable's 1 term(s) at batch 2 needs about 3.19e+15 GB for its largest term, and only 11.2 GB may be claimed, 70% of the 16.1 GB free or cached of 33.7 GB. cuqml-tensornet does not slice a contraction to fit, so reduce the circuit's depth around the terms: a smaller batch cannot help, its largest term needing about 1.6e+15 GB for one row.",
+     "names_cuqml": true
+    }
+   ],
+   "source": "@cudaq.kernel\ndef wide(theta: list[float]):                     # 40 qubits: 40 inputs, then 40 weights\n    q = cudaq.qvector(40)\n    for i in range(40):\n        ry(theta[i], q[i])\n        rz(theta[40 + i], q[i])\n    for i in range(39):\n        x.ctrl(q[i], q[i + 1])\n\n@cudaq.kernel\ndef mid(theta: list[float]):                      # 20 qubits\n    q = cudaq.qvector(20)\n    for i in range(20):\n        ry(theta[i], q[i])\n    for i in range(19):\n        x.ctrl(q[i], q[i + 1])\n\n@cudaq.kernel\ndef brick(theta: list[float]):                    # 60 qubits, 60 layers deep\n    q = cudaq.qvector(60)\n    for depth in range(60):\n        for i in range(60):\n            ry(theta[i], q[i])\n        for i in range(depth % 2, 59, 2):\n            x.ctrl(q[i], q[i + 1])\n\nuse(\"cuqml\")\nXW = 2 * torch.rand(2, 80, device=\"cuda\") - 1\nrefuse(\"ref-memory-width\", lambda: cuqml.get_state_batch(wide, XW),\n       (\"cuqml\", \"qubit count\"))\nprint(\"fewer qubits:\", describe(cuqml.get_state_batch(mid, XW[:, :20])))\nuse(\"cuqml-tensornet\")                            # or the same width on the other target\nprint(\"the other target:\", describe(\n    cuqml.get_state_batch(wide, XW).amplitudes([\"0\" * 40, \"1\" * 40])))\nuse(\"cuqml\")\nfree, total = torch.cuda.mem_get_info()           # bytes, at this moment\nprint(f\"free at this moment: {free / 1e9:.1f} of {total / 1e9:.1f} GB; selecting CUDA-Q's \"\n      f\"`tensornet` in the cell `map` took {TOOK['target-wide'] / 1e9:.1f} GB of the card\")\nstate = torch.complex64.itemsize * 2 ** 20        # the bytes of one 20-qubit state\nXM = torch.zeros(1 + total // state, 20, device=\"cuda\")    # more than the whole card holds\nrefuse(\"ref-memory-batch\", lambda: cuqml.get_state_batch(mid, XM),\n       (\"cuqml\", \"reduce the batch\"))\nparts = XM.split(max(1, free // 32 // state))     # a thirty-second of what is free, a part\nprint(f\"the {len(XM)} rows, in {len(parts)} smaller batches:\", describe(torch.cat(\n    [cuqml.get_state_batch(mid, part).amplitude(\"0\" * 20).abs() ** 2 for part in parts])))\nuse(\"cuqml-tensornet\")\nrefuse(\"ref-memory-depth\", lambda: cuqml.observe_batch(brick, cudaq.spin.z(30), XW[:, :60]),\n       (\"cuqml\", \"depth\"))\nprint(\"a shallow circuit:\", describe(cuqml.observe_batch(wide, cudaq.spin.z(30), XW)))\n"
+  },
+  {
+   "name": "arguments",
+   "table": false,
+   "stdout": "xs (8, 4), w (4,), scale float 0.5: Tensor (8,) float32 on cuda\nxs (8, 4), w (4,), scale Tensor () float32 on cuda, 0.5: Tensor (8,) float32 on cuda\nxs (8, 4), w (4,), scale Tensor (8,) float32 on cuda: Tensor (8,) float32 on cuda\nxs (4,), no batch axis: Tensor () float32 on cuda, 0.821973\nok   chk-arguments-values: eight rows against cudaq.observe, row by row: 3.0e-07 <= 2e-04 (verify/equivalence.py TOL)\nok   chk-arguments-shared: the gradient of w, shared by two rows, against CentralDifference summed over them: 9.4e-08 <= 2e-03 (verify/gradients.py TOL)\nok   chk-arguments-fixed: the int n=4, one value for every row, beside eight rows against cudaq.observe, row by row: 2.4e-07 <= 2e-04 (verify/equivalence.py TOL)\n     prb-one-vector: no error; X[:, 0], of shape (8,), is one row of eight angles and not eight rows: Tensor () float32 on cuda, 0.767516\n     prb-unread-columns: no error; xs with twice the columns encode reads: the largest gradient of the unread ones is 0.0\n     prb-integer-in-float-slot: no error; a last positional 100 is scale, the kernel's float argument, and no shot count: equal to scale=100.0, True\nok   ref-wrong-target: RuntimeError, names cuqml: cuqml's torch surface runs on the cuqml and cuqml-tensornet targets, but the active target is 'qpp-cpu' ('qpp'). Call cudaq.set_target(\"cuqml\").\nok   ref-kernel-argument-type: TypeError, names cuqml: cuqml.observe_batch: argument 0 of kernel 'sized' is int, a fixed argument: one value for every row, the circuit captured at it, and no gradient. It takes one plain value, as cudaq.observe takes it; got a torch.Tensor, which is not converted. Pass its value, t.item() or t.tolist(); for a value per row, call once per value with the rows that share it.\nok   ref-angle-arithmetic: ValueError, names cuqml: cuqml: kernel 'ceil_angle' computes the angle of at least one gate from its arguments, and that arithmetic could not be lifted into torch: the angle of parametric gate 0 is computed through 'math.ceil', which has no translation into torch here. Compute it in torch instead and pass the result in, where it stays differentiable.\nthe arithmetic in torch: Tensor (8,) float32 on cuda\n     prb-cpu-tensor: exit status 1; stderr ends: ValueError: cuqml.observe_batch: the engine runs on the GPU, so it takes CUDA tensors, torch.float32 at this target's precision; got a cpu tensor. Move it with .cuda(), or create it with device=\"cuda\".\n",
+   "seconds": 2.31,
+   "records": [
+    {
+     "id": "chk-arguments-values",
+     "kind": "check",
+     "ok": true,
+     "what": "eight rows against cudaq.observe, row by row",
+     "reference": "qpp-cpu",
+     "difference": 3.038657401255307e-07,
+     "bar": 0.0002,
+     "bar_source": "verify/equivalence.py TOL"
+    },
+    {
+     "id": "chk-arguments-shared",
+     "kind": "check",
+     "ok": true,
+     "what": "the gradient of w, shared by two rows, against CentralDifference summed over them",
+     "reference": "qpp-cpu",
+     "difference": 9.430552339040332e-08,
+     "bar": 0.002,
+     "bar_source": "verify/gradients.py TOL"
+    },
+    {
+     "id": "chk-arguments-fixed",
+     "kind": "check",
+     "ok": true,
+     "what": "the int n=4, one value for every row, beside eight rows against cudaq.observe, row by row",
+     "reference": "qpp-cpu",
+     "difference": 2.398401570680164e-07,
+     "bar": 0.0002,
+     "bar_source": "verify/equivalence.py TOL"
+    },
+    {
+     "id": "prb-one-vector",
+     "kind": "probe",
+     "ok": true,
+     "what": "no error; X[:, 0], of shape (8,), is one row of eight angles and not eight rows: Tensor () float32 on cuda, 0.767516"
+    },
+    {
+     "id": "prb-unread-columns",
+     "kind": "probe",
+     "ok": true,
+     "what": "no error; xs with twice the columns encode reads: the largest gradient of the unread ones is 0.0"
+    },
+    {
+     "id": "prb-integer-in-float-slot",
+     "kind": "probe",
+     "ok": true,
+     "what": "no error; a last positional 100 is scale, the kernel's float argument, and no shot count: equal to scale=100.0, True"
+    },
+    {
+     "id": "ref-wrong-target",
+     "kind": "refusal",
+     "ok": true,
+     "exception": "RuntimeError",
+     "message": "cuqml's torch surface runs on the cuqml and cuqml-tensornet targets, but the active target is 'qpp-cpu' ('qpp'). Call cudaq.set_target(\"cuqml\").",
+     "names_cuqml": true
+    },
+    {
+     "id": "ref-kernel-argument-type",
+     "kind": "refusal",
+     "ok": true,
+     "exception": "TypeError",
+     "message": "cuqml.observe_batch: argument 0 of kernel 'sized' is int, a fixed argument: one value for every row, the circuit captured at it, and no gradient. It takes one plain value, as cudaq.observe takes it; got a torch.Tensor, which is not converted. Pass its value, t.item() or t.tolist(); for a value per row, call once per value with the rows that share it.",
+     "names_cuqml": true
+    },
+    {
+     "id": "ref-angle-arithmetic",
+     "kind": "refusal",
+     "ok": true,
+     "exception": "ValueError",
+     "message": "cuqml: kernel 'ceil_angle' computes the angle of at least one gate from its arguments, and that arithmetic could not be lifted into torch: the angle of parametric gate 0 is computed through 'math.ceil', which has no translation into torch here. Compute it in torch instead and pass the result in, where it stays differentiable.",
+     "names_cuqml": true
+    },
+    {
+     "id": "prb-cpu-tensor",
+     "kind": "child",
+     "ok": true,
+     "what": "exit status 1",
+     "exception": "ValueError",
+     "message": "cuqml.observe_batch: the engine runs on the GPU, so it takes CUDA tensors, torch.float32 at this target's precision; got a cpu tensor. Move it with .cuda(), or create it with device=\"cuda\".",
+     "names_cuqml": true
+    }
+   ],
+   "source": "@cudaq.kernel\ndef sized(n: int, theta: list[float]):\n    q = cudaq.qvector(n)\n    for i in range(n):\n        ry(theta[i], q[i])\n    for i in range(n - 1):\n        x.ctrl(q[i], q[i + 1])\n\n@cudaq.kernel\ndef ceil_angle(theta: list[float]):               # a step: an angle with no derivative\n    q = cudaq.qubit()\n    ry(np.ceil(theta[0] / 4.0), q)\n\nuse(\"cuqml\")\nxs, w = X[:, :4], X[0, 4:8]                       # eight rows of data, one row of weights\nfor scale in (0.5, torch.tensor(0.5, device=\"cuda\"), torch.full((8,), 0.5, device=\"cuda\")):\n    print(f\"xs (8, 4), w (4,), scale {describe(scale)}:\",\n          describe(cuqml.observe_batch(encode, H, xs, w, scale)))\nprint(\"xs (4,), no batch axis:\", describe(cuqml.observe_batch(encode, H, xs[0], w, 0.5)))\nshared = w.clone().requires_grad_()\ncuqml.observe_batch(encode, H, xs[:2], shared, 0.5).sum().backward()\nwith reference(\"qpp-cpu\"):\n    central, weights = cudaq.gradients.CentralDifference(), ROWS[0][4:8]\n    exact = [cudaq.observe(encode, H, row[:4], weights, 0.5).expectation() for row in ROWS]\n    costs = [lambda v, row=row: cudaq.observe(encode, H, row[:4], v, 0.5).expectation()\n             for row in ROWS[:2]]\n    summed = sum(np.array(central.compute(weights, cost, cost(weights))) for cost in costs)\n    sizes = [cudaq.observe(sized, H, 4, row[:4]).expectation() for row in ROWS]\ncheck(\"chk-arguments-values\", \"eight rows against cudaq.observe, row by row\",\n      cuqml.observe_batch(encode, H, xs, w, 0.5), exact, VALUE[\"cuqml-fp32\"])\ncheck(\"chk-arguments-shared\", \"the gradient of w, shared by two rows, against \"\n      \"CentralDifference summed over them\", shared.grad, summed, GRADIENT)\ncheck(\"chk-arguments-fixed\", \"the int n=4, one value for every row, beside eight rows \"\n      \"against cudaq.observe, row by row\", cuqml.observe_batch(sized, H, 4, xs), sizes,\n      VALUE[\"cuqml-fp32\"])\nprobe(\"prb-one-vector\", lambda: \"X[:, 0], of shape (8,), is one row of eight angles and \"\n      \"not eight rows: \" + describe(cuqml.observe_batch(encode, H, X[:, 0], w, 0.5)))\n\ndef unread():                                     # twice the columns `encode` reads\n    doubled = torch.cat([xs, xs], dim=1).requires_grad_()\n    cuqml.observe_batch(encode, H, doubled, w, 0.5).sum().backward()\n    return (\"xs with twice the columns encode reads: the largest gradient of the unread \"\n            f\"ones is {doubled.grad[:, 4:].abs().max().item()}\")\n\nprobe(\"prb-unread-columns\", unread)\nprobe(\"prb-integer-in-float-slot\", lambda: \"a last positional 100 is scale, the kernel's \"\n      \"float argument, and no shot count: equal to scale=100.0, \" + str(torch.equal(\n          cuqml.observe_batch(encode, H, xs, w, 100),\n          cuqml.observe_batch(encode, H, xs, w, 100.0))))\ncudaq.set_target(\"qpp-cpu\")\nrefuse(\"ref-wrong-target\", lambda: cuqml.observe_batch(encode, H, xs, w, 0.5), (\"cuqml\",))\ncudaq.set_target(\"cuqml\")\nrefuse(\"ref-kernel-argument-type\",                # n a value per row, as a tensor\n       lambda: cuqml.observe_batch(sized, H, torch.full((8,), 4, device=\"cuda\"), xs),\n       (\"cuqml\", \"fixed\"))\nrefuse(\"ref-angle-arithmetic\", lambda: cuqml.observe_batch(ceil_angle, OBS[0], xs),\n       (\"cuqml\",))\nprint(\"the arithmetic in torch:\", describe(cuqml.observe_batch(block, H, torch.ceil(X))))\nchild(\"prb-cpu-tensor\", \"\"\"\n    import cuqml\n    import cudaq, torch\n\n    @cudaq.kernel\n    def one(theta: list[float]):\n        q = cudaq.qubit()\n        ry(theta[0], q)\n\n    cudaq.set_target(\"cuqml\")\n    print(cuqml.observe_batch(one, cudaq.spin.z(0), torch.zeros(2, 1)))\"\"\")\n"
+  },
+  {
+   "name": "gradient-gates",
+   "table": false,
+   "stdout": "ok   chk-state-controlled: the state after y, h, s and t under one control, x under three listed downwards and a controlled swap, on both targets, against cudaq.get_state: 7.4e-08 <= 1e-05 (verify/equivalence.py TOL; verify/tensornet.py BAR['fp32'])\nok   chk-grad-controlled: the gradient through y, h, s and t under one control, x under three listed downwards and a controlled swap, on both targets by both methods, against cudaq.gradients.ParameterShift: 1.5e-07 <= 2e-03 (verify/gradients.py TOL)\nok   chk-grad-crx: the gradient through rx, ry and rz under a control, on both targets by both methods, against cudaq.gradients.CentralDifference: 1.2e-07 <= 2e-03 (verify/gradients.py TOL)\nok   chk-two-term-off: through rx, ry and rz under a control, cudaq.gradients.ParameterShift is 1.7e-02 from CentralDifference, past the bar of 2e-03: holds\n",
+   "seconds": 0.21,
+   "records": [
+    {
+     "id": "chk-state-controlled",
+     "kind": "check",
+     "ok": true,
+     "what": "the state after y, h, s and t under one control, x under three listed downwards and a controlled swap, on both targets, against cudaq.get_state",
+     "reference": "qpp-cpu",
+     "difference": 7.41767360332038e-08,
+     "bar": 1e-05,
+     "bar_source": "verify/equivalence.py TOL; verify/tensornet.py BAR['fp32']"
+    },
+    {
+     "id": "chk-grad-controlled",
+     "kind": "check",
+     "ok": true,
+     "what": "the gradient through y, h, s and t under one control, x under three listed downwards and a controlled swap, on both targets by both methods, against cudaq.gradients.ParameterShift",
+     "reference": "qpp-cpu",
+     "difference": 1.53617939258055e-07,
+     "bar": 0.002,
+     "bar_source": "verify/gradients.py TOL"
+    },
+    {
+     "id": "chk-grad-crx",
+     "kind": "check",
+     "ok": true,
+     "what": "the gradient through rx, ry and rz under a control, on both targets by both methods, against cudaq.gradients.CentralDifference",
+     "reference": "qpp-cpu",
+     "difference": 1.2065765542246254e-07,
+     "bar": 0.002,
+     "bar_source": "verify/gradients.py TOL"
+    },
+    {
+     "id": "chk-two-term-off",
+     "kind": "check",
+     "ok": true,
+     "what": "through rx, ry and rz under a control, cudaq.gradients.ParameterShift is 1.7e-02 from CentralDifference, past the bar of 2e-03",
+     "reference": "cudaq.gradients.CentralDifference on qpp-cpu"
+    }
+   ],
+   "source": "@cudaq.kernel\ndef gates(theta: list[float]):\n    q = cudaq.qvector(4)\n    for i in range(4):\n        ry(theta[i], q[i])\n    rz(theta[4], q[1])\n    r1(theta[5], q[2])\n    u3(theta[6], theta[7], theta[8], q[3])\n    y.ctrl(q[0], q[1])\n    h.ctrl(q[1], q[2])\n    s.ctrl(q[2], q[3])\n    t.ctrl(q[3], q[0])\n    x.ctrl(q[3], q[2], q[1], q[0])                # three controls, listed downwards\n    swap.ctrl(q[3], q[0], q[1])\n    rx(theta[9], q[0])\n    ry(theta[10], q[1])\n    rz(theta[11], q[2])\n\n@cudaq.kernel\ndef crot(theta: list[float]):\n    q = cudaq.qvector(4)\n    for i in range(4):\n        ry(theta[i], q[i])\n    rx.ctrl(theta[4], q[0], q[1])\n    ry.ctrl(theta[5], q[1], q[2])\n    rz.ctrl(theta[6], q[2], q[3])\n\ndef slopes(kernel, operator, rows, method=\"adjoint\"):\n    \"\"\"Each row's gradient of the expectation, by cuqml on the active target.\"\"\"\n    leaf = rows.clone().requires_grad_()\n    cuqml.observe_batch(kernel, operator, leaf, diff_method=method).sum().backward()\n    return leaf.grad\n\ndef cudaq_slopes(rule, kernel, operator, rows):\n    \"\"\"The same from one of CUDA-Q's own rules, on the active target.\"\"\"\n    def cost(theta):\n        return cudaq.observe(kernel, operator, theta).expectation()\n    return np.array([rule.compute(row, cost, cost(row)) for row in rows])\n\nBASIS = [format(k, \"04b\") for k in range(16)]\nstates, through_gates, through_crot = [], [], []\nfor target in (\"cuqml\", \"cuqml-tensornet\"):\n    use(target)\n    states.append(cuqml.get_state_batch(gates, X[:2]).amplitudes(BASIS))\n    for method in (\"adjoint\", \"parameter-shift\"):\n        through_gates.append(slopes(gates, H, X[:2], method))\n        through_crot.append(slopes(crot, H, X[:2, :7], method))\nwith reference(\"qpp-cpu\"):\n    shift, central = cudaq.gradients.ParameterShift(), cudaq.gradients.CentralDifference()\n    exact = [cudaq.get_state(gates, row).amplitudes(BASIS) for row in ROWS[:2]]\n    gates_shift = cudaq_slopes(shift, gates, H, ROWS[:2])\n    crot_central = cudaq_slopes(central, crot, H, [row[:7] for row in ROWS[:2]])\n    crot_shift = cudaq_slopes(shift, crot, H, [row[:7] for row in ROWS[:2]])\nFIXED = \"y, h, s and t under one control, x under three listed downwards and a controlled swap\"\ncheck(\"chk-state-controlled\", f\"the state after {FIXED}, on both targets, against \"\n      \"cudaq.get_state\", states, [exact] * 2, [VALUE[\"cuqml-fp32\"], VALUE[\"tn-fp32\"]])\ncheck(\"chk-grad-controlled\", f\"the gradient through {FIXED}, on both targets by both \"\n      \"methods, against cudaq.gradients.ParameterShift\", through_gates, [gates_shift] * 4,\n      GRADIENT)\ncheck(\"chk-grad-crx\", \"the gradient through rx, ry and rz under a control, on both targets \"\n      \"by both methods, against cudaq.gradients.CentralDifference\", through_crot,\n      [crot_central] * 4, GRADIENT)\noff = float(np.abs(crot_shift - crot_central).max())\ncheck(\"chk-two-term-off\", \"through rx, ry and rz under a control, cudaq.gradients.\"\n      f\"ParameterShift is {off:.1e} from CentralDifference, past the bar of {GRADIENT[0]:.0e}\",\n      off > GRADIENT[0], True, against=\"cudaq.gradients.CentralDifference on qpp-cpu\")\n"
+  },
+  {
+   "name": "observe-refused",
+   "table": false,
+   "stdout": "ok   ref-measured-observe: RuntimeError: observe specification violated for 'measured': kernels passed to observe cannot have measurements specified.\nok   chk-measured-words: the refusal is cudaq.observe's on qpp-cpu, word for word: equal\nsampled instead: BatchSampleResult (8, 1000) int64 on cuda | collapsed: BatchState (8, 8) complex64 on cuda\nok   ref-shots-grad: RuntimeError, names cuqml: cuqml.observe_batch: shots_count=4000 gives a sampled estimate, so the result carries no gradient, but params requires grad. Use shots_count=0, the default, to differentiate. Pass params.detach() if the value is all you need.\nwith shots_count=0: Tensor (8, 12) float32 on cuda\nok   chk-two-controls: cuqml runs ccry batched, against cudaq.observe: 1.0e-07 <= 2e-04 (verify/equivalence.py TOL)\nok   ref-matrix-angle: cuqml._bridge.UnsupportedGate (NotImplementedError), names cuqml: cuqml: gate 'ry' under 5 control(s) takes its angle from the kernel's arguments, and the state vector builds only r1, rx, ry, rz, u3 from an angle per row, under at most 4 controls. Anything else it builds from the matrix CUDA-Q attaches, which holds one call's angles: batched, every row would get capture's probe angle, and no gradient. cuqml-tensornet builds each of those gates per row under any number of controls.\nok   chk-matrix-angle-tn: cuqml-tensornet runs c5ry batched: 1.6e-07 <= 1e-05 (verify/tensornet.py BAR['fp32'])\nok   ref-second-derivative: RuntimeError, names cuqml: cuqml.observe_batch: a derivative of this call's gradient was asked for -- a second derivative, or a product torch takes through one, as torch.autograd.functional's hessian, hvp and jvp do -- and the state vector's adjoint sweep computes that gradient outside autograd's graph, so there is nothing of it to differentiate. Reverse mode on the tensor network differentiates twice: cudaq.set_target(\"cuqml-tensornet\"), where it is the default, diff_method='adjoint'. For a jvp alone, parameter shift on the state vector will do: diff_method='parameter-shift'.\non cuqml-tensornet: Tensor (12,) float64 on cuda\nok   chk-second-tn: torch.autograd.gradgradcheck passes there: holds\n",
+   "seconds": 0.45,
+   "records": [
+    {
+     "id": "ref-measured-observe",
+     "kind": "refusal",
+     "ok": true,
+     "exception": "RuntimeError",
+     "message": "observe specification violated for 'measured': kernels passed to observe cannot have measurements specified.",
+     "names_cuqml": false
+    },
+    {
+     "id": "chk-measured-words",
+     "kind": "check",
+     "ok": true,
+     "what": "the refusal is cudaq.observe's on qpp-cpu, word for word",
+     "reference": "qpp-cpu"
+    },
+    {
+     "id": "ref-shots-grad",
+     "kind": "refusal",
+     "ok": true,
+     "exception": "RuntimeError",
+     "message": "cuqml.observe_batch: shots_count=4000 gives a sampled estimate, so the result carries no gradient, but params requires grad. Use shots_count=0, the default, to differentiate. Pass params.detach() if the value is all you need.",
+     "names_cuqml": true
+    },
+    {
+     "id": "chk-two-controls",
+     "kind": "check",
+     "ok": true,
+     "what": "cuqml runs ccry batched, against cudaq.observe",
+     "reference": "qpp-cpu",
+     "difference": 1.0381214665677874e-07,
+     "bar": 0.0002,
+     "bar_source": "verify/equivalence.py TOL"
+    },
+    {
+     "id": "ref-matrix-angle",
+     "kind": "refusal",
+     "ok": true,
+     "exception": "cuqml._bridge.UnsupportedGate (NotImplementedError)",
+     "message": "cuqml: gate 'ry' under 5 control(s) takes its angle from the kernel's arguments, and the state vector builds only r1, rx, ry, rz, u3 from an angle per row, under at most 4 controls. Anything else it builds from the matrix CUDA-Q attaches, which holds one call's angles: batched, every row would get capture's probe angle, and no gradient. cuqml-tensornet builds each of those gates per row under any number of controls.",
+     "names_cuqml": true
+    },
+    {
+     "id": "chk-matrix-angle-tn",
+     "kind": "check",
+     "ok": true,
+     "what": "cuqml-tensornet runs c5ry batched",
+     "reference": "qpp-cpu",
+     "difference": 1.557820650255337e-07,
+     "bar": 1e-05,
+     "bar_source": "verify/tensornet.py BAR['fp32']"
+    },
+    {
+     "id": "ref-second-derivative",
+     "kind": "refusal",
+     "ok": true,
+     "exception": "RuntimeError",
+     "message": "cuqml.observe_batch: a derivative of this call's gradient was asked for -- a second derivative, or a product torch takes through one, as torch.autograd.functional's hessian, hvp and jvp do -- and the state vector's adjoint sweep computes that gradient outside autograd's graph, so there is nothing of it to differentiate. Reverse mode on the tensor network differentiates twice: cudaq.set_target(\"cuqml-tensornet\"), where it is the default, diff_method='adjoint'. For a jvp alone, parameter shift on the state vector will do: diff_method='parameter-shift'.",
+     "names_cuqml": true
+    },
+    {
+     "id": "chk-second-tn",
+     "kind": "check",
+     "ok": true,
+     "what": "torch.autograd.gradgradcheck passes there",
+     "reference": "torch.autograd.gradgradcheck"
+    }
+   ],
+   "source": "@cudaq.kernel\ndef measured(theta: list[float]):\n    q = cudaq.qvector(3)\n    ry(theta[0], q[0])\n    x.ctrl(q[0], q[1])\n    mz(q)\n\n@cudaq.kernel\ndef ccry(theta: list[float]):                     # ry under two controls\n    q = cudaq.qvector(3)\n    h(q[0])\n    h(q[1])\n    ry.ctrl(theta[0], q[0], q[1], q[2])\n\n@cudaq.kernel\ndef c5ry(theta: list[float]):                     # and under five, three of them set\n    q = cudaq.qvector(6)\n    h(q[0])\n    h(q[1])\n    for i in range(2, 5):\n        x(q[i])\n    ry.ctrl(theta[0], q[0], q[1], q[2], q[3], q[4], q[5])\n\nuse(\"cuqml\")\nX1, ROWS1 = X[:, :1], [row[:1] for row in ROWS]\nZX = OBS[2] + cudaq.spin.x(2)                     # on ccry's target; X is odd in the angle\nZX5 = cudaq.spin.z(5) + cudaq.spin.x(5)           # the same on c5ry's\nrefuse(\"ref-measured-observe\", lambda: cuqml.observe_batch(measured, OBS[0], X1))\nwith reference(\"qpp-cpu\"):\n    words = said(lambda: cudaq.observe(measured, OBS[0], ROWS1[0]))\n    exact = [cudaq.observe(ccry, ZX, row).expectation() for row in ROWS1]\n    exact5 = [cudaq.observe(c5ry, ZX5, row).expectation() for row in ROWS1]\ncheck(\"chk-measured-words\", \"the refusal is cudaq.observe's on qpp-cpu, word for word\",\n      said(lambda: cuqml.observe_batch(measured, OBS[0], X1)), words)\nprint(\"sampled instead:\", describe(cuqml.sample_batch(measured, X1)), \"| collapsed:\",\n      describe(cuqml.get_state_batch(measured, X1)))\nXG = X.clone().requires_grad_()\nrefuse(\"ref-shots-grad\", lambda: cuqml.observe_batch(block, H, XG, shots_count=SHOTS),\n       (\"cuqml\",))\ncuqml.observe_batch(block, H, XG, shots_count=0).sum().backward()\nprint(\"with shots_count=0:\", describe(XG.grad))\ncheck(\"chk-two-controls\", \"cuqml runs ccry batched, against cudaq.observe\",\n      cuqml.observe_batch(ccry, ZX, X1), exact, VALUE[\"cuqml-fp32\"])\nrefuse(\"ref-matrix-angle\", lambda: cuqml.observe_batch(c5ry, ZX5, X1),\n       (\"cuqml\", \"cuqml-tensornet\"))\nuse(\"cuqml-tensornet\")\ncheck(\"chk-matrix-angle-tn\", \"cuqml-tensornet runs c5ry batched\",\n      cuqml.observe_batch(c5ry, ZX5, X1), exact5, VALUE[\"tn-fp32\"])\n\ndef twice():\n    theta = X[0].double().requires_grad_()\n    (first,) = torch.autograd.grad(cuqml.observe_batch(block, H, theta), theta,\n                                   create_graph=True)\n    return torch.autograd.grad(first.sum(), theta)[0]\n\nuse(\"cuqml\", \"fp64\")\nrefuse(\"ref-second-derivative\", twice, (\"cuqml\",))\nuse(\"cuqml-tensornet\", \"fp64\")\nprint(\"on cuqml-tensornet:\", describe(twice()))\ncheck(\"chk-second-tn\", \"torch.autograd.gradgradcheck passes there\",\n      torch.autograd.gradgradcheck(lambda theta: cuqml.observe_batch(block, H, theta),\n                                   X[0].double().requires_grad_(), raise_exception=False),\n      True, against=\"torch.autograd.gradgradcheck\")\n"
+  },
+  {
+   "name": "state",
+   "table": false,
+   "stdout": "on cuqml: BatchState (8, 16) complex64 on cuda; from one row, BatchState (16,) complex64 on cuda\n  to_numpy -> ndarray (8, 16) complex64, ndarray (16,) complex64; psi[0] is a plain Tensor\n  amplitude -> Tensor (8,) complex64 on cuda; amplitudes -> Tensor (8, 2) complex64 on cuda\n  amplitude -> Tensor () complex64 on cuda, 0.078952-0.0994929j; amplitudes -> Tensor (2,) complex64 on cuda\non cuqml-tensornet: BatchNetworkState; from one row, BatchNetworkState\nok   ref-tn-whole-state: RuntimeError, names cuqml: cuqml.get_state_batch: to_numpy() needs every one of the state's 2**n amplitudes, and on cuqml-tensornet the state holds none -- they are what a tensor network avoids. amplitude(...) and amplitudes([...]) contract the basis states asked for; for the whole state, select the state vector with cudaq.set_target(\"cuqml\").\n  amplitude -> Tensor (8,) complex64 on cuda; amplitudes -> Tensor (8, 2) complex64 on cuda\n  amplitude -> Tensor () complex64 on cuda, 0.078952-0.0994929j; amplitudes -> Tensor (2,) complex64 on cuda\nok   chk-amplitude-edge: where the arguments require grad an amplitude requires grad, on both targets\nok   chk-basis-order: amplitude('0111') and amplitude([0, 1, 1, 1]), on both targets, against cudaq.State.amplitude: 6.5e-08 <= 1e-05 (verify/equivalence.py TOL; verify/tensornet.py BAR['fp32'])\n     prb-bit-order: no error; one row's outcome is the integer 10, which reads as the key 1010; |amplitude('1010')| is 1.000, and the state tensor's largest entry is at index 5\n",
+   "seconds": 0.03,
+   "records": [
+    {
+     "id": "ref-tn-whole-state",
+     "kind": "refusal",
+     "ok": true,
+     "exception": "RuntimeError",
+     "message": "cuqml.get_state_batch: to_numpy() needs every one of the state's 2**n amplitudes, and on cuqml-tensornet the state holds none -- they are what a tensor network avoids. amplitude(...) and amplitudes([...]) contract the basis states asked for; for the whole state, select the state vector with cudaq.set_target(\"cuqml\").",
+     "names_cuqml": true
+    },
+    {
+     "id": "chk-amplitude-edge",
+     "kind": "tripwire",
+     "ok": true,
+     "what": "where the arguments require grad an amplitude requires grad, on both targets"
+    },
+    {
+     "id": "chk-basis-order",
+     "kind": "check",
+     "ok": true,
+     "what": "amplitude('0111') and amplitude([0, 1, 1, 1]), on both targets, against cudaq.State.amplitude",
+     "reference": "qpp-cpu",
+     "difference": 6.540794808182538e-08,
+     "bar": 1e-05,
+     "bar_source": "verify/equivalence.py TOL; verify/tensornet.py BAR['fp32']"
+    },
+    {
+     "id": "prb-bit-order",
+     "kind": "probe",
+     "ok": true,
+     "what": "no error; one row's outcome is the integer 10, which reads as the key 1010; |amplitude('1010')| is 1.000, and the state tensor's largest entry is at index 5"
+    }
+   ],
+   "source": "spelled, edges = [], []\nfor target in (\"cuqml\", \"cuqml-tensornet\"):\n    use(target)\n    psi, one = cuqml.get_state_batch(block, X), cuqml.get_state_batch(block, X[0])\n    print(f\"on {target}: {describe(psi)}; from one row, {describe(one)}\")\n    if target == \"cuqml\":\n        print(f\"  to_numpy -> {describe(psi.to_numpy())}, {describe(one.to_numpy())}; \"\n              f\"psi[0] is a plain {type(psi[0]).__name__}\")\n    else:\n        refuse(\"ref-tn-whole-state\", psi.to_numpy, (\"cuqml\",))\n    for state in (psi, one):\n        print(f\"  amplitude -> {describe(state.amplitude('0111'))}; amplitudes -> \"\n              f\"{describe(state.amplitudes(['0111', [1, 0, 0, 0]]))}\")\n    spelled.append([psi.amplitude(\"0111\"), psi.amplitude([0, 1, 1, 1])])\n    edges.append(cuqml.get_state_batch(block, XG).amplitude(\"0111\").requires_grad)\ntripwire(\"chk-amplitude-edge\", \"where the arguments require grad an amplitude requires \"\n         \"grad, on both targets\", all(edges))\nwith reference(\"qpp-cpu\"):\n    theirs = [cudaq.get_state(block, row) for row in ROWS]\n    exact = [[state.amplitude(basis) for state in theirs] for basis in (\"0111\", [0, 1, 1, 1])]\ncheck(\"chk-basis-order\", \"amplitude('0111') and amplitude([0, 1, 1, 1]), on both targets, \"\n      \"against cudaq.State.amplitude\", spelled, [exact] * 2,\n      [VALUE[\"cuqml-fp32\"], VALUE[\"tn-fp32\"]])\nuse(\"cuqml\")\n\ndef bit_order():                                  # XB[0] is a row with one outcome\n    key = format(int(cuqml.sample_batch(block, XB[:1], shots_count=1)[0, 0]), \"04b\")\n    state = cuqml.get_state_batch(block, XB[:1])\n    return (f\"one row's outcome is the integer {int(key, 2)}, which reads as the key {key}; \"\n            f\"|amplitude('{key}')| is {abs(complex(state.amplitude(key)[0])):.3f}, and the \"\n            f\"state tensor's largest entry is at index {int(state[0].abs().argmax())}\")\n\nprobe(\"prb-bit-order\", bit_order)\n"
+  },
+  {
+   "name": "sample",
+   "table": false,
+   "stdout": "BatchSampleResult (8, 4000) int64 on cuda: most_probable -> list of 8 str; count -> Tensor (8,) int64 on cuda; expectation -> Tensor (8,) float32 on cuda; get_marginal_counts -> BatchSampleResult (8, 4000) int64 on cuda\nBatchSampleResult (4000,) int64 on cuda: most_probable -> '0000'; count -> 25; expectation -> float 0.33; get_marginal_counts -> BatchSampleResult (4000,) int64 on cuda\nok   chk-seed-repeats: one seed, the same draws twice (cuqml against itself)\n     prb-seed-before-target: no error; seeded on qpp-cpu, then switched to cuqml, twice: the same draws, False\nok   ref-sample-grad: RuntimeError, names cuqml: cuqml.sample_batch: a measurement outcome is discrete, so the result carries no gradient, but params requires grad. Pass params.detach() if the value is all you need.\ndetached: BatchSampleResult (8, 1000) int64 on cuda\nok   chk-sample-key: format(int(v), '04b') of each row's outcome is cudaq.sample's key for it, ['1010', '0101', '1000', '1110']: equal\n",
+   "seconds": 0.03,
+   "records": [
+    {
+     "id": "chk-seed-repeats",
+     "kind": "tripwire",
+     "ok": true,
+     "what": "one seed, the same draws twice (cuqml against itself)"
+    },
+    {
+     "id": "prb-seed-before-target",
+     "kind": "probe",
+     "ok": true,
+     "what": "no error; seeded on qpp-cpu, then switched to cuqml, twice: the same draws, False"
+    },
+    {
+     "id": "ref-sample-grad",
+     "kind": "refusal",
+     "ok": true,
+     "exception": "RuntimeError",
+     "message": "cuqml.sample_batch: a measurement outcome is discrete, so the result carries no gradient, but params requires grad. Pass params.detach() if the value is all you need.",
+     "names_cuqml": true
+    },
+    {
+     "id": "chk-sample-key",
+     "kind": "check",
+     "ok": true,
+     "what": "format(int(v), '04b') of each row's outcome is cudaq.sample's key for it, ['1010', '0101', '1000', '1110']",
+     "reference": "qpp-cpu"
+    }
+   ],
+   "source": "use(\"cuqml\")\nfor rows in (X, X[0]):\n    out = cuqml.sample_batch(block, rows, shots_count=SHOTS)\n    print(f\"{describe(out)}: most_probable -> {describe(out.most_probable())}; count -> \"\n          f\"{describe(out.count('0101'))}; expectation -> {describe(out.expectation())}; \"\n          f\"get_marginal_counts -> {describe(out.get_marginal_counts([0, 2]))}\")\n\ndef seeded():\n    cudaq.set_random_seed(SEED)\n    return cuqml.sample_batch(block, X, shots_count=8)\n\ndef seeded_early():                               # the seed, then the switch\n    cudaq.set_target(\"qpp-cpu\")\n    cudaq.set_random_seed(SEED)\n    cudaq.set_target(\"cuqml\")\n    return cuqml.sample_batch(block, X, shots_count=8)\n\ntripwire(\"chk-seed-repeats\", \"one seed, the same draws twice (cuqml against itself)\",\n         torch.equal(seeded(), seeded()))\nprobe(\"prb-seed-before-target\", lambda: \"seeded on qpp-cpu, then switched to cuqml, twice: \"\n      f\"the same draws, {torch.equal(seeded_early(), seeded_early())}\")\nuse(\"cuqml\")\nrefuse(\"ref-sample-grad\", lambda: cuqml.sample_batch(block, XG), (\"cuqml\",))\nprint(\"detached:\", describe(cuqml.sample_batch(block, XG.detach())))\nwith reference(\"qpp-cpu\"):\n    keys = [cudaq.sample(block, row, shots_count=8).most_probable() for row in BITS]\ncheck(\"chk-sample-key\", f\"format(int(v), '04b') of each row's outcome is cudaq.sample's \"\n      f\"key for it, {keys}\",\n      [format(int(v), \"04b\") for v in cuqml.sample_batch(block, XB, shots_count=8)[:, 0]],\n      keys)\n"
+  },
+  {
+   "name": "layer",
+   "table": false,
+   "stdout": "new: n_qubits None | weights Parameter (2, 4) float32 on cpu, requires grad\n     prb-layer-on-cpu: raised RuntimeError: Expected all tensors to be on the same device, but got tensors is on cpu, different from other tensors on cuda:0 (when checking argument in method wrapper_CUDA_cat)\n(5, 4) in, (5, 4) out\n(3, 5, 4) in, (3, 5, 4) out\n(4,) in, (4,) out\nafter .cuda() and a forward: n_qubits 4 | weights Parameter (2, 4) float32 on cuda, requires grad\nok   chk-layer-outputs: eight rows through the layer against cudaq.observe, a call a row and a term: 2.6e-07 <= 2e-04 (verify/equivalence.py TOL)\nok   chk-layer-gradient: its gradient in two rows of inputs and in the weights against cudaq.gradients.ParameterShift: 1.5e-07 <= 2e-03 (verify/gradients.py TOL)\n     prb-init-in-place: no error; init=lambda w: torch.full_like(w, 3.0) returns a tensor and writes none: the weights are 3.0, False\nok   chk-init-in-place: init=lambda w: w.fill_(3.0) writes the weights in place: they are 3.0\nok   ref-layer-kernel: TypeError, names cuqml: cuqml.TorchLayer: the layer hands its kernel one vector -- the inputs, then the weights -- so the kernel must take exactly one list[float], and no float, beside any fixed arguments, given as args=(...) in its order; 'encode' takes 2 list[float] and 1 float argument(s). For a kernel with separate data and weight arguments, call cuqml.observe_batch(kernel, h, x, w) directly.\nits arguments apart: Tensor (8,) float32 on cuda\nok   ref-layer-unread: ValueError, names cuqml: cuqml.TorchLayer: the kernel never reads theta[12], theta[13], theta[14], theta[15], but it was handed 16 parameters \u2014 4 input(s) as theta[0:4], then 12 weight(s) as theta[4:16]. Those columns would take a zero gradient and train quietly; check the input width and weight_shape against the kernel.\nwith weight_shape=(2, 4): Tensor (8, 4) float32 on cuda, requires grad\nok   ref-tn-layer-state: RuntimeError, names cuqml: cuqml.TorchLayer: without observables or amplitudes the layer returns the state, and cuqml-tensornet holds none -- its 2**n amplitudes are what a tensor network avoids. Pass observables, or amplitudes for the basis states you need, or select the state vector with cudaq.set_target(\"cuqml\").\nwith amplitudes=: Tensor (8, 4) float32 on cuda, requires grad\n",
+   "seconds": 0.14,
+   "records": [
+    {
+     "id": "prb-layer-on-cpu",
+     "kind": "probe",
+     "ok": true,
+     "exception": "RuntimeError",
+     "message": "Expected all tensors to be on the same device, but got tensors is on cpu, different from other tensors on cuda:0 (when checking argument in method wrapper_CUDA_cat)",
+     "names_cuqml": false
+    },
+    {
+     "id": "chk-layer-outputs",
+     "kind": "check",
+     "ok": true,
+     "what": "eight rows through the layer against cudaq.observe, a call a row and a term",
+     "reference": "qpp-cpu",
+     "difference": 2.5819982119035245e-07,
+     "bar": 0.0002,
+     "bar_source": "verify/equivalence.py TOL"
+    },
+    {
+     "id": "chk-layer-gradient",
+     "kind": "check",
+     "ok": true,
+     "what": "its gradient in two rows of inputs and in the weights against cudaq.gradients.ParameterShift",
+     "reference": "qpp-cpu",
+     "difference": 1.4844157081306264e-07,
+     "bar": 0.002,
+     "bar_source": "verify/gradients.py TOL"
+    },
+    {
+     "id": "prb-init-in-place",
+     "kind": "probe",
+     "ok": true,
+     "what": "no error; init=lambda w: torch.full_like(w, 3.0) returns a tensor and writes none: the weights are 3.0, False"
+    },
+    {
+     "id": "chk-init-in-place",
+     "kind": "tripwire",
+     "ok": true,
+     "what": "init=lambda w: w.fill_(3.0) writes the weights in place: they are 3.0"
+    },
+    {
+     "id": "ref-layer-kernel",
+     "kind": "refusal",
+     "ok": true,
+     "exception": "TypeError",
+     "message": "cuqml.TorchLayer: the layer hands its kernel one vector -- the inputs, then the weights -- so the kernel must take exactly one list[float], and no float, beside any fixed arguments, given as args=(...) in its order; 'encode' takes 2 list[float] and 1 float argument(s). For a kernel with separate data and weight arguments, call cuqml.observe_batch(kernel, h, x, w) directly.",
+     "names_cuqml": true
+    },
+    {
+     "id": "ref-layer-unread",
+     "kind": "refusal",
+     "ok": true,
+     "exception": "ValueError",
+     "message": "cuqml.TorchLayer: the kernel never reads theta[12], theta[13], theta[14], theta[15], but it was handed 16 parameters \u2014 4 input(s) as theta[0:4], then 12 weight(s) as theta[4:16]. Those columns would take a zero gradient and train quietly; check the input width and weight_shape against the kernel.",
+     "names_cuqml": true
+    },
+    {
+     "id": "ref-tn-layer-state",
+     "kind": "refusal",
+     "ok": true,
+     "exception": "RuntimeError",
+     "message": "cuqml.TorchLayer: without observables or amplitudes the layer returns the state, and cuqml-tensornet holds none -- its 2**n amplitudes are what a tensor network avoids. Pass observables, or amplitudes for the basis states you need, or select the state vector with cudaq.set_target(\"cuqml\").",
+     "names_cuqml": true
+    }
+   ],
+   "source": "READOUT = OBS[0] + OBS[1] + OBS[2] + OBS[3]\n\ndef by_hand(kernel, observables, rows):\n    \"\"\"The layer a CUDA-Q user writes without cuqml: a call a row and a term.\"\"\"\n    return [[cudaq.observe(kernel, term, row).expectation() for term in observables]\n            for row in rows]\n\nuse(\"cuqml\")\nlayer = cuqml.TorchLayer(block, (2, 4), OBS)\nprint(\"new: n_qubits\", layer.n_qubits, \"| weights\", describe(layer.weights))\nprobe(\"prb-layer-on-cpu\", lambda: layer(X[:, :4]))     # its input on the GPU, it is not\nlayer.cuda()\nfor inputs in (X[:5, :4], torch.rand(3, 5, 4, device=\"cuda\"), X[0, :4]):\n    print(f\"{tuple(inputs.shape)} in, {tuple(layer(inputs).shape)} out\")\nprint(\"after .cuda() and a forward: n_qubits\", layer.n_qubits, \"| weights\",\n      describe(layer.weights))\ninputs = X[:2, :4].clone().requires_grad_()\nlayer(inputs).sum().backward()\nrows = [row[:4] + layer.weights.flatten().tolist() for row in ROWS]\nwith reference(\"qpp-cpu\"):\n    exact = by_hand(block, OBS, rows)\n    shift = cudaq_slopes(cudaq.gradients.ParameterShift(), block, READOUT, rows[:2])\ncheck(\"chk-layer-outputs\", \"eight rows through the layer against cudaq.observe, a call a \"\n      \"row and a term\", layer(X[:, :4]), exact, VALUE[\"cuqml-fp32\"])\ncheck(\"chk-layer-gradient\", \"its gradient in two rows of inputs and in the weights against \"\n      \"cudaq.gradients.ParameterShift\",\n      torch.cat([inputs.grad.flatten(), layer.weights.grad.flatten()]),\n      np.concatenate([shift[:, :4].ravel(), shift[:, 4:].sum(0)]), GRADIENT)\n\ndef filled(init):\n    \"\"\"Whether a layer made with that `init=` has weights that are all 3.0.\"\"\"\n    return bool((cuqml.TorchLayer(block, (2, 4), OBS, init=init).weights == 3.0).all())\n\nprobe(\"prb-init-in-place\", lambda: \"init=lambda w: torch.full_like(w, 3.0) returns a \"\n      \"tensor and writes none: the weights are 3.0, \"\n      + str(filled(lambda w: torch.full_like(w, 3.0))))\ntripwire(\"chk-init-in-place\", \"init=lambda w: w.fill_(3.0) writes the weights in place: \"\n         \"they are 3.0\", filled(lambda w: w.fill_(3.0)))\nrefuse(\"ref-layer-kernel\", lambda: cuqml.TorchLayer(encode, (2, 4), OBS).cuda()(X[:, :4]),\n       (\"cuqml\",))\nprint(\"its arguments apart:\", describe(cuqml.observe_batch(encode, H, X[:, :4], X[0, 4:8],\n                                                           0.5)))\nrefuse(\"ref-layer-unread\", lambda: cuqml.TorchLayer(block, (3, 4), OBS).cuda()(X[:, :4]),\n       (\"cuqml\",))\nprint(\"with weight_shape=(2, 4):\", describe(layer(X[:, :4])))\nuse(\"cuqml-tensornet\")\nrefuse(\"ref-tn-layer-state\", lambda: cuqml.TorchLayer(block, (2, 4)).cuda()(X[:, :4]),\n       (\"cuqml\",))\nprint(\"with amplitudes=:\", describe(cuqml.TorchLayer(\n    block, (2, 4), amplitudes=[\"0111\", \"1000\"]).cuda()(X[:, :4])))\n"
+  },
+  {
+   "name": "program",
+   "table": true,
+   "stdout": "| call | on `qpp-cpu` it returned | `cuqml` fp32 | `cuqml` fp64 | `cuqml-tensornet` fp32 | `cuqml-tensornet` fp64 |\n|---|---|---|---|---|---|\n| observe | float 0.740662 | 3.4e-08 <= 2e-04 | 0.0e+00 <= 1e-10 | 4.3e-09 <= 1e-05 | 0.0e+00 <= 1e-10 |\n| observe-shots | float 0.444 | 3.9e-03 <= 7e-02 | 6.6e-03 <= 7e-02 | 7.4e-03 <= 7e-02 | 6.4e-03 <= 7e-02 |\n| gradient | list of 2 float | 5.8e-08 <= 2e-03 | 1.1e-16 <= 2e-03 | 2.4e-08 <= 2e-03 | 1.1e-16 <= 2e-03 |\n| optimizer | tuple of 2 float | 2.0e-07 <= 2e-04 | 0.0e+00 <= 1e-10 | 7.6e-08 <= 1e-05 | 2.2e-16 <= 1e-10 |\n| sample | float 0.4585 | 1.1e-03 <= 7e-02 | 9.6e-05 <= 7e-02 | 3.9e-03 <= 7e-02 | 2.0e-02 <= 7e-02 |\n| sample-explicit | list of 4 str | equal | equal | equal | equal |\n| amplitude | complex -0.450899+0.601199j | 2.4e-08 <= 2e-04 | 0.0e+00 <= 1e-10 | refused: `ref-tn-get-state` | refused: `ref-tn-get-state` |\n| overlap | complex 0.968912+0j | 1.2e-08 <= 2e-04 | 0.0e+00 <= 1e-10 | refused: `ref-tn-get-state` | refused: `ref-tn-get-state` |\n| num-qubits | 2 | equal | equal | refused: `ref-tn-get-state` | refused: `ref-tn-get-state` |\n| run | list of 4 bool | equal | equal | refused: `ref-tn-run` | refused: `ref-tn-run` |\n| custom | float 0.887579 | 4.5e-08 <= 2e-04 | 1.1e-16 <= 1e-10 | 1.4e-08 <= 1e-05 | 0.0e+00 <= 1e-10 |\n",
+   "seconds": 0.43,
+   "records": [
+    {
+     "id": "chk-program-observe@cuqml-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "observe on cuqml fp32",
+     "reference": "qpp-cpu",
+     "difference": 3.408724114084549e-08,
+     "bar": 0.0002,
+     "bar_source": "verify/equivalence.py TOL"
+    },
+    {
+     "id": "chk-program-observe-shots@cuqml-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "observe-shots on cuqml fp32",
+     "reference": "qpp-cpu",
+     "difference": 0.003903878574422648,
+     "bar": 0.07045612813249785,
+     "bar_source": "verify/tensornet.py _within"
+    },
+    {
+     "id": "chk-program-gradient@cuqml-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "gradient on cuqml fp32",
+     "reference": "qpp-cpu",
+     "difference": 5.794906132727817e-08,
+     "bar": 0.002,
+     "bar_source": "verify/gradients.py TOL"
+    },
+    {
+     "id": "chk-program-optimizer@cuqml-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "optimizer on cuqml fp32",
+     "reference": "qpp-cpu",
+     "difference": 1.952291583950938e-07,
+     "bar": 0.0002,
+     "bar_source": "verify/equivalence.py TOL"
+    },
+    {
+     "id": "chk-program-sample@cuqml-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "sample on cuqml fp32",
+     "reference": "qpp-cpu",
+     "difference": 0.0010961214255773566,
+     "bar": 0.07045612813249785,
+     "bar_source": "verify/tensornet.py _within"
+    },
+    {
+     "id": "chk-program-sample-explicit@cuqml-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "sample-explicit on cuqml fp32",
+     "reference": "qpp-cpu"
+    },
+    {
+     "id": "chk-program-amplitude@cuqml-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "amplitude on cuqml fp32",
+     "reference": "qpp-cpu",
+     "difference": 2.424255561746406e-08,
+     "bar": 0.0002,
+     "bar_source": "verify/equivalence.py TOL"
+    },
+    {
+     "id": "chk-program-overlap@cuqml-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "overlap on cuqml fp32",
+     "reference": "qpp-cpu",
+     "difference": 1.2098962498541255e-08,
+     "bar": 0.0002,
+     "bar_source": "verify/equivalence.py TOL"
+    },
+    {
+     "id": "chk-program-num-qubits@cuqml-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "num-qubits on cuqml fp32",
+     "reference": "qpp-cpu"
+    },
+    {
+     "id": "chk-program-run@cuqml-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "run on cuqml fp32",
+     "reference": "qpp-cpu"
+    },
+    {
+     "id": "chk-program-custom@cuqml-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "custom on cuqml fp32",
+     "reference": "qpp-cpu",
+     "difference": 4.5499769063539475e-08,
+     "bar": 0.0002,
+     "bar_source": "verify/equivalence.py TOL"
+    },
+    {
+     "id": "chk-program-observe@cuqml-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "observe on cuqml fp64",
+     "reference": "qpp-cpu",
+     "difference": 0.0,
+     "bar": 1e-10,
+     "bar_source": "verify/fp64.py TOL"
+    },
+    {
+     "id": "chk-program-observe-shots@cuqml-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "observe-shots on cuqml fp64",
+     "reference": "qpp-cpu",
+     "difference": 0.0065961214255773615,
+     "bar": 0.07045612813249785,
+     "bar_source": "verify/tensornet.py _within"
+    },
+    {
+     "id": "chk-program-gradient@cuqml-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "gradient on cuqml fp64",
+     "reference": "qpp-cpu",
+     "difference": 1.1102230246251565e-16,
+     "bar": 0.002,
+     "bar_source": "verify/gradients.py TOL"
+    },
+    {
+     "id": "chk-program-optimizer@cuqml-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "optimizer on cuqml fp64",
+     "reference": "qpp-cpu",
+     "difference": 0.0,
+     "bar": 1e-10,
+     "bar_source": "verify/fp64.py TOL"
+    },
+    {
+     "id": "chk-program-sample@cuqml-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "sample on cuqml fp64",
+     "reference": "qpp-cpu",
+     "difference": 9.61214255773557e-05,
+     "bar": 0.07045612813249785,
+     "bar_source": "verify/tensornet.py _within"
+    },
+    {
+     "id": "chk-program-sample-explicit@cuqml-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "sample-explicit on cuqml fp64",
+     "reference": "qpp-cpu"
+    },
+    {
+     "id": "chk-program-amplitude@cuqml-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "amplitude on cuqml fp64",
+     "reference": "qpp-cpu",
+     "difference": 0.0,
+     "bar": 1e-10,
+     "bar_source": "verify/fp64.py TOL"
+    },
+    {
+     "id": "chk-program-overlap@cuqml-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "overlap on cuqml fp64",
+     "reference": "qpp-cpu",
+     "difference": 0.0,
+     "bar": 1e-10,
+     "bar_source": "verify/fp64.py TOL"
+    },
+    {
+     "id": "chk-program-num-qubits@cuqml-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "num-qubits on cuqml fp64",
+     "reference": "qpp-cpu"
+    },
+    {
+     "id": "chk-program-run@cuqml-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "run on cuqml fp64",
+     "reference": "qpp-cpu"
+    },
+    {
+     "id": "chk-program-custom@cuqml-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "custom on cuqml fp64",
+     "reference": "qpp-cpu",
+     "difference": 1.1102230246251565e-16,
+     "bar": 1e-10,
+     "bar_source": "verify/fp64.py TOL"
+    },
+    {
+     "id": "chk-program-observe@tn-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "observe on cuqml-tensornet fp32",
+     "reference": "qpp-cpu",
+     "difference": 4.28491875315018e-09,
+     "bar": 1e-05,
+     "bar_source": "verify/tensornet.py BAR['fp32']"
+    },
+    {
+     "id": "chk-program-observe-shots@tn-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "observe-shots on cuqml-tensornet fp32",
+     "reference": "qpp-cpu",
+     "difference": 0.007403878574422651,
+     "bar": 0.07045612813249785,
+     "bar_source": "verify/tensornet.py _within"
+    },
+    {
+     "id": "chk-program-gradient@tn-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "gradient on cuqml-tensornet fp32",
+     "reference": "qpp-cpu",
+     "difference": 2.4007325238883936e-08,
+     "bar": 0.002,
+     "bar_source": "verify/gradients.py TOL"
+    },
+    {
+     "id": "chk-program-optimizer@tn-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "optimizer on cuqml-tensornet fp32",
+     "reference": "qpp-cpu",
+     "difference": 7.601985085869956e-08,
+     "bar": 1e-05,
+     "bar_source": "verify/tensornet.py BAR['fp32']"
+    },
+    {
+     "id": "chk-program-sample@tn-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "sample on cuqml-tensornet fp32",
+     "reference": "qpp-cpu",
+     "difference": 0.003903878574422648,
+     "bar": 0.07045612813249785,
+     "bar_source": "verify/tensornet.py _within"
+    },
+    {
+     "id": "chk-program-sample-explicit@tn-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "sample-explicit on cuqml-tensornet fp32",
+     "reference": "qpp-cpu"
+    },
+    {
+     "id": "chk-program-custom@tn-fp32",
+     "kind": "check",
+     "ok": true,
+     "what": "custom on cuqml-tensornet fp32",
+     "reference": "qpp-cpu",
+     "difference": 1.410487571185115e-08,
+     "bar": 1e-05,
+     "bar_source": "verify/tensornet.py BAR['fp32']"
+    },
+    {
+     "id": "chk-program-observe@tn-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "observe on cuqml-tensornet fp64",
+     "reference": "qpp-cpu",
+     "difference": 0.0,
+     "bar": 1e-10,
+     "bar_source": "verify/tensornet.py BAR['fp64']"
+    },
+    {
+     "id": "chk-program-observe-shots@tn-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "observe-shots on cuqml-tensornet fp64",
+     "reference": "qpp-cpu",
+     "difference": 0.00640387857442265,
+     "bar": 0.07045612813249785,
+     "bar_source": "verify/tensornet.py _within"
+    },
+    {
+     "id": "chk-program-gradient@tn-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "gradient on cuqml-tensornet fp64",
+     "reference": "qpp-cpu",
+     "difference": 1.1102230246251565e-16,
+     "bar": 0.002,
+     "bar_source": "verify/gradients.py TOL"
+    },
+    {
+     "id": "chk-program-optimizer@tn-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "optimizer on cuqml-tensornet fp64",
+     "reference": "qpp-cpu",
+     "difference": 2.220446049250313e-16,
+     "bar": 1e-10,
+     "bar_source": "verify/tensornet.py BAR['fp64']"
+    },
+    {
+     "id": "chk-program-sample@tn-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "sample on cuqml-tensornet fp64",
+     "reference": "qpp-cpu",
+     "difference": 0.020403878574422607,
+     "bar": 0.07045612813249785,
+     "bar_source": "verify/tensornet.py _within"
+    },
+    {
+     "id": "chk-program-sample-explicit@tn-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "sample-explicit on cuqml-tensornet fp64",
+     "reference": "qpp-cpu"
+    },
+    {
+     "id": "chk-program-custom@tn-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "custom on cuqml-tensornet fp64",
+     "reference": "qpp-cpu",
+     "difference": 0.0,
+     "bar": 1e-10,
+     "bar_source": "verify/tensornet.py BAR['fp64']"
+    }
+   ],
+   "source": "# Neither real nor symmetric: its transpose, its conjugate and its adjoint are each\n# another operation.\ncudaq.register_operation(\"su2\", np.array([0.48 + 0.36j, 0.48 + 0.64j,\n                                          -0.48 + 0.64j, 0.48 - 0.36j]))\n\n@cudaq.kernel\ndef uses_su2(theta: list[float]):\n    q = cudaq.qvector(2)\n    ry(theta[0], q[0])\n    su2(q[1])\n    su2.ctrl(q[0], q[1])\n\nTHETA, OTHER = [0.7, 1.1], [0.2, 0.5]\nH2, PARITY2 = OBS[0] * OBS[1] + 0.5 * cudaq.spin.x(0), OBS[0] * OBS[1]\n\ndef cost(theta):\n    return cudaq.observe(sized, H2, 2, theta).expectation()\n\ndef minimise():\n    optimizer = cudaq.optimizers.LBFGS()\n    optimizer.initial_parameters = THETA\n    return optimizer.optimize(2, lambda theta: (\n        cost(theta), cudaq.gradients.ParameterShift().compute(theta, cost, cost(theta))))\n\nPROGRAM = {  # plain CUDA-Q: no line of it names a target\n    \"observe\": lambda: cost(THETA),\n    \"observe-shots\": lambda: cudaq.observe(sized, PARITY2, 2, THETA,\n                                           shots_count=SHOTS).expectation(),\n    \"gradient\": lambda: cudaq.gradients.ParameterShift().compute(THETA, cost, cost(THETA)),\n    \"optimizer\": minimise,\n    \"sample\": lambda: cudaq.sample(sized, 2, THETA, shots_count=SHOTS).expectation(),\n    \"sample-explicit\": lambda: cudaq.sample(\n        measured, [np.pi], shots_count=4, explicit_measurements=True).get_sequential_data(),\n    \"amplitude\": lambda: cudaq.get_state(uses_su2, THETA[:1]).amplitude(\"01\"),\n    \"overlap\": lambda: cudaq.get_state(uses_su2, THETA[:1]).overlap(\n        cudaq.get_state(uses_su2, OTHER[:1])),\n    \"num-qubits\": lambda: cudaq.get_state(sized, 2, THETA).num_qubits(),\n    \"run\": lambda: cudaq.run(flag, shots_count=4),\n    \"custom\": lambda: cudaq.observe(uses_su2, OBS[0] * cudaq.spin.y(1),\n                                    THETA[:1]).expectation(),\n}\nHELD = {\"observe\": VALUE, \"observe-shots\": \"drawn\", \"gradient\": GRADIENT,\n        \"optimizer\": VALUE, \"sample\": \"drawn\", \"amplitude\": VALUE, \"overlap\": VALUE,\n        \"custom\": VALUE}                          # the other rows are held to equality\nNO_STATE = {\"amplitude\": \"ref-tn-get-state\", \"overlap\": \"ref-tn-get-state\",\n            \"num-qubits\": \"ref-tn-get-state\", \"run\": \"ref-tn-run\"}\nuse(\"qpp-cpu\")\ntheirs = {call: run() for call, run in PROGRAM.items()}\nexact = cudaq.observe(sized, PARITY2, 2, THETA).expectation()    # what the two draws estimate\ntable = {call: [describe(result)] for call, result in theirs.items()}\nfor config, (target, option) in CONFIGS.items():\n    use(target, option)                           # the one line that changes\n    mine = {}\n    for call, run in PROGRAM.items():             # one seed: each draw is its own\n        try:\n            mine[call] = run()\n        except RuntimeError as error:\n            table[call].append(refused(error, NO_STATE.get(call) if \"tn\" in config\n                                       else None))\n    with reference(\"qpp-cpu\"):                    # the energy the optimiser returned, against\n        energy_there = cost(mine[\"optimizer\"][1])    # qpp-cpu's at the parameters it returned\n    for call, got in mine.items():\n        ref, limit = theirs[call], HELD.get(call)\n        if call == \"optimizer\":\n            got, ref = got[0], energy_there\n        if limit == \"drawn\":\n            ref, limit = exact, drawn(exact, SHOTS)\n        table[call].append(check(\n            f\"chk-program-{call}@{config}\", f\"{call} on {target} {option}\", got, ref,\n            limit[config] if limit is VALUE else limit))\nprint(\"| call | on `qpp-cpu` it returned | \"\n      + \" | \".join(f\"`{target}` {option}\" for target, option in CONFIGS.values()) + \" |\\n\"\n      + \"|---\" * 6 + \"|\")\nfor call, cells in table.items():\n    print(f\"| {call} | \" + \" | \".join(cells) + \" |\")\n"
+  },
+  {
+   "name": "program-refused",
+   "table": false,
+   "stdout": "ok   ref-state-init: RuntimeError, names cuqml: cuqml target: initialising a simulation from user-provided state data is not supported yet.\nok   ref-noise: RuntimeError, names cuqml: cuqml target: noisy simulation is not supported. cuqml ships no noise-channel kernels for either of its targets, so there are no density-matrix or trajectory kernels to run. Use a CUDA-Q target built for it, such as 'density-matrix-cpu', or the 'nvidia' target's trajectory noise.\nok   ref-nonunitary: RuntimeError, names cuqml: cuqml target: bridge call 'flush' raised: cuqml target: custom operation 'lossy' is not unitary -- U-dagger U differs from the identity by 3.000e+00, past the 1e-05 an fp32-rounded matrix explains. Simulating it would leave the state unnormalised and every probability and expectation taken from it wrong, with nothing to signal it. (CUDA-Q does not check this; cuqml does.)\nqpp-cpu takes it, and returns a state of norm squared 2.50\nok   ref-tn-get-state: RuntimeError, names cuqml: cuqml target: bridge call 'amplitudes' raised: cuqml-tensornet holds no state vector -- its 2**n amplitudes are what a tensor network avoids -- so cudaq.get_state has none to return. For the state, use cudaq.set_target(\"cuqml\").\nok   ref-tn-run: RuntimeError, names cuqml: Exception in measureQubit: cuqml target: bridge call 'measure' raised: cuqml-tensornet does not measure within a kernel yet: measuring qubit 0 collapses a state, which it does not hold. cudaq.sample draws shots without one; the state vector measures: cudaq.set_target(\"cuqml\").\nok   chk-get-state-on-cuqml: cudaq.get_state on cuqml against qpp-cpu's: 2.9e-08 <= 2e-04 (verify/equivalence.py TOL)\nok   chk-run-on-cuqml: cudaq.run on cuqml against qpp-cpu's: equal\n",
+   "seconds": 0.02,
+   "records": [
+    {
+     "id": "ref-state-init",
+     "kind": "refusal",
+     "ok": true,
+     "exception": "RuntimeError",
+     "message": "cuqml target: initialising a simulation from user-provided state data is not supported yet.",
+     "names_cuqml": true
+    },
+    {
+     "id": "ref-noise",
+     "kind": "refusal",
+     "ok": true,
+     "exception": "RuntimeError",
+     "message": "cuqml target: noisy simulation is not supported. cuqml ships no noise-channel kernels for either of its targets, so there are no density-matrix or trajectory kernels to run. Use a CUDA-Q target built for it, such as 'density-matrix-cpu', or the 'nvidia' target's trajectory noise.",
+     "names_cuqml": true
+    },
+    {
+     "id": "ref-nonunitary",
+     "kind": "refusal",
+     "ok": true,
+     "exception": "RuntimeError",
+     "message": "cuqml target: bridge call 'flush' raised: cuqml target: custom operation 'lossy' is not unitary -- U-dagger U differs from the identity by 3.000e+00, past the 1e-05 an fp32-rounded matrix explains. Simulating it would leave the state unnormalised and every probability and expectation taken from it wrong, with nothing to signal it. (CUDA-Q does not check this; cuqml does.)",
+     "names_cuqml": true
+    },
+    {
+     "id": "ref-tn-get-state",
+     "kind": "refusal",
+     "ok": true,
+     "exception": "RuntimeError",
+     "message": "cuqml target: bridge call 'amplitudes' raised: cuqml-tensornet holds no state vector -- its 2**n amplitudes are what a tensor network avoids -- so cudaq.get_state has none to return. For the state, use cudaq.set_target(\"cuqml\").",
+     "names_cuqml": true
+    },
+    {
+     "id": "ref-tn-run",
+     "kind": "refusal",
+     "ok": true,
+     "exception": "RuntimeError",
+     "message": "Exception in measureQubit: cuqml target: bridge call 'measure' raised: cuqml-tensornet does not measure within a kernel yet: measuring qubit 0 collapses a state, which it does not hold. cudaq.sample draws shots without one; the state vector measures: cudaq.set_target(\"cuqml\").",
+     "names_cuqml": true
+    },
+    {
+     "id": "chk-get-state-on-cuqml",
+     "kind": "check",
+     "ok": true,
+     "what": "cudaq.get_state on cuqml against qpp-cpu's",
+     "reference": "qpp-cpu",
+     "difference": 2.8706879540152386e-08,
+     "bar": 0.0002,
+     "bar_source": "verify/equivalence.py TOL"
+    },
+    {
+     "id": "chk-run-on-cuqml",
+     "kind": "check",
+     "ok": true,
+     "what": "cudaq.run on cuqml against qpp-cpu's",
+     "reference": "qpp-cpu"
+    }
+   ],
+   "source": "cudaq.register_operation(\"lossy\", np.array([1.0, 0.0, 0.0, 2.0]))    # diag(1, 2)\n\n@cudaq.kernel\ndef uses_lossy():\n    q = cudaq.qubit()\n    h(q)\n    lossy(q)\n\nuse(\"cuqml\")\nrefuse(\"ref-state-init\", lambda: cudaq.State.from_data(np.array([1, 0], dtype=np.complex64)),\n       (\"cuqml\",))\nnoise = cudaq.NoiseModel()\nnoise.add_all_qubit_channel(\"ry\", cudaq.BitFlipChannel(0.1))\nrefuse(\"ref-noise\", lambda: cudaq.sample(sized, 2, THETA, noise_model=noise), (\"cuqml\",))\nwith reference(\"qpp-cpu\"):\n    norm = float(np.linalg.norm(np.array(cudaq.get_state(uses_lossy))) ** 2)\n    amplitude = cudaq.get_state(sized, 2, THETA).amplitude(\"01\")\n    flags = cudaq.run(flag, shots_count=4)\nrefuse(\"ref-nonunitary\", lambda: cudaq.get_state(uses_lossy), (\"cuqml\",))\nprint(f\"qpp-cpu takes it, and returns a state of norm squared {norm:.2f}\")\nuse(\"cuqml-tensornet\")\nrefuse(\"ref-tn-get-state\", lambda: cudaq.get_state(sized, 2, THETA), (\"cuqml\",))\nrefuse(\"ref-tn-run\", lambda: cudaq.run(flag, shots_count=4), (\"cuqml\",))\nuse(\"cuqml\")\ncheck(\"chk-get-state-on-cuqml\", \"cudaq.get_state on cuqml against qpp-cpu's\",\n      cudaq.get_state(sized, 2, THETA).amplitude(\"01\"), amplitude, VALUE[\"cuqml-fp32\"])\ncheck(\"chk-run-on-cuqml\", \"cudaq.run on cuqml against qpp-cpu's\",\n      cudaq.run(flag, shots_count=4), flags)\n"
+  },
+  {
+   "name": "app-start",
+   "table": false,
+   "stdout": "cudaq.observe on cuqml, one row: 0.3283621072769165\ncuqml.observe_batch, the eight rows: Tensor (8,) float32 on cuda\nthe gradient of two rows, by either diff_method: Tensor (2, 12) float32 on cuda\nok   chk-app-batch: the eight rows against cudaq.observe on qpp-cpu: 2.7e-07 <= 2e-04 (verify/equivalence.py TOL)\nok   chk-app-gradient: two rows' gradients, by both methods, against cudaq.gradients.ParameterShift: 2.3e-07 <= 2e-03 (verify/gradients.py TOL)\n",
+   "seconds": 0.01,
+   "records": [
+    {
+     "id": "chk-app-batch",
+     "kind": "check",
+     "ok": true,
+     "what": "the eight rows against cudaq.observe on qpp-cpu",
+     "reference": "qpp-cpu",
+     "difference": 2.748432341714846e-07,
+     "bar": 0.0002,
+     "bar_source": "verify/equivalence.py TOL"
+    },
+    {
+     "id": "chk-app-gradient",
+     "kind": "check",
+     "ok": true,
+     "what": "two rows' gradients, by both methods, against cudaq.gradients.ParameterShift",
+     "reference": "qpp-cpu",
+     "difference": 2.2615859762709078e-07,
+     "bar": 0.002,
+     "bar_source": "verify/gradients.py TOL"
+    }
+   ],
+   "source": "torch.manual_seed(SEED)\nLABELS = torch.arange(64, device=\"cuda\") % 2      # two classes of points in the plane,\nPOINTS = torch.randn(64, 2, device=\"cuda\") / 2 + (2 * LABELS[:, None] - 1)   # around -1, +1\n(TRAIN, TEST), (TRAIN_LABELS, TEST_LABELS) = POINTS.split(56), LABELS.split(56)\nT = torch.cat([TEST, TEST, X[:, 4:]], dim=1)      # a row: a point twice, then eight weights\nrows = T.double().tolist()\nuse(\"cuqml\")\nprint(\"cudaq.observe on cuqml, one row:\", cudaq.observe(block, OBS[0], rows[0]).expectation())\nvalues = cuqml.observe_batch(block, OBS[0], T)\nprint(\"cuqml.observe_batch, the eight rows:\", describe(values))\nboth = [slopes(block, OBS[0], T[:2], method) for method in (\"adjoint\", \"parameter-shift\")]\nprint(\"the gradient of two rows, by either diff_method:\", describe(both[0]))\nwith reference(\"qpp-cpu\"):\n    exact = [cudaq.observe(block, OBS[0], row).expectation() for row in rows]\n    shift = cudaq_slopes(cudaq.gradients.ParameterShift(), block, OBS[0], rows[:2])\ncheck(\"chk-app-batch\", \"the eight rows against cudaq.observe on qpp-cpu\", values, exact,\n      VALUE[\"cuqml-fp32\"])\ncheck(\"chk-app-gradient\", \"two rows' gradients, by both methods, against \"\n      \"cudaq.gradients.ParameterShift\", both, [shift] * 2, GRADIENT)\n"
+  },
+  {
+   "name": "app-model",
+   "table": false,
+   "stdout": "n_qubits before the first forward: None\nn_qubits after: 4 | the loss, every seventh step: 0.759 0.154 0.030 0.012 0.007\naccuracy: 1.00 on the 56 training points, 1.00 on the 8 held out\none call each, not a benchmark: the first step took 0.063 s, the last 0.0013 s\nok   chk-app-loss-fell: the loss fell, from 0.759 to 0.007\n",
+   "seconds": 0.11,
+   "records": [
+    {
+     "id": "chk-app-loss-fell",
+     "kind": "tripwire",
+     "ok": true,
+     "what": "the loss fell, from 0.759 to 0.007"
+    }
+   ],
+   "source": "def train(model, steps):\n    \"\"\"Adam on the training points' cross-entropy: each step's loss, and its seconds.\"\"\"\n    optimiser, losses, seconds = torch.optim.Adam(model.parameters(), lr=0.1), [], []\n    for step in range(steps):\n        began = time.perf_counter()\n        loss = torch.nn.functional.cross_entropy(model(TRAIN), TRAIN_LABELS)\n        optimiser.zero_grad()\n        loss.backward()\n        optimiser.step()\n        losses.append(loss.item())\n        seconds.append(time.perf_counter() - began)\n    return losses, seconds\n\ndef accuracy(points, labels):\n    return (model(points).argmax(dim=1) == labels).float().mean().item()\n\nuse(\"cuqml\")\nmodel = torch.nn.Sequential(torch.nn.Linear(2, 4), cuqml.TorchLayer(block, (2, 4), OBS),\n                            torch.nn.Linear(4, 2)).cuda()\nprint(\"n_qubits before the first forward:\", model[1].n_qubits)\nlosses, seconds = train(model, 30)\nprint(\"n_qubits after:\", model[1].n_qubits, \"| the loss, every seventh step:\",\n      \" \".join(f\"{loss:.3f}\" for loss in losses[::7]))\nprint(f\"accuracy: {accuracy(TRAIN, TRAIN_LABELS):.2f} on the {len(TRAIN)} training points, \"\n      f\"{accuracy(TEST, TEST_LABELS):.2f} on the {len(TEST)} held out\")\nprint(f\"one call each, not a benchmark: the first step took {seconds[0]:.3f} s, the \"\n      f\"last {seconds[-1]:.4f} s\")\ntripwire(\"chk-app-loss-fell\", f\"the loss fell, from {losses[0]:.3f} to {losses[-1]:.3f}\",\n         losses[-1] < losses[0])\n"
+  },
+  {
+   "name": "app-check",
+   "table": false,
+   "stdout": "ok   chk-app-outputs: the trained layer's outputs for the held-out rows against cudaq.observe at [inputs..., weights...]: 2.8e-07 <= 2e-04 (verify/equivalence.py TOL)\nok   chk-app-model-gradient: the readout's gradient in the inputs and in the weights against cudaq.gradients.ParameterShift: 1.9e-07 <= 2e-03 (verify/gradients.py TOL)\n",
+   "seconds": 0.12,
+   "records": [
+    {
+     "id": "chk-app-outputs",
+     "kind": "check",
+     "ok": true,
+     "what": "the trained layer's outputs for the held-out rows against cudaq.observe at [inputs..., weights...]",
+     "reference": "qpp-cpu",
+     "difference": 2.8457132439374533e-07,
+     "bar": 0.0002,
+     "bar_source": "verify/equivalence.py TOL"
+    },
+    {
+     "id": "chk-app-model-gradient",
+     "kind": "check",
+     "ok": true,
+     "what": "the readout's gradient in the inputs and in the weights against cudaq.gradients.ParameterShift",
+     "reference": "qpp-cpu",
+     "difference": 1.912960491123883e-07,
+     "bar": 0.002,
+     "bar_source": "verify/gradients.py TOL"
+    }
+   ],
+   "source": "def through(points):\n    \"\"\"The trained layer's inputs and outputs, and the rows the circuit ran:\n    [inputs..., weights...].\"\"\"\n    inputs = model[0](points).detach().requires_grad_()\n    weights = model[1].weights.flatten().expand(len(inputs), -1)\n    return inputs, model[1](inputs), torch.cat([inputs, weights], dim=1)\n\nuse(\"cuqml\")\ninputs, out, T = through(TEST)\nmodel.zero_grad()\nout[:2].sum().backward()                          # a fixed readout of the first two rows\nrows = T.tolist()\nwith reference(\"qpp-cpu\"):\n    exact = by_hand(block, OBS, rows)\n    shift = cudaq_slopes(cudaq.gradients.ParameterShift(), block, READOUT, rows[:2])\ncheck(\"chk-app-outputs\", \"the trained layer's outputs for the held-out rows against \"\n      \"cudaq.observe at [inputs..., weights...]\", out, exact, VALUE[\"cuqml-fp32\"])\ncheck(\"chk-app-model-gradient\", \"the readout's gradient in the inputs and in the weights \"\n      \"against cudaq.gradients.ParameterShift\",\n      torch.cat([inputs.grad[:2].flatten(), model[1].weights.grad.flatten()]),\n      np.concatenate([shift[:, :4].ravel(), shift[:, 4:].sum(0)]), GRADIENT)\n"
+  },
+  {
+   "name": "app-read",
+   "table": false,
+   "stdout": "the state: BatchState (8, 16) complex64 on cuda, requires grad | each row's probabilities sum to [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]\nmost_probable: ['0010', '1001', '0010', '1001', '0010', '1001', '0010', '1101'] | count('0010'), a row: [911, 37, 849, 42, 679, 0, 811, 1]\nexpectation: [0.108, -0.128, 0.137, -0.127, 0.084, -0.126, 0.04, -0.11]\n<Z0> from get_marginal_counts([0]).expectation(): [0.941, -0.829, 0.938, -0.834, 0.524, -0.947, 0.893, -0.927]\n<Z0> from observe_batch(shots_count=SHOTS): [0.929, -0.816, 0.938, -0.844, 0.518, -0.938, 0.89, -0.928]\n<Z0> from cudaq.observe on qpp-cpu, exactly: [0.934, -0.82, 0.939, -0.838, 0.516, -0.944, 0.889, -0.931]\nok   chk-app-state: the state against cudaq.get_state: 9.9e-08 <= 2e-04 (verify/equivalence.py TOL)\nok   chk-app-shots: both estimates of <Z0> at 4000 shots against cudaq.observe's exact value: 6.6e-03 <= 3e-02 (verify/tensornet.py _within)\n",
+   "seconds": 0.04,
+   "records": [
+    {
+     "id": "chk-app-state",
+     "kind": "check",
+     "ok": true,
+     "what": "the state against cudaq.get_state",
+     "reference": "qpp-cpu",
+     "difference": 9.929243047709896e-08,
+     "bar": 0.0002,
+     "bar_source": "verify/equivalence.py TOL"
+    },
+    {
+     "id": "chk-app-shots",
+     "kind": "check",
+     "ok": true,
+     "what": "both estimates of <Z0> at 4000 shots against cudaq.observe's exact value",
+     "reference": "qpp-cpu",
+     "difference": 0.006636126435091261,
+     "bar": 0.028169583430808637,
+     "bar_source": "verify/tensornet.py _within"
+    }
+   ],
+   "source": "use(\"cuqml\")\npsi = cuqml.get_state_batch(block, T)             # T, rows: the trained circuit's, as above\nprint(\"the state:\", describe(psi), \"| each row's probabilities sum to\",\n      [round(p, 6) for p in psi.abs().pow(2).sum(dim=1).tolist()])\nout = cuqml.sample_batch(block, T.detach(), shots_count=SHOTS)\nlikeliest = out.most_probable()\nprint(\"most_probable:\", likeliest, f\"| count('{likeliest[0]}'), a row:\",\n      out.count(likeliest[0]).tolist())\nprint(\"expectation:\", [round(p, 3) for p in out.expectation().tolist()])\nsampled = out.get_marginal_counts([0]).expectation()\nestimated = cuqml.observe_batch(block, OBS[0], T.detach(), shots_count=SHOTS)\nwith reference(\"qpp-cpu\"):\n    states = [cudaq.get_state(block, row) for row in rows]\n    exact = [cudaq.observe(block, OBS[0], row).expectation() for row in rows]\nfor label, values in ((\"get_marginal_counts([0]).expectation()\", sampled.tolist()),\n                      (\"observe_batch(shots_count=SHOTS)\", estimated.tolist()),\n                      (\"cudaq.observe on qpp-cpu, exactly\", exact)):\n    print(f\"<Z0> from {label}:\", [round(p, 3) for p in values])\ncheck(\"chk-app-state\", \"the state against cudaq.get_state\", psi, states,\n      VALUE[\"cuqml-fp32\"])\ncheck(\"chk-app-shots\", f\"both estimates of <Z0> at {SHOTS} shots against cudaq.observe's \"\n      \"exact value\", [sampled, estimated], [exact] * 2, drawn([exact] * 2, SHOTS))\n"
+  },
+  {
+   "name": "app-precision-target",
+   "table": false,
+   "stdout": "ok   ref-layer-dtype: TypeError, names cuqml: cuqml.TorchLayer: the active target runs at fp64, so it takes torch.float64 arguments; got torch.float32. Cast at the boundary, or select the precision you want with cudaq.set_target(\"cuqml\", option=\"fp32\" or \"fp64\").\nok   chk-app-fp64: after model.double(), the layer's outputs at fp64 against cudaq.observe: 4.4e-16 <= 1e-10 (verify/fp64.py TOL)\nok   chk-app-tensornet: on cuqml-tensornet, the same model's outputs against cudaq.observe: 1.9e-07 <= 1e-05 (verify/tensornet.py BAR['fp32'])\nok   chk-app-engine: the same layer object refused a second derivative on cuqml, and after the switch it gives one, Tensor (8, 4) float32 on cuda\n",
+   "seconds": 0.15,
+   "records": [
+    {
+     "id": "ref-layer-dtype",
+     "kind": "refusal",
+     "ok": true,
+     "exception": "TypeError",
+     "message": "cuqml.TorchLayer: the active target runs at fp64, so it takes torch.float64 arguments; got torch.float32. Cast at the boundary, or select the precision you want with cudaq.set_target(\"cuqml\", option=\"fp32\" or \"fp64\").",
+     "names_cuqml": true
+    },
+    {
+     "id": "chk-app-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "after model.double(), the layer's outputs at fp64 against cudaq.observe",
+     "reference": "qpp-cpu",
+     "difference": 4.440892098500626e-16,
+     "bar": 1e-10,
+     "bar_source": "verify/fp64.py TOL"
+    },
+    {
+     "id": "chk-app-tensornet",
+     "kind": "check",
+     "ok": true,
+     "what": "on cuqml-tensornet, the same model's outputs against cudaq.observe",
+     "reference": "qpp-cpu",
+     "difference": 1.868395367310427e-07,
+     "bar": 1e-05,
+     "bar_source": "verify/tensornet.py BAR['fp32']"
+    },
+    {
+     "id": "chk-app-engine",
+     "kind": "tripwire",
+     "ok": true,
+     "what": "the same layer object refused a second derivative on cuqml, and after the switch it gives one, Tensor (8, 4) float32 on cuda"
+    }
+   ],
+   "source": "def twice(inputs):\n    \"\"\"A second derivative through the trained layer, on the active target.\"\"\"\n    (first,) = torch.autograd.grad(model[1](inputs).sum(), inputs, create_graph=True)\n    return torch.autograd.grad(first.sum(), inputs)[0]\n\ncudaq.set_target(\"cuqml\", option=\"fp64\")\nrefuse(\"ref-layer-dtype\", lambda: model(TEST), (\"cuqml\",))\nmodel.double()\ninputs, out, T = through(TEST.double())\nwith reference(\"qpp-cpu\"):\n    exact = by_hand(block, OBS, T.tolist())\ncheck(\"chk-app-fp64\", \"after model.double(), the layer's outputs at fp64 against \"\n      \"cudaq.observe\", out, exact, VALUE[\"cuqml-fp64\"])\nwords = said(lambda: twice(inputs))               # the state vector refuses it by name\ncudaq.set_target(\"cuqml-tensornet\")\nmodel.float()                                     # nothing else changes\ninputs, out, T = through(TEST)\nwith reference(\"qpp-cpu\"):\n    exact = by_hand(block, OBS, T.tolist())\ncheck(\"chk-app-tensornet\", \"on cuqml-tensornet, the same model's outputs against \"\n      \"cudaq.observe\", out, exact, VALUE[\"tn-fp32\"])\ntripwire(\"chk-app-engine\", \"the same layer object refused a second derivative on cuqml, \"\n         f\"and after the switch it gives one, {describe(twice(inputs))}\",\n         words is not None and \"cuqml\" in words)\n"
+  },
+  {
+   "name": "app-wide",
+   "table": false,
+   "stdout": "n_qubits: 40 | the loss, a step at a time: 0.696 0.676 0.637 0.574 0.494 0.408 0.321 0.237\none call each, not a benchmark: seconds for the first, second and last step: 0.017, 0.060, 0.0010\neach row's likeliest outcome of 4000 shots, and that row's amplitude of it:\n  1000011110110000111001101010011101100111  -0.001562+0.0002252j\n  0111111000011101100001000000000000001111  -0.001019+0.01237j\n  0000011110110000111000010100011101100111  0.001038+0.0002003j\n  0110000111100010000000000000000000001111  -0.01014-0.003794j\none forward at fp64: Tensor (4, 3) float64 on cuda, requires grad\n",
+   "seconds": 0.5,
+   "records": [],
+   "source": "use(\"cuqml-tensornet\")\nOBSW = [OBS[0] * OBS[1], cudaq.spin.x(20), cudaq.spin.y(38) * cudaq.spin.x(39)]\nmodel = torch.nn.Sequential(torch.nn.Linear(2, 40), cuqml.TorchLayer(wide, 40, OBSW),\n                            torch.nn.Linear(3, 2)).cuda()\nlosses, seconds = train(model, 8)                 # the same loop, on the wide model\nprint(\"n_qubits:\", model[1].n_qubits, \"| the loss, a step at a time:\",\n      \" \".join(f\"{value:.3f}\" for value in losses))\nprint(\"one call each, not a benchmark: seconds for the first, second and last step:\",\n      f\"{seconds[0]:.3f}, {seconds[1]:.3f}, {seconds[-1]:.4f}\")\nfront, layer, _ = model\ninputs = front(TEST[:4]).detach()\nWIDE_OUT = layer(inputs)\nmodel.zero_grad()\nWIDE_OUT[0, 1].backward()                         # <X20> of the first row, in the weights\nWIDE_ROWS = torch.cat([inputs, layer.weights.expand(4, -1)], dim=1).detach()\nWIDE_SHOTS = cuqml.sample_batch(wide, WIDE_ROWS, shots_count=SHOTS)\nWIDE_STATES = WIDE_SHOTS.most_probable()          # each row's likeliest outcome, 40 bits\nWIDE_AMPLITUDES = cuqml.get_state_batch(wide, WIDE_ROWS).amplitudes(WIDE_STATES)\nprint(f\"each row's likeliest outcome of {SHOTS} shots, and that row's amplitude of it:\")\nfor outcome, amplitude in zip(WIDE_STATES, WIDE_AMPLITUDES.diagonal().tolist()):\n    print(f\"  {outcome}  {amplitude:.4g}\")\nuse(\"cuqml-tensornet\", \"fp64\")\nmodel.double()\nWIDE_ROWS64 = torch.cat([front(TEST[:4].double()), layer.weights.expand(4, -1)], dim=1)\nWIDE_OUT64 = layer(WIDE_ROWS64[:, :40])\nprint(\"one forward at fp64:\", describe(WIDE_OUT64))\n"
+  },
+  {
+   "name": "app-wide-reference",
+   "table": false,
+   "stdout": "ok   chk-wide-outputs: the 40-qubit layer's outputs, four rows, against cudaq.observe on tensornet: 4.2e-07 <= 1e-05 (verify/tensornet.py BAR['fp32'])\nok   chk-wide-gradient: the gradient of row 0's <X20> in the 40 weights against cudaq.gradients.ParameterShift on tensornet: 8.9e-08 <= 2e-03 (verify/gradients.py TOL)\nok   chk-wide-amplitudes: each row's amplitudes of the four outcomes, as fractions of the largest, against cudaq.get_state(...).amplitudes on tensornet: 8.6e-07 <= 1e-05 (verify/tensornet.py BAR['fp32'])\nok   chk-wide-shots: <Z0 Z1> from 4000 shots a row, by get_marginal_counts([0, 1]).expectation(), against tensornet's exact value: 1.6e-02 <= 7e-02 (verify/tensornet.py _within)\nok   chk-wide-fp64: the same forward at fp64 against tensornet at fp64: 6.7e-16 <= 1e-10 (verify/tensornet.py BAR['fp64'])\nCUDA-Q's tensornet took these references after every cuqml call of the run; free GPU memory before it was selected at fp32 for them, and after them: 16.2 GB, 8.1 GB\n",
+   "seconds": 3.0,
+   "records": [
+    {
+     "id": "chk-wide-outputs",
+     "kind": "check",
+     "ok": true,
+     "what": "the 40-qubit layer's outputs, four rows, against cudaq.observe on tensornet",
+     "reference": "tensornet fp32",
+     "difference": 4.172325134277344e-07,
+     "bar": 1e-05,
+     "bar_source": "verify/tensornet.py BAR['fp32']"
+    },
+    {
+     "id": "chk-wide-gradient",
+     "kind": "check",
+     "ok": true,
+     "what": "the gradient of row 0's <X20> in the 40 weights against cudaq.gradients.ParameterShift on tensornet",
+     "reference": "tensornet fp32",
+     "difference": 8.940696716308594e-08,
+     "bar": 0.002,
+     "bar_source": "verify/gradients.py TOL"
+    },
+    {
+     "id": "chk-wide-amplitudes",
+     "kind": "check",
+     "ok": true,
+     "what": "each row's amplitudes of the four outcomes, as fractions of the largest, against cudaq.get_state(...).amplitudes on tensornet",
+     "reference": "tensornet fp32",
+     "difference": 8.570221202401412e-07,
+     "bar": 1e-05,
+     "bar_source": "verify/tensornet.py BAR['fp32']"
+    },
+    {
+     "id": "chk-wide-shots",
+     "kind": "check",
+     "ok": true,
+     "what": "<Z0 Z1> from 4000 shots a row, by get_marginal_counts([0, 1]).expectation(), against tensornet's exact value",
+     "reference": "tensornet fp32",
+     "difference": 0.015586674213409424,
+     "bar": 0.06765183832097074,
+     "bar_source": "verify/tensornet.py _within"
+    },
+    {
+     "id": "chk-wide-fp64",
+     "kind": "check",
+     "ok": true,
+     "what": "the same forward at fp64 against tensornet at fp64",
+     "reference": "tensornet fp64",
+     "difference": 6.661338147750939e-16,
+     "bar": 1e-10,
+     "bar_source": "verify/tensornet.py BAR['fp64']"
+    }
+   ],
+   "source": "gigabytes = [torch.cuda.mem_get_info()[0] / 1e9]\nrows = WIDE_ROWS.double().tolist()\nwith reference(\"tensornet\", \"fp32\"):\n    exact = by_hand(wide, OBSW, rows)\n    shift = cudaq_slopes(cudaq.gradients.ParameterShift(), wide, OBSW[1], rows[:1])[0, 40:]\n    amplitudes = np.array([cudaq.get_state(wide, row).amplitudes(WIDE_STATES)\n                           for row in rows])\ncheck(\"chk-wide-outputs\", \"the 40-qubit layer's outputs, four rows, against cudaq.observe \"\n      \"on tensornet\", WIDE_OUT, exact, VALUE[\"tn-fp32\"])\ncheck(\"chk-wide-gradient\", \"the gradient of row 0's <X20> in the 40 weights against \"\n      \"cudaq.gradients.ParameterShift on tensornet\", layer.weights.grad, shift, GRADIENT)\nlargest = float(np.abs(amplitudes).max())         # as check_amplitudes_wide measures them\ncheck(\"chk-wide-amplitudes\", \"each row's amplitudes of the four outcomes, as fractions of \"\n      \"the largest, against cudaq.get_state(...).amplitudes on tensornet\",\n      WIDE_AMPLITUDES / largest, amplitudes / largest, VALUE[\"tn-fp32\"])\npairs = [row[0] for row in exact]\ncheck(\"chk-wide-shots\", f\"<Z0 Z1> from {SHOTS} shots a row, by get_marginal_counts([0, 1])\"\n      \".expectation(), against tensornet's exact value\",\n      WIDE_SHOTS.get_marginal_counts([0, 1]).expectation(), pairs, drawn(pairs, SHOTS))\nwith reference(\"tensornet\", \"fp64\"):\n    exact64 = by_hand(wide, OBSW, WIDE_ROWS64.tolist())\ncheck(\"chk-wide-fp64\", \"the same forward at fp64 against tensornet at fp64\", WIDE_OUT64,\n      exact64, VALUE[\"tn-fp64\"])\ngigabytes.append(torch.cuda.mem_get_info()[0] / 1e9)\nprint(\"CUDA-Q's tensornet took these references after every cuqml call of the run; free GPU \"\n      \"memory before it was selected at fp32 for them, and after them: \"\n      f\"{gigabytes[0]:.1f} GB, {gigabytes[1]:.1f} GB\")\n"
+  },
+  {
+   "name": "neighbours",
+   "table": true,
+   "stdout": "| `cudaq.set_target(...)`, no option | simulator | precision |\n|---|---|---|\n| `\"nvidia\"` | custatevec_fp32 | fp32 |\n| `\"tensornet\"` | tensornet | fp64 |\n",
+   "seconds": 0.0,
+   "records": [],
+   "source": "print(\"| `cudaq.set_target(...)`, no option | simulator | precision |\\n|---|---|---|\")\nfor target in (\"nvidia\", \"tensornet\"):\n    cudaq.set_target(target)\n    print(f'| `\"{target}\"` | {cudaq.get_target().simulator} | '\n          f\"{cudaq.get_target().get_precision().name} |\")\n"
+  },
+  {
+   "name": "record",
+   "table": true,
+   "stdout": "| the run | |\n|---|---|\n| `SEED`, `SHOTS`, as the cells use them | 20261113, 4000 |\n| `CONFIGS`, the four configurations a table's columns are | `{'cuqml-fp32': ('cuqml', 'fp32'), 'cuqml-fp64': ('cuqml', 'fp64'), 'tn-fp32': ('cuqml-tensornet', 'fp32'), 'tn-fp64': ('cuqml-tensornet', 'fp64')}` |\n| records of kind check | 126 |\n| records of kind refusal | 22 |\n| records of kind probe | 7 |\n| records of kind child | 3 |\n| records of kind tripwire | 7 |\n| the checks, by what each is against | qpp-cpu: 117; tensornet fp32: 4; torch.autograd.gradgradcheck: 2; qpp-cpu, in the same child: 1; cudaq.gradients.CentralDifference on qpp-cpu: 1; tensornet fp64: 1 |\n| refusals a table named by an id, each the one its record holds | 14 |\n| the bar `VALUE[\"cuqml-fp32\"]`, read from `verify/equivalence.py TOL` | 2e-04 |\n| the bar `VALUE[\"cuqml-fp64\"]`, read from `verify/fp64.py TOL` | 1e-10 |\n| the bar `VALUE[\"tn-fp32\"]`, read from `verify/tensornet.py BAR['fp32']` | 1e-05 |\n| the bar `VALUE[\"tn-fp64\"]`, read from `verify/tensornet.py BAR['fp64']` | 1e-10 |\n| the bar `GRADIENT`, read from `verify/gradients.py TOL` | 2e-03 |\n| the bar for a draw, by `verify/tensornet.py _within`, in its own words | How far a mean of +-1 samples sits from its exact value, and five standard errors. |\n| seconds a cell, CUDA-Q's reference calls included; not a benchmark | `helpers` 0.0, `stamp` 0.08, `example` 0.04, `surface` 0.36, `targets` 0.04, `imports` 6.2, `map` 0.43, `tour` 0.87, `memory` 0.99, `arguments` 2.31, `gradient-gates` 0.21, `observe-refused` 0.45, `state` 0.03, `sample` 0.03, `layer` 0.14, `program` 0.43, `program-refused` 0.02, `app-start` 0.01, `app-model` 0.11, `app-check` 0.12, `app-read` 0.04, `app-precision-target` 0.15, `app-wide` 0.5, `app-wide-reference` 3.0, `neighbours` 0.0 |\n| seconds in all | 16.6 |\n| records not ok | none |\n",
+   "seconds": 0.02,
+   "records": [],
+   "source": "records = [record for entry in RUN[\"cells\"] for record in entry[\"records\"]]\nfor id, met in _MET:                              # a refusal a table named by an id\n    told = next((record for record in records if record[\"id\"] == id), {})\n    if (met[\"exception\"], met[\"message\"]) != (told.get(\"exception\"), told.get(\"message\")):\n        raise LookupError(f\"sample.py: a table printed `{id}` where {_shown(met)!r} was \"\n                          f\"raised, and the record of that id holds {told!r}\")\nif checked_out() != {key: RUN[\"stamp\"][key] for key in (\"commit\", \"dirty\")}:\n    raise RuntimeError(\"sample.py: the run is stamped with one state of the checkout, \"\n                       f\"{RUN['stamp']['commit']} with {RUN['stamp']['dirty']} differing, \"\n                       f\"and it ended on another: {checked_out()}\")\nagainst = collections.Counter(record[\"reference\"] for record in records\n                              if record[\"kind\"] == \"check\")\nprint(\"| the run | |\\n|---|---|\")\nprint(f\"| `SEED`, `SHOTS`, as the cells use them | {SEED}, {SHOTS} |\")\nprint(f\"| `CONFIGS`, the four configurations a table's columns are | `{CONFIGS}` |\")\nfor kind in (\"check\", \"refusal\", \"probe\", \"child\", \"tripwire\"):\n    print(f\"| records of kind {kind} | {sum(r['kind'] == kind for r in records)} |\")\nprint(\"| the checks, by what each is against | \"\n      + \"; \".join(f\"{name}: {count}\" for name, count in against.most_common()) + \" |\")\nprint(f\"| refusals a table named by an id, each the one its record holds | {len(_MET)} |\")\nbars = {f'VALUE[\"{config}\"]': held for config, held in VALUE.items()}\nfor name, (limit, where) in {**bars, \"GRADIENT\": GRADIENT}.items():\n    print(f\"| the bar `{name}`, read from `{where}` | {limit:.0e} |\")\nprint(\"| the bar for a draw, by `verify/tensornet.py _within`, in its own words | \"\n      + ast.get_docstring(_defined(\"tensornet.py\", \"_within\")) + \" |\")\nprint(\"| seconds a cell, CUDA-Q's reference calls included; not a benchmark | \"\n      + \", \".join(f\"`{entry['name']}` {entry['seconds']}\" for entry in RUN[\"cells\"][:-1])\n      + \" |\")\nprint(f\"| seconds in all | {sum(entry['seconds'] for entry in RUN['cells']):.1f} |\")\nprint(\"| records not ok | \" + (\", \".join(f\"`{id}`\" for id in _failed()) or \"none\") + \" |\")\n"
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cuqml"
+version = "0.1.0"
+description = "A CUDA-Q simulation backend optimised for QML, with a batched adjoint gradient and torch interop"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.0",
+]
+
+[project.urls]
+Repository = "https://github.com/OpenAQC/CuQML"
+Issues = "https://github.com/OpenAQC/CuQML/issues"
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+plot = ["matplotlib==3.11.0"]   # the version the published figures were drawn with
+
+[tool.setuptools.packages.find]
+include = ["cuqml*"]
+
+[tool.setuptools.package-data]
+# The kernels are JIT-built from these sources at first use, and
+# verify/build_backend.py compiles nvqir_cuqml.cpp against the local CUDA-Q install.
+# A wheel missing any of them installs cleanly and then fails to compile at runtime,
+# so none of it is optional.
+"cuqml.cute" = ["csrc/*.cu", "csrc/*.cuh", "csrc/*.h", "*.cpp"]

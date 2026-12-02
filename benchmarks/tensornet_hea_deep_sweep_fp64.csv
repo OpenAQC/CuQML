@@ -1,0 +1,4 @@
+scenario,n,batch,params,terms,first call cuqml,second call cuqml,fwd cuqml,fwd tensornet,fwd speedup,grad cuqml,grad tensornet,grad speedup,max |dE|,max |dg|,spread
+hea,20,32,160,2,251,17,0.38,1765.8,4665.1x,1.35,570078,423458x,8.9e-16,5.6e-16,1.01x
+hea,40,32,320,2,175,21,0.56,2895.6,5131.9x,2.08,1897701,911389x,8.3e-16,6.7e-16,1.01x
+hea,60,32,480,2,379,30,0.80,4383.5,5502.2x,3.09,4700086,1522998x,1.2e-15,7.8e-16,1.01x

@@ -1,0 +1,98 @@
+# Build and publish -- follows qkan's publish.yml, for a package that ships its kernels as
+# source: they are JIT-built at first use, so there is one pure-Python wheel and an
+# sdist, not a wheel per Python, CUDA and torch version.
+#
+# Triggered by pushing a tag v*. This will:
+# 1. Check that the tag names the version in pyproject.toml
+# 2. Create a GitHub release
+# 3. Build the sdist and the wheel, and check them (_build.yml)
+# 4. Attach both to the release
+# 5. Publish both to PyPI by trusted publishing: no token is stored. PyPI must list this
+#    repository, this workflow (publish.yml) and the environment `pypi` as a trusted
+#    publisher of the project cuqml.
+#
+# The tag reaches every script through env, never inline ${{ }} inside run: -- inline
+# expansion happens before bash parses the script, so a crafted tag could inject commands.
+
+name: Build and publish
+
+on:
+  push:
+    tags:
+      - v*
+
+jobs:
+  # ── Step 1: Check the tag and create the GitHub release ───────────
+  setup_release:
+    name: Create release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      release-version: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check the tag against pyproject.toml
+        id: tag
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::tag '$TAG' does not name pyproject.toml's version '$version'"
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Create release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TAG" --generate-notes
+
+  # ── Step 2: Build and check the sdist and the wheel ────────────────
+  build:
+    name: Build
+    needs: setup_release
+    uses: ./.github/workflows/_build.yml
+    with:
+      ref: ${{ needs.setup_release.outputs.release-version }}
+
+  # ── Step 3: Attach them to the release ─────────────────────────────
+  upload_release:
+    name: Attach to release
+    needs: [setup_release, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+      - name: Upload
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.setup_release.outputs.release-version }}
+        run: gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber
+
+  # ── Step 4: Publish to PyPI ────────────────────────────────────────
+  publish_package:
+    name: Publish to PyPI
+    needs: [build]
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/cuqml
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1

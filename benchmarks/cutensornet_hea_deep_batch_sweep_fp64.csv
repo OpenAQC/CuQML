@@ -1,0 +1,4 @@
+scenario,n,batch,params,terms,path,plan cuTN,first call cuqml,fwd cuqml,fwd cuTN,fwd speedup,grad cuqml,grad cuTN,grad speedup,fwd cuqml 1 stream,fwd speedup 1 stream,grad cuqml 1 stream,grad speedup 1 stream,cuTN timed,max |dE|,max |dg|,spread,note
+hea,40,32,320,2,own,59089,314,0.570,10.570,18.54x,2.090,145.714,69.72x,1.344,7.87x,5.076,28.71x,median,6.7e-16,6.7e-16,1.01x,-
+hea,40,256,320,2,own,55094,5,2.911,60.230,20.69x,10.123,123.675,12.22x,4.052,14.87x,15.255,8.11x,median,8.3e-16,4.4e-16,1.00x,term 1's backward on the other path (status 14 (INTERNAL_ERROR))
+hea,40,1024,320,2,own,57575,22,9.404,8818.714,937.81x,32.842,433.501,13.20x,10.979,803.24x,40.840,10.61x,fwd once,9.4e-16,7.8e-16,1.00x,term 1's backward on the other path (187.43 GiB more than is free)

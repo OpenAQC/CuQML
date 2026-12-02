@@ -1,0 +1,6 @@
+scenario,n,batch,params,terms,path,plan cuTN,first call cuqml,fwd cuqml,fwd cuTN,fwd speedup,grad cuqml,grad cuTN,grad speedup,fwd cuqml 1 stream,fwd speedup 1 stream,grad cuqml 1 stream,grad speedup 1 stream,cuTN timed,max |dE|,max |dg|,spread,note
+hea,20,32,40,2,ours,given,179,0.084,0.593,7.09x,0.279,3.280,11.77x,0.193,3.07x,0.697,4.70x,median,2.2e-16,2.2e-16,1.06x,-
+hea,40,32,80,2,ours,given,61,0.100,1.003,10.03x,0.333,5.978,17.96x,0.296,3.39x,1.065,5.61x,median,4.4e-16,2.2e-16,1.10x,-
+hea,60,32,120,2,ours,given,78,0.129,1.405,10.89x,0.403,9.483,23.55x,0.393,3.57x,1.421,6.67x,median,1.1e-16,1.7e-16,1.03x,-
+hea,80,32,160,2,ours,given,98,0.128,1.808,14.13x,0.415,12.173,29.36x,0.490,3.69x,1.780,6.84x,median,7.8e-16,2.2e-16,1.03x,-
+hea,100,32,200,2,ours,given,122,0.129,2.208,17.11x,0.428,15.674,36.58x,0.585,3.77x,2.128,7.37x,median,4.4e-16,1.1e-16,1.02x,-

@@ -1,0 +1,5 @@
+n,batch,params,cudaq::cuqml ms,cudaq::nvidia ms,lightning.gpu ms,default.qubit ms,vs cudaq::nvidia,vs pennylane,cudaq::cuqml |d|,pl |d|,spread
+6,32,18,1.60,446.75,210.15,4.25,278.6x,2.7x,6.0e-07,5.4e-07,1.45x
+10,32,30,2.02,1040.63,425.17,18.06,515.0x,8.9x,2.4e-07,3.6e-07,1.15x
+14,32,42,2.83,2007.20,714.40,214.83,710.3x,76.0x,6.0e-07,7.2e-07,1.05x
+18,32,54,12.21,3146.73,1378.45,>RAM,257.8x,112.9x,5.4e-07,7.2e-07,1.00x

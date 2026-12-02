@@ -1,0 +1,6 @@
+scenario,n,batch,shots,first call cuqml,sample cuqml,sample tensornet,tensornet timed,speedup,min p,spread
+hea,20,1,100,363,16.4,20,median,1.2x,0.39,1.00x
+hea,30,1,100,160,31.5,219,median,6.9x,1,1.00x
+hea,40,1,100,249,51.3,261,median,5.1x,0.29,1.00x
+hea,50,1,100,488,75.3,10372,once,137.7x,1,1.01x
+hea,60,1,100,485,103.4,10318,once,99.7x,0.29,1.01x

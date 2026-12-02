@@ -1,0 +1,24 @@
+# Python dependencies, pinned to the versions this repo was verified with: the verify
+# suite and the benchmarks were run end to end on exactly these.
+#
+# Deliberately minimal. Two packages that are NOT here:
+#   torch  — needs its own index, so it is a separate Dockerfile line:
+#            pip install --index-url https://download.pytorch.org/whl/cu130 torch==2.12.0+cu130
+#   cudaq  — supplied by the base image (CUDA-Q 0.16.0, cu13)
+#
+# cuqml itself installs from this checkout: pip install .
+
+# What the CuTe kernels need to JIT-build. nvcc is not a torch dependency, whatever the
+# wheel names suggest: torch's cu130 set carries the runtime and nvrtc only, and the base
+# image's /usr/local/cuda is a runtime-only tree with no compiler in it. Pinned to the
+# runtime's own major.minor, because the newest nvidia-cuda-nvcc (13.3.x) fails against
+# those 13.0.x headers with "CUDA compiler and CUDA toolkit headers are incompatible".
+cuda-cccl==1.1.1           # <nv/target>, which CUDA's own cuda_fp16.h includes
+nvidia-cutlass==4.2.0.0    # the CuTe headers the kernels are written against
+nvidia-cuda-nvcc==13.0.88  # matches nvidia-cuda-runtime 13.0.x, which torch pins
+# nvcc's own compiler parts, at nvcc's release. nvcc requires them with no version, so
+# left to pip they resolve to the newest (13.4.92) -- an nvvm whose PTX ptxas 13.0 rejects.
+nvidia-nvvm==13.0.88
+nvidia-cuda-crt==13.0.88
+
+pytest==9.1.1        # for the test suite

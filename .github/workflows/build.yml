@@ -1,0 +1,15 @@
+name: build
+
+# Every push to main and every pull request builds and checks the sdist and the wheel,
+# so a packaging break shows before a release tag. The verify/ set needs a GPU and
+# CUDA-Q, which these runners do not have: docs/procedure.md Part A says how it is run.
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  build:
+    uses: ./.github/workflows/_build.yml

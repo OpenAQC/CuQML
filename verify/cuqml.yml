@@ -1,0 +1,24 @@
+description: "The cuqml target runs CUDA-Q kernels on CuQML's GPU state-vector engine, with CuTe kernels and a batched adjoint gradient for QML."
+
+name: cuqml
+
+gpu-requirements: true
+
+target-arguments:
+  - key: option
+    required: false
+    type: option-flags
+    help-string: "Specify the target options as a comma-separated list.\nSupported options are 'fp32' (the default) and 'fp64'."
+
+configuration-matrix:
+  - name: state-vector-fp32
+    option-flags: [fp32]
+    default: true
+    config:
+      nvqir-simulation-backend: cuqml_sv_fp32
+      preprocessor-defines: ["-D CUDAQ_SIMULATION_SCALAR_FP32"]
+  - name: state-vector-fp64
+    option-flags: [fp64]
+    config:
+      nvqir-simulation-backend: cuqml_sv_fp64
+      preprocessor-defines: ["-D CUDAQ_SIMULATION_SCALAR_FP64"]

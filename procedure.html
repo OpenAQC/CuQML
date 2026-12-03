@@ -1,0 +1,532 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verifying and benchmarking cuqml &mdash; CuQML 0.1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/cuqml.css?v=c55c981b" />
+
+  
+    <link rel="canonical" href="https://openaqc.github.io/CuQML/procedure.html" />
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=01f34227"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Status" href="status.html" />
+    <link rel="prev" title="Developing cuqml" href="development.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            CuQML
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">User guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="install.html">Install: why each step is there</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="known-limits.html">Known limits</a></li>
+<li class="toctree-l1"><a class="reference internal" href="how-it-works.html">How cuqml works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cuqml-beside-cudaq.html">CuQML beside CUDA-Q</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Benchmarks</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Benchmarks</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="development.html">Developing cuqml</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Verifying and benchmarking cuqml</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#part-a-verification">Part A. Verification</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#a1-when-to-run">A1. When to run</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#a2-who-runs-it">A2. Who runs it</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#a3-setup">A3. Setup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#a4-the-scripts">A4. The scripts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#a5-what-counts-as-a-pass">A5. What counts as a pass</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#a6-the-report">A6. The report</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#a7-when-something-fails">A7. When something fails</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#a8-cleanup">A8. Cleanup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#a9-writing-a-new-check">A9. Writing a new check</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#part-b-benchmarks">Part B. Benchmarks</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#b1-when-a-benchmark-is-needed">B1. When a benchmark is needed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#b2-the-method">B2. The method</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#b3-the-sweeps">B3. The sweeps</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#b4-how-numbers-reach-the-readmes">B4. How numbers reach the READMEs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#b5-adding-a-sweep">B5. Adding a sweep</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="status.html">Status</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">CuQML</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Verifying and benchmarking cuqml</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/procedure.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="verifying-and-benchmarking-cuqml">
+<h1>Verifying and benchmarking cuqml<a class="headerlink" href="#verifying-and-benchmarking-cuqml" title="Link to this heading"></a></h1>
+<p>How a change is verified, and how a speed is measured: when to run the checks, who runs them,
+how the result is judged and what is recorded. The verification commands are in A4; the
+benchmark commands are in <code class="docutils literal notranslate"><span class="pre">benchmarks/README.md</span></code>. What a change owes before it gets here is in
+<a class="reference internal" href="development.html"><span class="std std-doc">development.md</span></a>.</p>
+<p>Part A is written to be handed, alone, to whoever verifies a change.</p>
+<section id="part-a-verification">
+<h2>Part A. Verification<a class="headerlink" href="#part-a-verification" title="Link to this heading"></a></h2>
+<section id="a1-when-to-run">
+<h3>A1. When to run<a class="headerlink" href="#a1-when-to-run" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>After any change to code: <code class="docutils literal notranslate"><span class="pre">cuqml/</span></code>, <code class="docutils literal notranslate"><span class="pre">verify/</span></code>, the Dockerfile or the pinned versions.</p></li>
+<li><p>Before a handoff that calls the change verified.</p></li>
+<li><p>Always the whole set, not only the script written for the change
+(<code class="docutils literal notranslate"><span class="pre">CLAUDE.md</span></code>/<code class="docutils literal notranslate"><span class="pre">AGENTS.md</span></code> §7). The set is the 14 scripts of A4. <code class="docutils literal notranslate"><span class="pre">verify/qkan/cuqml_solver.py</span></code>
+needs an image of its own, so it is reported separately, as run or not run.</p></li>
+</ul>
+<p>A change to markdown alone needs no run. Check instead that its links resolve and that it
+retypes no number.</p>
+</section>
+<section id="a2-who-runs-it">
+<h3>A2. Who runs it<a class="headerlink" href="#a2-who-runs-it" title="Link to this heading"></a></h3>
+<p>Someone who did not write the change: a freshly started agent, or another person.</p>
+<p><strong>If you are the agent that wrote the change, do not run Part A yourself: spawn another agent
+to run it.</strong> Give that agent this file and the commit to verify, and nothing else: not the
+conversation that produced the change, and not the author’s reasoning. The code is then
+written in one context and verified in another, so the verifier cannot inherit the author’s
+assumptions. If you are the agent that was spawned, you are the verifier: carry on from A3.</p>
+<p>The verifier changes nothing. It runs, judges and reports.</p>
+</section>
+<section id="a3-setup">
+<h3>A3. Setup<a class="headerlink" href="#a3-setup" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>A CUDA GPU, and the versions <code class="docutils literal notranslate"><span class="pre">README.md</span></code> › <em>Install</em> lists. Results on other versions are
+reported as such.</p></li>
+<li><p>A clean checkout of the commit under test: <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">status</span></code> shows nothing modified.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span> <span class="pre">.</span></code>, then <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-c</span> <span class="pre">&quot;import</span> <span class="pre">cuqml&quot;</span></code>. The first import builds the four
+plugins and installs them, with the two target files, into the CUDA-Q installation. Where
+that tree is not writable, as in the stock image, it uses password-free sudo, <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">-n</span></code>.
+Where CUDA-Q came from a wheel that ships no NVQIR headers, as from 0.16 on, it fetches
+them once into <code class="docutils literal notranslate"><span class="pre">~/.cache/cuqml</span></code>, which needs network access.</p></li>
+<li><p>In anything you write yourself, <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">cuqml</span></code> before <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">cudaq</span></code>.</p></li>
+</ul>
+</section>
+<section id="a4-the-scripts">
+<h3>A4. The scripts<a class="headerlink" href="#a4-the-scripts" title="Link to this heading"></a></h3>
+<p>Every script that checks a result checks it against CUDA-Q’s own simulator — <code class="docutils literal notranslate"><span class="pre">parity.py</span></code>
+against an independent reference — never against a hand-written expectation, so a convention
+that changes underneath fails a script instead of quietly producing wrong numbers.
+<code class="docutils literal notranslate"><span class="pre">build_check.py</span></code> builds, and <code class="docutils literal notranslate"><span class="pre">measure.py</span></code> times. The Reference and Note columns of the table below
+say where a script departs from that.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>verify/build_check.py<span class="w">               </span><span class="c1"># the kernels build and run here; the targets rebuild when stale</span>
+python<span class="w"> </span>verify/gate_support.py<span class="w">              </span><span class="c1"># every gate, amplitude-for-amplitude vs qpp-cpu</span>
+python<span class="w"> </span>verify/verify_api.py<span class="w">                </span><span class="c1"># sample / observe / get_state / run</span>
+python<span class="w"> </span>verify/sampling.py<span class="w">                  </span><span class="c1"># sample_batch vs cudaq.sample, exactly and statistically</span>
+python<span class="w"> </span>verify/verify_backend_selection.py<span class="w">  </span><span class="c1"># the fp32 state-vector kernels ran, with zero fallback</span>
+python<span class="w"> </span>verify/equivalence.py<span class="w">               </span><span class="c1"># observe and get_state vs CUDA-Q, row by row</span>
+python<span class="w"> </span>verify/gradients.py<span class="w">                 </span><span class="c1"># both diff_methods vs cudaq.gradients</span>
+python<span class="w"> </span>verify/parity.py<span class="w">                    </span><span class="c1"># each kernel vs an independent reference</span>
+python<span class="w"> </span>verify/measure.py<span class="w">                   </span><span class="c1"># forward-pass timings, medians and spread</span>
+python<span class="w"> </span>verify/large_batch.py<span class="w">               </span><span class="c1"># a batch past the launch limit, as a small one</span>
+python<span class="w"> </span>verify/arguments.py<span class="w">                 </span><span class="c1"># arguments and captures, as cudaq.observe takes them</span>
+python<span class="w"> </span>verify/angles.py<span class="w">                    </span><span class="c1"># computed angles vs the ones CUDA-Q computes</span>
+python<span class="w"> </span>verify/fp64.py<span class="w">                      </span><span class="c1"># the fp64 target, every surface vs qpp-cpu and nvidia</span>
+python<span class="w"> </span>verify/tensornet.py<span class="w">                 </span><span class="c1"># cuqml-tensornet's expectations, gradients, shots vs CUDA-Q</span>
+</pre></div>
+</div>
+<p>Run <code class="docutils literal notranslate"><span class="pre">build_check.py</span></code> first: it fails fast on a broken toolchain. The rest run in any order.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Script</p></th>
+<th class="head"><p>What it checks</p></th>
+<th class="head"><p>Reference</p></th>
+<th class="head"><p>Bar</p></th>
+<th class="head"><p>Note</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">build_check.py</span></code></p></td>
+<td><p>The kernels build, and one runs. The targets, each import in a process of its own: current, <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">cuqml</span></code> builds nothing, and what its check costs is timed; stale, it rebuilds them, replacing all six installed files, its line saying it is done ending “with sudo” exactly where this user cannot write the tree, and a new process selects all four builds; a target file replaced by a copy of itself, the stamp untouched, it rebuilds them, giving that file as the reason; with the check holding the tree’s lock, it says it is waiting, and once the lock is released builds once, or nothing where the targets were made current while it waited; with <code class="docutils literal notranslate"><span class="pre">cudaq</span></code> imported first, it rebuilds them and refuses the import, naming the order, and refuses every later import of <code class="docutils literal notranslate"><span class="pre">cuqml</span></code> or <code class="docutils literal notranslate"><span class="pre">cuqml._bridge</span></code> in that process, and where that build fails, the next import in that process after a new process has rebuilt them; in a tree this user cannot write, with a <code class="docutils literal notranslate"><span class="pre">sudo</span></code> that refuses, it refuses naming the tree</p></td>
+<td><p>A fixed value: <code class="docutils literal notranslate"><span class="pre">&lt;Z_0&gt;</span></code> is 1 on the all-zero state; for the targets, the stamp the build writes and the simulators <code class="docutils literal notranslate"><span class="pre">cudaq.set_target</span></code> loads</p></td>
+<td><p>1e-6, in the script</p></td>
+<td><p>A build check, not a check of results. The verdict says how many of the eight target checks were judged. The last is not judged where this user can write the tree, as root can; any other not judged fails the run. Each target check leaves the targets current</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">gate_support.py</span></code></p></td>
+<td><p>Gate constructs on <code class="docutils literal notranslate"><span class="pre">cuqml</span></code>, amplitude for amplitude; controls in any order; a custom operation under a built-in gate’s name; a non-unitary operation and a repeated control refused</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">qpp-cpu</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TOL</span></code>, 1e-4</p></td>
+<td><p>A construct the target refuses is printed as unsupported and does not fail the run, except on the control-order rows and the eleven custom-operation name kernels, which are not rows of the table; five of those run in a process of their own. Two measurement rows are only run, not compared</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">verify_api.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cudaq.get_state</span></code>, <code class="docutils literal notranslate"><span class="pre">observe</span></code> and the state accessors; <code class="docutils literal notranslate"><span class="pre">cudaq.sample</span></code> and <code class="docutils literal notranslate"><span class="pre">run</span></code>; a kernel let go leaves nothing behind</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">qpp-cpu</span></code> for the first three; fixed expectations for <code class="docutils literal notranslate"><span class="pre">sample</span></code> and <code class="docutils literal notranslate"><span class="pre">run</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TOL</span></code>, 2e-4; 0.05 for <code class="docutils literal notranslate"><span class="pre">sample</span></code>, in the script</p></td>
+<td><p>Runs on <code class="docutils literal notranslate"><span class="pre">cuqml</span></code> at fp32 only, except the last check, which goes over all four builds</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sampling.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sample_batch</span></code> against <code class="docutils literal notranslate"><span class="pre">cudaq.sample</span></code>: exactly where the outcome is certain, statistically elsewhere</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">qpp-cpu</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TOL</span></code>, 2e-4; statistical bars are CUDA-Q’s own spread times <code class="docutils literal notranslate"><span class="pre">MARGIN</span></code>, 2.0; two checks use 0.05</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">verify_backend_selection.py</span></code></p></td>
+<td><p>That the cuqml kernels ran, and that no dispatcher reached no kernel</p></td>
+<td><p>A count of calls, no reference</p></td>
+<td><p>none</p></td>
+<td><p>Covers the fp32 state-vector build only, one of the four</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">equivalence.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">observe_batch</span></code>, <code class="docutils literal notranslate"><span class="pre">get_state_batch</span></code> and <code class="docutils literal notranslate"><span class="pre">TorchLayer</span></code> against <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code> and <code class="docutils literal notranslate"><span class="pre">cudaq.get_state</span></code>, row by row; refusals; a measurement whose outcome is certain, and one whose outcome is rare, at fp32 over 2<strong>25 and 2</strong>23 rows, seeded; the random states of kernels that measure, at fp32 and fp64, each row one of the states <code class="docutils literal notranslate"><span class="pre">cudaq.get_state</span></code> returns and as often; a measurement in a called kernel that never runs, answered by every call as CUDA-Q answers it</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">qpp-cpu</span></code>; 300,000 seeded calls of <code class="docutils literal notranslate"><span class="pre">cudaq.get_state</span></code> for the rare outcome, and 10,000 a kernel for the random states</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TOL</span></code>, 2e-4; <code class="docutils literal notranslate"><span class="pre">TOL_FP64</span></code>, 1e-10, for a random state at fp64; a collapse’s frequencies by a chi-squared test of homogeneity, failing below <code class="docutils literal notranslate"><span class="pre">P_FAIL</span></code>, 1e-4</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">gradients.py</span></code></p></td>
+<td><p>Both <code class="docutils literal notranslate"><span class="pre">diff_method</span></code>s: value, independence of rows, convergence; refusals</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cudaq.gradients</span></code> on <code class="docutils literal notranslate"><span class="pre">qpp-cpu</span></code>: <code class="docutils literal notranslate"><span class="pre">CentralDifference</span></code>, and <code class="docutils literal notranslate"><span class="pre">ParameterShift</span></code> where it is valid; <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code>’s reverse mode beside them for rotations under controls</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TOL</span></code>, 2e-3</p></td>
+<td><p>The loosest bar of the set</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">parity.py</span></code></p></td>
+<td><p>The dense, controlled, diagonal, rotation, rotation-gradient and Pauli primitives</p></td>
+<td><p>A plain torch contraction that shares no code with the kernel</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TOL</span></code>, 2e-5; 1e-5 relative for the gradient cases</p></td>
+<td><p>The one script that takes no reference from CUDA-Q. The fused-layer, sweep and contraction kernels are not in it</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">measure.py</span></code></p></td>
+<td><p>Times the forward pass</p></td>
+<td><p>none</p></td>
+<td><p>none</p></td>
+<td><p>A timing, not a check: it judges nothing</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">large_batch.py</span></code></p></td>
+<td><p>A batch past the launch limit, at the seams between slices</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">qpp-cpu</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TOL</span></code>, 1e-4</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">arguments.py</span></code></p></td>
+<td><p>Kernel arguments passed as <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code> takes them; the Python variables a kernel captured, and its fixed arguments, each changed between calls of one kernel object; a measurement a fixed or a captured value switches off; a list read outside the length the call hands it, refused by name</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">qpp-cpu</span></code>; <code class="docutils literal notranslate"><span class="pre">nvidia</span></code> as well for a measurement switched off; for a register started from a fixed list, <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code>’s refusal on the target itself; for a list read outside its length, which has no answer in CUDA-Q, <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code> on <code class="docutils literal notranslate"><span class="pre">qpp-cpu</span></code> taking the call</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TOL</span></code>, 1e-4</p></td>
+<td><p>Two of the captured-variable checks read the engine’s program store by count and identity, and one of those replaces the engine’s <code class="docutils literal notranslate"><span class="pre">_bound</span></code> for five rows. Three of the fixed-argument checks read the store by count, identity or the type of its keys, and one of those calls the engine’s <code class="docutils literal notranslate"><span class="pre">_program</span></code> with no value for a fixed argument; one counts the engine’s readings of what a kernel writes</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">angles.py</span></code></p></td>
+<td><p>Angles a kernel computes, through loops of 50 to 1,500 turns; angles it rounds to single precision; kernels whose circuit follows an argument’s value; a called kernel undone by <code class="docutils literal notranslate"><span class="pre">cudaq.adjoint</span></code>; kernels CUDA-Q hands a simulator in other gates than they write, answered or refused by name at every build</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">qpp-cpu</span></code>; CUDA-Q’s <code class="docutils literal notranslate"><span class="pre">tensornet</span></code> for one 60-qubit check</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TOL</span></code>, 1e-4; 1e-10 at fp64 in twenty-two checks of rotations that arrive as one, as written or not at all, and in four of angles rounded to single precision; in five of the twenty-six the angles built equal to the ones CUDA-Q hands over</p></td>
+<td><p>Seven checks script capture’s probe generator, each with a row that says the scripted draw took place; one scripts the IR’s reading, and three count the engine’s reads of the IR on first calls</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">fp64.py</span></code></p></td>
+<td><p>The fp64 state-vector target, every surface</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">qpp-cpu</span></code>, and <code class="docutils literal notranslate"><span class="pre">nvidia</span></code> at fp64 for the wide state</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TOL</span></code>, 1e-10</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tensornet.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code> at both precisions: values, gradients, shots, amplitudes, refusals; a custom operation by its matrix (registered again, beside its adjoint, in a called kernel, under a built-in gate’s name on both targets); the networks a session builds, by count</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">qpp-cpu</span></code>; CUDA-Q’s <code class="docutils literal notranslate"><span class="pre">tensornet</span></code> at width; cuqml’s own state-vector adjoint for gradients where both fit; <code class="docutils literal notranslate"><span class="pre">torch.einsum</span></code> for the contraction kernels alone</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">BAR</span></code>, 1e-5 at fp32 and 1e-10 at fp64</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p>Each named bar is a constant at the top of its script; the script is where it is defined, and
+this table only names it. Some checks carry a literal of their own inside the check.</p>
+<p>Two things sit beside the set and do not replace it.
+<code class="docutils literal notranslate"><span class="pre">verify/qkan/cuqml_solver.py</span></code> checks QKAN’s layers on cuqml against CUDA-Q; QKAN is not a
+dependency of this repo, so it runs in the image <code class="docutils literal notranslate"><span class="pre">verify/qkan/Dockerfile</span></code> builds.
+<code class="docutils literal notranslate"><span class="pre">docs/src/sample.py</span></code> is the one run behind the generated page.</p>
+</section>
+<section id="a5-what-counts-as-a-pass">
+<h3>A5. What counts as a pass<a class="headerlink" href="#a5-what-counts-as-a-pass" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Every script ends with exit status 0.</p></li>
+<li><p>None was skipped, and none was stopped early.</p></li>
+<li><p>No bar was edited, and no check was removed or switched off.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">status</span></code> is still clean afterwards.</p></li>
+</ul>
+<p>A pass establishes what the scripts examine and no more. The Note column says where a script
+examines less than its name suggests.</p>
+</section>
+<section id="a6-the-report">
+<h3>A6. The report<a class="headerlink" href="#a6-the-report" title="Link to this heading"></a></h3>
+<p>One row in the <em>Verification runs</em> table of <a class="reference internal" href="status.html"><span class="std std-doc">status.md</span></a>:</p>
+<ul class="simple">
+<li><p>the commit, by its full hash;</p></li>
+<li><p>the date;</p></li>
+<li><p>the machine: GPU, CUDA-Q version, torch version;</p></li>
+<li><p>which scripts ran;</p></li>
+<li><p>the result: pass, or the script that failed with its last lines;</p></li>
+<li><p>what was not run, and why.</p></li>
+</ul>
+<p>“Not verified” is a valid report. A pass that was not observed is not.</p>
+</section>
+<section id="a7-when-something-fails">
+<h3>A7. When something fails<a class="headerlink" href="#a7-when-something-fails" title="Link to this heading"></a></h3>
+<p>Say which of four things it is, because each is handled differently:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>The failure is in</p></th>
+<th class="head"><p>Signs</p></th>
+<th class="head"><p>What happens</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>The environment</p></td>
+<td><p>The build fails; memory is taken by another process; versions differ from the pinned ones</p></td>
+<td><p>Fix the environment and run again. Say so in the report</p></td>
+</tr>
+<tr class="row-odd"><td><p>The check</p></td>
+<td><p>The check asserts something CUDA-Q does not do, or cannot tell right from wrong</p></td>
+<td><p>Report it. The check is fixed in place with the reason beside it (<a class="reference internal" href="development.html"><span class="std std-doc">development.md</span></a> §3), as a change of its own</p></td>
+</tr>
+<tr class="row-even"><td><p>The implementation</p></td>
+<td><p>cuqml disagrees with CUDA-Q on the same input</p></td>
+<td><p>Report it to the author. The verifier does not fix it</p></td>
+</tr>
+<tr class="row-odd"><td><p>The specification</p></td>
+<td><p>It is unclear what the right answer is, or CUDA-Q itself looks wrong</p></td>
+<td><p>Stop and ask the human (<code class="docutils literal notranslate"><span class="pre">CLAUDE.md</span></code>/<code class="docutils literal notranslate"><span class="pre">AGENTS.md</span></code> §10). Where CUDA-Q itself is wrong, §5, <em>When CUDA-Q cannot be the reference</em>, says what replaces it</p></td>
+</tr>
+</tbody>
+</table>
+<p>A bar is never loosened and a check never removed to turn a failure into a pass.</p>
+</section>
+<section id="a8-cleanup">
+<h3>A8. Cleanup<a class="headerlink" href="#a8-cleanup" title="Link to this heading"></a></h3>
+<p>A run leaves nothing that git tracks: <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">status</span></code> stays clean. In the tree it leaves files
+git ignores: <code class="docutils literal notranslate"><span class="pre">cuqml.egg-info/</span></code> and <code class="docutils literal notranslate"><span class="pre">__pycache__/</span></code>. Outside the tree it leaves:</p>
+<ul class="simple">
+<li><p>the four plugins, two target files and the build’s stamp in the CUDA-Q installation, which
+the next build replaces; there is no uninstall step;</p></li>
+<li><p>the editable install of <code class="docutils literal notranslate"><span class="pre">cuqml</span></code>;</p></li>
+<li><p>the kernels’ compiled extension in torch’s extension cache, and under <code class="docutils literal notranslate"><span class="pre">~/.cache/cuqml</span></code> up
+to two symlinks and, where CUDA-Q came from a wheel, the NVQIR headers fetched for it.</p></li>
+</ul>
+<p>Release the GPU when you are done.</p>
+</section>
+<section id="a9-writing-a-new-check">
+<h3>A9. Writing a new check<a class="headerlink" href="#a9-writing-a-new-check" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Compare with CUDA-Q’s own answer for the same input:</strong> the call that means the same thing
+(<code class="docutils literal notranslate"><span class="pre">CLAUDE.md</span></code>/<code class="docutils literal notranslate"><span class="pre">AGENTS.md</span></code> §5), at the same precision or, as the fp32 scripts do, against a
+more precise reference with the bar at fp32’s floor. Never a value written by hand.</p></li>
+<li><p><strong>Take the reference in the same run,</strong> and see first that it can tell right from wrong: a
+basis state that reads the same backwards cannot catch a reversed bit order.</p></li>
+<li><p><strong>Use the script’s bar.</strong> A new bar needs its reason beside it.</p></li>
+<li><p><strong>Check the refusal as well as the answer:</strong> what cannot be honoured is refused by name.</p></li>
+<li><p><strong>Cover the edges:</strong> each target and precision the feature exists on, a batch of one, and
+the seam wherever work is done in slices.</p></li>
+<li><p><strong>Exit non-zero on failure,</strong> and print what was compared and by how much.</p></li>
+<li><p><strong>Say in the commit message which checks fail without the change.</strong></p></li>
+<li><p><strong>List the script,</strong> with its command and its row, in A4.</p></li>
+</ul>
+</section>
+</section>
+<section id="part-b-benchmarks">
+<h2>Part B. Benchmarks<a class="headerlink" href="#part-b-benchmarks" title="Link to this heading"></a></h2>
+<section id="b1-when-a-benchmark-is-needed">
+<h3>B1. When a benchmark is needed<a class="headerlink" href="#b1-when-a-benchmark-is-needed" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>A claim about speed is being made.</p></li>
+<li><p>The engine changed in a way that could move published numbers. Until they are measured
+again, the published tables describe the earlier code: say so in <a class="reference internal" href="status.html"><span class="std std-doc">status.md</span></a>.</p></li>
+</ul>
+</section>
+<section id="b2-the-method">
+<h3>B2. The method<a class="headerlink" href="#b2-the-method" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">benchmarks/_bench.py</span></code> implements the timing, the bar, the <code class="docutils literal notranslate"><span class="pre">MISMATCH</span></code> cell and the output;
+<code class="docutils literal notranslate"><span class="pre">benchmarks/README.md</span></code> › <em>Reading the numbers</em> states the rest. Every sweep follows it unless
+B3 says otherwise.</p>
+<ul class="simple">
+<li><p><strong>Results before timings.</strong> A sweep computes both sides’ values and prints <code class="docutils literal notranslate"><span class="pre">MISMATCH</span></code> in
+place of a speedup when they disagree by more than its bar.</p></li>
+<li><p><strong>The baseline is CUDA-Q’s own:</strong> <code class="docutils literal notranslate"><span class="pre">nvidia</span></code> or <code class="docutils literal notranslate"><span class="pre">tensornet</span></code>, or cuTensorNet, the library
+CUDA-Q ships. Both sides run at the same precision, selected the same way.</p></li>
+<li><p><strong>Five trials, each after three warm-up calls.</strong> The median is reported, with the ratio of
+slowest to fastest of cuqml’s trials beside it as <code class="docutils literal notranslate"><span class="pre">spread</span></code>. The GPU is synchronised around
+the timed region.</p></li>
+<li><p><strong>CUDA-Q has no batch axis,</strong> so above one row its time is one row’s, multiplied by the
+batch.</p></li>
+<li><p><strong>In the two tensor-network sweeps, a call slower than two seconds is timed once,</strong> after a
+first call.</p></li>
+<li><p><strong>A cell that does not fit is refused before it runs</strong> and printed as <code class="docutils literal notranslate"><span class="pre">&gt;VRAM</span></code>.</p></li>
+<li><p><strong>A quiet GPU.</strong> Whoever runs a sweep starts it once the GPU has held no other process for
+five minutes, and keeps the run only if none appeared. No script checks this.</p></li>
+<li><p><strong>One run makes the table, the CSV file and the figure.</strong></p></li>
+<li><p><strong>Losing cells stay in the table</strong> (<code class="docutils literal notranslate"><span class="pre">CLAUDE.md</span></code>/<code class="docutils literal notranslate"><span class="pre">AGENTS.md</span></code> §5).</p></li>
+</ul>
+</section>
+<section id="b3-the-sweeps">
+<h3>B3. The sweeps<a class="headerlink" href="#b3-the-sweeps" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Sweep</p></th>
+<th class="head"><p>Measures</p></th>
+<th class="head"><p>Baseline</p></th>
+<th class="head"><p>Bar</p></th>
+<th class="head"><p>Precisions</p></th>
+<th class="head"><p>Departs from B2</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">qsvm_sweep.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_state_batch</span></code> over a batch of data</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nvidia</span></code></p></td>
+<td><p>Its own: 2e-4 at fp32, 1e-10 at fp64</p></td>
+<td><p>fp32, fp64</p></td>
+<td><p>A looser fp32 bar than the shared one</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">vqa_sweep.py</span></code></p></td>
+<td><p>The gradient at one parameter vector</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nvidia</span></code>, parameter shift</p></td>
+<td><p>Shared: 1e-4 at fp32, 1e-10 at fp64</p></td>
+<td><p>fp32, fp64</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">qml_sweep.py</span></code></p></td>
+<td><p>The gradient over a batch</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nvidia</span></code>, parameter shift per row</p></td>
+<td><p>Shared</p></td>
+<td><p>fp32, fp64</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hybrid_sweep.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TorchLayer</span></code> inside <code class="docutils literal notranslate"><span class="pre">nn.Sequential</span></code></p></td>
+<td><p>The same layer written by hand on <code class="docutils literal notranslate"><span class="pre">nvidia</span></code>; PennyLane where it is installed</p></td>
+<td><p>Shared</p></td>
+<td><p>fp32, fp64</p></td>
+<td><p>PennyLane is optional and not a dependency</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">kernel_form_sweep.py</span></code></p></td>
+<td><p>Kernels as CUDA-Q writes them, beside a rewrite</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nvidia</span></code>, central difference</p></td>
+<td><p>Its own: 1e-4, relative to the largest magnitude compared</p></td>
+<td><p>fp32 only</p></td>
+<td><p>No <code class="docutils literal notranslate"><span class="pre">--precision</span></code> option and no figure; its reference gradient is taken at fp64</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tensornet_sweep.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code>: values, gradients, and shots with <code class="docutils literal notranslate"><span class="pre">--shots</span></code></p></td>
+<td><p>CUDA-Q’s <code class="docutils literal notranslate"><span class="pre">tensornet</span></code></p></td>
+<td><p>Its own: 1e-5 at fp32, 1e-10 at fp64, scaled by the observable’s coefficients; shots judged by <code class="docutils literal notranslate"><span class="pre">P_BAR</span></code>, 1e-3</p></td>
+<td><p>fp32, fp64</p></td>
+<td><p>First and second calls, and <code class="docutils literal notranslate"><span class="pre">tensornet</span></code>’s gradient, are timed once</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cutensornet_sweep.py</span></code></p></td>
+<td><p>The same networks on cuTensorNet itself</p></td>
+<td><p>cuTensorNet, checked against <code class="docutils literal notranslate"><span class="pre">tensornet</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tensornet_sweep.py</span></code>’s</p></td>
+<td><p>fp32, fp64</p></td>
+<td><p>cuqml’s first call is timed once</p></td>
+</tr>
+</tbody>
+</table>
+<p>One departure is common to all seven: no sweep writes the commit, the library versions or the
+date into its output. <code class="docutils literal notranslate"><span class="pre">_bench.header()</span></code> prints the GPU, the trial count, the precision and the
+two targets.</p>
+</section>
+<section id="b4-how-numbers-reach-the-readmes">
+<h3>B4. How numbers reach the READMEs<a class="headerlink" href="#b4-how-numbers-reach-the-readmes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>A published table is the CSV file of one run, and a figure is the one that run drew
+(<code class="docutils literal notranslate"><span class="pre">--csv</span></code>, <code class="docutils literal notranslate"><span class="pre">--png</span></code>). No number is retyped (<code class="docutils literal notranslate"><span class="pre">CLAUDE.md</span></code>/<code class="docutils literal notranslate"><span class="pre">AGENTS.md</span></code> §5).</p></li>
+<li><p>Record the machine and the date with them, in <code class="docutils literal notranslate"><span class="pre">benchmarks/README.md</span></code> › <em>Reading the
+numbers</em>. Record the commit that was measured in <a class="reference internal" href="status.html"><span class="std std-doc">status.md</span></a>, not in a README:
+the sweeps do not print it, so take it yourself with <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">rev-parse</span> <span class="pre">HEAD</span></code> before the run.</p></li>
+<li><p>Update the tables and the <em>Summary</em> section of <code class="docutils literal notranslate"><span class="pre">benchmarks/README.md</span></code> in the same change.</p></li>
+<li><p>Quote a number with its cell: its width, its batch and its sweep.</p></li>
+</ul>
+</section>
+<section id="b5-adding-a-sweep">
+<h3>B5. Adding a sweep<a class="headerlink" href="#b5-adding-a-sweep" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Build it from <code class="docutils literal notranslate"><span class="pre">_bench.py</span></code>: its options, its timing, its <code class="docutils literal notranslate"><span class="pre">MISMATCH</span></code> cell, its table and
+figure output.</p></li>
+<li><p>Compare results as well as timings, with the shared bar unless a reason is written beside
+another.</p></li>
+<li><p>Measure generic scenarios, not the one configuration a change was tuned on
+(<code class="docutils literal notranslate"><span class="pre">CLAUDE.md</span></code>/<code class="docutils literal notranslate"><span class="pre">AGENTS.md</span></code> §5).</p></li>
+<li><p>Keep the scenario’s name in <code class="docutils literal notranslate"><span class="pre">benchmarks/</span></code>: no workload name enters <code class="docutils literal notranslate"><span class="pre">cuqml/</span></code>
+(<code class="docutils literal notranslate"><span class="pre">CLAUDE.md</span></code>/<code class="docutils literal notranslate"><span class="pre">AGENTS.md</span></code> §4).</p></li>
+<li><p>Add its commands and tables to <code class="docutils literal notranslate"><span class="pre">benchmarks/README.md</span></code>, and its row to B3.</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="development.html" class="btn btn-neutral float-left" title="Developing cuqml" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="status.html" class="btn btn-neutral float-right" title="Status" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

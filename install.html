@@ -1,0 +1,201 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Install: why each step is there &mdash; CuQML 0.1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/cuqml.css?v=c55c981b" />
+
+  
+    <link rel="canonical" href="https://openaqc.github.io/CuQML/install.html" />
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=01f34227"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="API" href="api.html" />
+    <link rel="prev" title="CuQML" href="index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            CuQML
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">User guide</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Install: why each step is there</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#with-this-repository-s-docker-image">With this repository’s Docker image</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#with-pip">With pip</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#in-a-cuda-container-of-your-own">In a CUDA container of your own</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#what-the-build-needs-and-what-it-does">What the build needs, and what it does</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="known-limits.html">Known limits</a></li>
+<li class="toctree-l1"><a class="reference internal" href="how-it-works.html">How cuqml works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cuqml-beside-cudaq.html">CuQML beside CUDA-Q</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Benchmarks</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Benchmarks</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="development.html">Developing cuqml</a></li>
+<li class="toctree-l1"><a class="reference internal" href="procedure.html">Verifying and benchmarking cuqml</a></li>
+<li class="toctree-l1"><a class="reference internal" href="status.html">Status</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">CuQML</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Install: why each step is there</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/install.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="install-why-each-step-is-there">
+<h1>Install: why each step is there<a class="headerlink" href="#install-why-each-step-is-there" title="Link to this heading"></a></h1>
+<p>The commands are in <a class="reference internal" href="index.html#install"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">README.md</span></code> › Install</span></a>. This page says why each
+route is set up as it is, and what to do when a step fails.</p>
+<section id="with-this-repository-s-docker-image">
+<span id="with-this-repositorys-docker-image"></span><h2>With this repository’s Docker image<a class="headerlink" href="#with-this-repository-s-docker-image" title="Link to this heading"></a></h2>
+<p>The host needs an R580 or newer driver, which CUDA 13.0 requires; on an older one CUDA says
+so by name. The image removes the CUDA forward-compatibility driver its base image ships,
+so the host’s own driver is always the one loaded.</p>
+<p><code class="docutils literal notranslate"><span class="pre">--rm</span></code> removes the container when you leave it, and with it the editable install, the plugins
+and target files the first <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">cuqml</span></code> installed into the container’s CUDA-Q, and the
+compiled kernels: in each new container, run <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span> <span class="pre">.</span></code> and
+<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-c</span> <span class="pre">&quot;import</span> <span class="pre">cuqml&quot;</span></code> again, and the first call compiles the kernels again.</p>
+</section>
+<section id="with-pip">
+<h2>With pip<a class="headerlink" href="#with-pip" title="Link to this heading"></a></h2>
+<p>The package carries the engine, the kernels’ sources and the plugins’ source with the two
+target files, and its first import builds and registers the targets, so the route needs no
+clone of the repository. <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">git+https://github.com/OpenAQC/CuQML.git</span></code> installs the
+same package from the repository’s main branch instead of a release; it needs git. To work on
+cuqml itself, clone it and <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span> <span class="pre">.</span></code> in the clone, which takes the package’s place.
+Install torch before cuqml: cuqml asks for torch, and with none installed yet, pip takes the
+newest from PyPI rather than the cu130 build the pins were verified with.</p>
+<p>The pins are the versions everything here was verified on, alongside CUDA-Q 0.16.0 (cu13),
+g++ 13.3 and ninja 1.11. <code class="docutils literal notranslate"><span class="pre">nvidia-cuda-nvcc</span></code> has to be asked for and pinned: torch’s cu130
+wheels carry the CUDA runtime and nvrtc but no compiler, and nvcc 13.3.x, the newest when
+this was measured, is rejected by the 13.0.x toolkit headers torch pins. Its compiler parts,
+<code class="docutils literal notranslate"><span class="pre">nvidia-nvvm</span></code> and <code class="docutils literal notranslate"><span class="pre">nvidia-cuda-crt</span></code>, are pinned to the same release: nvcc requires them with
+no version, and nvvm 13.4.92, the newest when this was measured, emits PTX the 13.0 ptxas
+rejects. <code class="docutils literal notranslate"><span class="pre">python3-dev</span></code> is there because the kernels and the plugins both compile against
+Python’s headers; a conda, pyenv or uv Python carries its own.</p>
+</section>
+<section id="in-a-cuda-container-of-your-own">
+<h2>In a CUDA container of your own<a class="headerlink" href="#in-a-cuda-container-of-your-own" title="Link to this heading"></a></h2>
+<p>Here CUDA-Q comes from pip, and once <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">cuqml</span></code> has run, the targets are reached exactly
+as from CUDA-Q’s own image. <code class="docutils literal notranslate"><span class="pre">cudaq</span></code> is pinned to 0.16.0, the release this
+route was verified on; a newer one is not verified here. A <code class="docutils literal notranslate"><span class="pre">-devel</span></code> image already carries nvcc
+and the CCCL headers at its own CUDA version, so only CUTLASS’s CuTe headers come from pip:
+the nvcc and CCCL pins of the pip route are for a runtime-only CUDA, which a
+<code class="docutils literal notranslate"><span class="pre">-devel</span></code> image is not. <code class="docutils literal notranslate"><span class="pre">python3-dev</span></code> is there because the kernels and the plugins both
+compile against Python’s headers. If every CUDA call then fails with error 804, on a GPU
+without forward compatibility, the image’s forward-compatibility driver is newer than the
+host’s: <code class="docutils literal notranslate"><span class="pre">apt-get</span> <span class="pre">purge</span> <span class="pre">cuda-compat-13-0</span></code>, as this repo’s image does.</p>
+</section>
+<section id="what-the-build-needs-and-what-it-does">
+<h2>What the build needs, and what it does<a class="headerlink" href="#what-the-build-needs-and-what-it-does" title="Link to this heading"></a></h2>
+<p><strong>No environment variables, on any of these routes.</strong> The kernels are JIT-compiled at first
+use, and the build finds its own toolchain — the CUDA root that holds <code class="docutils literal notranslate"><span class="pre">nvcc</span></code>, the CCCL and
+CuTe headers, the <code class="docutils literal notranslate"><span class="pre">libcudart</span></code> the linker wants, and a job count that fits the host’s memory.
+If something is genuinely missing, it says which.</p>
+<p>The first <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">cuqml</span></code> builds the NVQIR plugins, one per method and precision, and
+installs them with their target files into CUDA-Q’s own tree, the one beside the <code class="docutils literal notranslate"><span class="pre">cudaq</span></code>
+that Python imports: CUDA-Q reads targets from there alone. Until it has run, neither target
+can be selected; and since CUDA-Q reads its targets once, when <code class="docutils literal notranslate"><span class="pre">cudaq</span></code> is imported, cuqml is
+imported first. A stamp beside the target files records what they were built from and each
+file as installed, and a later import builds them again only when CUDA-Q, cuqml or Python
+has changed, or a file it installed has; each build says so on stderr, and two imports at
+once build once, the second waiting and saying so. On a file system without locks, as Lustre
+mounted with <code class="docutils literal notranslate"><span class="pre">noflock</span></code>, each says it has none and both may build; each stamp vouches only for
+the files its own install wrote, so where two installs interleave the import that finds the
+targets still stale says another build ran at the same time, and the next import builds them
+again. Where the tree is
+root-owned, as in CUDA-Q’s image, the install uses password-free or recently authenticated
+sudo, <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">-n</span></code>, which never asks for a password, and the line saying the build is done ends
+“with sudo”. Without it, the import fails at once, naming the tree and the one command to
+run, after each install or upgrade of cuqml or CUDA-Q, as a user who can write it.</p>
+<p>The plugins compile against the NVQIR headers of the CUDA-Q they load into. Its container
+image ships them; its pip wheel, from 0.16 on, does not, so the headers the plugins reach are
+fetched from CUDA-Q’s source on GitHub, at the exact commit the installed CUDA-Q names, once,
+into <code class="docutils literal notranslate"><span class="pre">~/.cache/cuqml</span></code>. That needs network access the first time, and without it the import
+says which URL it could not reach.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="index.html" class="btn btn-neutral float-left" title="CuQML" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="api.html" class="btn btn-neutral float-right" title="API" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,906 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Status &mdash; CuQML 0.1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/cuqml.css?v=c55c981b" />
+
+  
+    <link rel="canonical" href="https://openaqc.github.io/CuQML/status.html" />
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=01f34227"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="prev" title="Verifying and benchmarking cuqml" href="procedure.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            CuQML
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">User guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="install.html">Install: why each step is there</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="known-limits.html">Known limits</a></li>
+<li class="toctree-l1"><a class="reference internal" href="how-it-works.html">How cuqml works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cuqml-beside-cudaq.html">CuQML beside CUDA-Q</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Benchmarks</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Benchmarks</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="development.html">Developing cuqml</a></li>
+<li class="toctree-l1"><a class="reference internal" href="procedure.html">Verifying and benchmarking cuqml</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Status</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#baseline">1. Baseline</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#state">2. State</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#verification-runs">3. Verification runs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#open-items">4. Open items</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#engine-behaviour-found-before-this-series">Engine behaviour found before this series</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#engine-behaviour-this-series-leaves-open">Engine behaviour this series leaves open</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#kernels-cuda-q-answers-that-this-series-refuses">Kernels CUDA-Q answers that this series refuses</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#first-call-costs">First-call costs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#comments-and-docstrings-that-no-longer-match-the-code">Comments and docstrings that no longer match the code</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#code-that-is-unused-or-done-twice">Code that is unused, or done twice</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#verification">Verification</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#benchmarks">Benchmarks</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#repository">Repository</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#documentation">Documentation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#guide-and-generated-page">Guide and generated page</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#next-action">5. Next action</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#changes-since-main-by-branch">6. Changes since <code class="docutils literal notranslate"><span class="pre">main</span></code>, by branch</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">CuQML</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Status</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/status.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="status">
+<h1>Status<a class="headerlink" href="#status" title="Link to this heading"></a></h1>
+<p>Where development stands, for whoever picks it up next. Read it before starting; bring it up
+to date before stopping (<a class="reference internal" href="development.html"><span class="std std-doc">development.md</span></a> §6). Last brought up to date on
+2026-12-03.</p>
+<section id="baseline">
+<span id="1-baseline"></span><h2>1. Baseline<a class="headerlink" href="#baseline" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Branch from:</strong> <code class="docutils literal notranslate"><span class="pre">issue-fixes</span></code>, once it is pushed (section 5). It is <code class="docutils literal notranslate"><span class="pre">docs-restructure</span></code>
+(<code class="docutils literal notranslate"><span class="pre">01f45ce873eaa80b3035d6e23e605d7a42b9be7b</span></code>) plus the series section 6 lists under it:
+sixteen commits that change code, which fix the six issues of the reviewer’s report of
+2026-11 and what fixing them found, add one capability, fixed arguments, and delete five
+pieces of unused code, four of them listed in this file and the fifth in the report; then
+the guide, the generated page and the published tables brought up to date, and this file.
+It is the newest of fourteen branches stacked one on another, and holds all of them.</p></li>
+<li><p><strong>The default branch, <code class="docutils literal notranslate"><span class="pre">main</span></code>, is 120 commits behind it</strong> (<code class="docutils literal notranslate"><span class="pre">3573dfa</span></code>). It has no
+tensor-network target, no fp64, no <code class="docutils literal notranslate"><span class="pre">docs/</span></code> and no <code class="docutils literal notranslate"><span class="pre">skills/</span></code>.</p></li>
+</ul>
+</section>
+<section id="state">
+<span id="2-state"></span><h2>2. State<a class="headerlink" href="#state" title="Link to this heading"></a></h2>
+<p><em>Implemented</em> means the change is made. <em>Verified</em> means the checks were run on that commit and
+the run is recorded in section 3. <em>Accepted</em> means the human approved it.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Area</p></th>
+<th class="head"><p>Implemented</p></th>
+<th class="head"><p>Verified</p></th>
+<th class="head"><p>Accepted</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>State vector, <code class="docutils literal notranslate"><span class="pre">cuqml</span></code>, fp32 and fp64</p></td>
+<td><p>Yes</p></td>
+<td><p>Part A at <code class="docutils literal notranslate"><span class="pre">53385b0</span></code>, whose <code class="docutils literal notranslate"><span class="pre">cuqml/</span></code> and <code class="docutils literal notranslate"><span class="pre">verify/</span></code> the commit after <code class="docutils literal notranslate"><span class="pre">bf5393a</span></code> holds unchanged: Pass (section 3)</p></td>
+<td><p>Not recorded</p></td>
+</tr>
+<tr class="row-odd"><td><p>Tensor network, <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code>, fp32 and fp64</p></td>
+<td><p>Yes</p></td>
+<td><p>The same run</p></td>
+<td><p>Not recorded</p></td>
+</tr>
+<tr class="row-even"><td><p>Generated page, <code class="docutils literal notranslate"><span class="pre">docs/cuqml-beside-cudaq.md</span></code></p></td>
+<td><p>Yes, generated at <code class="docutils literal notranslate"><span class="pre">0101939</span></code></p></td>
+<td><p>Its own run is recorded (section 3)</p></td>
+<td><p>Not recorded</p></td>
+</tr>
+<tr class="row-odd"><td><p>Guide, <code class="docutils literal notranslate"><span class="pre">skills/cuqml-guide/SKILL.md</span></code></p></td>
+<td><p>Yes</p></td>
+<td><p>Tested on the nine tasks this branch’s changes bear on, before its edits and as it stands after them, judged on <code class="docutils literal notranslate"><span class="pre">f928efe</span></code>’s engine; its scripts print the same lines on <code class="docutils literal notranslate"><span class="pre">bb8a2d4</span></code>’s, warnings aside (<code class="docutils literal notranslate"><span class="pre">BENCHMARK.md</span></code>, <code class="docutils literal notranslate"><span class="pre">1655e24</span></code>). Its other sixteen positive tasks were last run with an earlier text, its three negative cases never</p></td>
+<td><p>Not recorded</p></td>
+</tr>
+<tr class="row-even"><td><p>Published benchmark tables</p></td>
+<td><p>Yes</p></td>
+<td><p>Every published sweep measured again at <code class="docutils literal notranslate"><span class="pre">bb8a2d4624d8003dfc16c7e1035eba686643623a</span></code>, on RTX 5090, CUDA-Q 0.16.0, torch 2.12.0+cu130, 2026-12-02: every cell comparing cuqml with CUDA-Q or cuTensorNet agreed within its sweep’s bar; the 10 that printed <code class="docutils literal notranslate"><span class="pre">MISMATCH</span></code> are PennyLane’s against CUDA-Q at fp64, in <code class="docutils literal notranslate"><span class="pre">hybrid_batch_sweep_fp64</span></code> and <code class="docutils literal notranslate"><span class="pre">hybrid_qubit_sweep_fp64</span></code>. PennyLane’s install line for <code class="docutils literal notranslate"><span class="pre">hybrid_sweep.py</span></code> now pulls <code class="docutils literal notranslate"><span class="pre">custatevec-cu12</span></code> 1.15.1, which the re-run used and <code class="docutils literal notranslate"><span class="pre">benchmarks/README.md</span></code> now names in place of 1.15.0</p></td>
+<td><p>Not recorded</p></td>
+</tr>
+</tbody>
+</table>
+<p>None of the changes in section 6 is on the default branch.</p>
+</section>
+<section id="verification-runs">
+<span id="3-verification-runs"></span><h2>3. Verification runs<a class="headerlink" href="#verification-runs" title="Link to this heading"></a></h2>
+<p>One row per run, added as <a class="reference internal" href="procedure.html"><span class="std std-doc">procedure.md</span></a> §A6 says.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Commit</p></th>
+<th class="head"><p>Date</p></th>
+<th class="head"><p>Machine</p></th>
+<th class="head"><p>Ran</p></th>
+<th class="head"><p>Result</p></th>
+<th class="head"><p>Not run</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">4525444e013ae6bdc543c13a06332d0ab6fc9774</span></code></p></td>
+<td><p>committed 2026-11-14</p></td>
+<td><p>RTX 5090, CUDA-Q 0.16.0, torch 2.12.0+cu130</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">docs/src/sample.py</span></code></p></td>
+<td><p>125 checks, 22 refusals, 7 probes, 3 child runs and 7 tripwires, none failed; stored in <code class="docutils literal notranslate"><span class="pre">docs/src/run.json</span></code></p></td>
+<td><p>Every script under <code class="docutils literal notranslate"><span class="pre">verify/</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">b04ee2aaff9a70e11986e085c1ec0e84b78a04b2</span></code>, an earlier form of <code class="docutils literal notranslate"><span class="pre">6bbaee1</span></code> (below)</p></td>
+<td><p>run 2026-11-27</p></td>
+<td><p>RTX 5090, CUDA-Q 0.16.0, torch 2.12.0+cu130</p></td>
+<td><p>The 14 scripts of <a class="reference internal" href="procedure.html"><span class="std std-doc">procedure.md</span></a> §A4, <code class="docutils literal notranslate"><span class="pre">build_check.py</span></code> first, each in a container of its own of the project image; <code class="docutils literal notranslate"><span class="pre">verify/qkan/cuqml_solver.py</span></code> in the image <code class="docutils literal notranslate"><span class="pre">verify/qkan/Dockerfile</span></code> builds, on CUDA-Q 0.16.0 from its wheel, torch 2.13.0+cu132 and qkan 0.2.3</p></td>
+<td><p>Pass: every script exited 0, none skipped or stopped early, <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">status</span></code> clean before and after each; 3350 rows ok and none failed, 2425 of them <code class="docutils literal notranslate"><span class="pre">angles.py</span></code>’s; <code class="docutils literal notranslate"><span class="pre">measure.py</span></code> a timing. QKAN exited 0: its 6 solver cases, the layer and the fit agree, 8 rows ok</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">docs/src/sample.py</span></code>, the generated page’s run, which sits beside the set</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">a25f872bb457cb27a9fa8f7a10c9307db6daf0c7</span></code>, the last form of <code class="docutils literal notranslate"><span class="pre">6bbaee1</span></code> before this branch (below)</p></td>
+<td><p>run 2026-11-27</p></td>
+<td><p>RTX 5090, CUDA-Q 0.16.0, torch 2.12.0+cu130</p></td>
+<td><p>The 14 scripts of <a class="reference internal" href="procedure.html"><span class="std std-doc">procedure.md</span></a> §A4, <code class="docutils literal notranslate"><span class="pre">build_check.py</span></code> first, each in a container of its own of the project image; <code class="docutils literal notranslate"><span class="pre">verify/qkan/cuqml_solver.py</span></code> in the image <code class="docutils literal notranslate"><span class="pre">verify/qkan/Dockerfile</span></code> builds, on CUDA-Q 0.16.0 from its wheel, torch 2.13.0+cu132 and qkan 0.2.3</p></td>
+<td><p>Pass: every script exited 0, none skipped or stopped early, <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">status</span></code> clean before and after each; 3350 rows ok and none failed, 2425 of them <code class="docutils literal notranslate"><span class="pre">angles.py</span></code>’s; <code class="docutils literal notranslate"><span class="pre">measure.py</span></code> a timing. <code class="docutils literal notranslate"><span class="pre">tensornet.py</span></code> ran three times, each exiting 0, and both outputs kept have 313 rows ok. QKAN exited 0: its 6 solver cases, the layer and the fit agree, 8 rows ok</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">docs/src/sample.py</span></code>, the generated page’s run, which sits beside the set</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">f928efee6759bbe2ea5232e1ce1efacaea628b1a</span></code></p></td>
+<td><p>run 2026-12-01</p></td>
+<td><p>RTX 5090, CUDA-Q 0.16.0, torch 2.12.0+cu130</p></td>
+<td><p>The 14 scripts of <a class="reference internal" href="procedure.html"><span class="std std-doc">procedure.md</span></a> §A4, <code class="docutils literal notranslate"><span class="pre">build_check.py</span></code> first, each in a container of its own of the project image; <code class="docutils literal notranslate"><span class="pre">verify/qkan/cuqml_solver.py</span></code> in the image <code class="docutils literal notranslate"><span class="pre">verify/qkan/Dockerfile</span></code> builds, on CUDA-Q 0.16.0 from its wheel, torch 2.13.0+cu132 and qkan 0.2.3</p></td>
+<td><p>Pass: every script exited 0, none skipped or stopped early, <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">status</span></code> clean before and after each; 4179 rows, 4172 ok and none failed, the other 7 judging nothing (<code class="docutils literal notranslate"><span class="pre">measure.py</span></code>’s 6 timings, and <code class="docutils literal notranslate"><span class="pre">gate_support.py</span></code>’s mid-circuit measurement, which <code class="docutils literal notranslate"><span class="pre">qpp-cpu</span></code> refuses too). QKAN exited 0: its 6 solver cases, the layer and the fit agree, 8 rows ok</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">docs/src/sample.py</span></code>, the generated page’s run, which sits beside the set</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bb8a2d4624d8003dfc16c7e1035eba686643623a</span></code></p></td>
+<td><p>committed and run 2026-12-02</p></td>
+<td><p>RTX 5090, CUDA-Q 0.16.0, torch 2.12.0+cu130</p></td>
+<td><p>The 14 scripts of <a class="reference internal" href="procedure.html"><span class="std std-doc">procedure.md</span></a> §A4, each in a container of its own from the project image; <code class="docutils literal notranslate"><span class="pre">verify/qkan/cuqml_solver.py</span></code> in the image <code class="docutils literal notranslate"><span class="pre">verify/qkan/Dockerfile</span></code> builds (CUDA-Q 0.16.0 from its wheel, torch 2.13.0+cu132, qkan 0.2.3)</p></td>
+<td><p>Pass: every script exited 0, none was skipped or stopped early, and <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">status</span></code> was clean before and after each. 4225 rows ok, 0 failed; 8 judge nothing (<code class="docutils literal notranslate"><span class="pre">measure.py</span></code>’s 6 timings, and <code class="docutils literal notranslate"><span class="pre">gate_support.py</span></code>’s 2 measurement rows, one only run and one n/a). QKAN: 8 rows ok, 0 failed</p></td>
+<td><p>Nothing</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">010193914df48047eddbfe246b5f8c8453d1eedd</span></code></p></td>
+<td><p>run 2026-12-02</p></td>
+<td><p>RTX 5090, CUDA-Q 0.16.0, torch 2.12.0+cu130</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">docs/src/sample.py</span></code></p></td>
+<td><p>126 checks, 22 refusals, 7 probes, 3 child runs and 7 tripwires, none failed; stored in <code class="docutils literal notranslate"><span class="pre">docs/src/run.json</span></code></p></td>
+<td><p>Every script under <code class="docutils literal notranslate"><span class="pre">verify/</span></code>: this commit’s code is <code class="docutils literal notranslate"><span class="pre">bb8a2d4</span></code>’s, whose run is above</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">9a6c2339518d875102c2486899bd43983cadd58a</span></code>, a first form of <code class="docutils literal notranslate"><span class="pre">53385b0</span></code> (below)</p></td>
+<td><p>run 2026-12-03</p></td>
+<td><p>RTX 5090, CUDA-Q 0.16.0, torch 2.12.0+cu130</p></td>
+<td><p>The 14 scripts of <a class="reference internal" href="procedure.html"><span class="std std-doc">procedure.md</span></a> §A4, <code class="docutils literal notranslate"><span class="pre">build_check.py</span></code> first, each in its own container of the project image after §A3’s setup: <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span> <span class="pre">.</span></code>, then <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-c</span> <span class="pre">&quot;import</span> <span class="pre">cuqml&quot;</span></code>, which built the targets and installed them into <code class="docutils literal notranslate"><span class="pre">/opt/nvidia/cudaq</span></code> with <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">-n</span></code>. Also <code class="docutils literal notranslate"><span class="pre">verify/qkan/cuqml_solver.py</span></code>, in the image <code class="docutils literal notranslate"><span class="pre">verify/qkan/Dockerfile</span></code> builds (CUDA-Q 0.16.0 from its wheel, torch 2.13.0+cu132, qkan 0.2.3), after <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">-c</span> <span class="pre">&quot;import</span> <span class="pre">cuqml&quot;</span></code></p></td>
+<td><p>Pass: every script exited 0, none was skipped or stopped early, and <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">status</span></code> was clean before and after each. 4229 rows ok and 0 failed. 8 rows judge nothing: <code class="docutils literal notranslate"><span class="pre">measure.py</span></code>’s 6 timings, and <code class="docutils literal notranslate"><span class="pre">gate_support.py</span></code>’s 2 measurement rows, one only run and one n/a. All four of <code class="docutils literal notranslate"><span class="pre">build_check.py</span></code>’s target checks were judged, the unwritable-tree check included. QKAN: 8 rows ok, 0 failed</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">docs/src/sample.py</span></code>, the generated page’s run, which sits beside the set</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">a5b13f9eaf01d9fe3f99c12c3dcf147f47f17071</span></code>, a second form of <code class="docutils literal notranslate"><span class="pre">53385b0</span></code> (below)</p></td>
+<td><p>run 2026-12-03</p></td>
+<td><p>RTX 5090, CUDA-Q 0.16.0, torch 2.12.0+cu130</p></td>
+<td><p>The 14 scripts of <a class="reference internal" href="procedure.html"><span class="std std-doc">procedure.md</span></a> §A4, <code class="docutils literal notranslate"><span class="pre">build_check.py</span></code> first, each in its own container of the project image; <code class="docutils literal notranslate"><span class="pre">verify/qkan/cuqml_solver.py</span></code> in the image <code class="docutils literal notranslate"><span class="pre">verify/qkan/Dockerfile</span></code> builds (CUDA-Q 0.16.0 from its wheel, torch 2.13.0+cu132, qkan 0.2.3)</p></td>
+<td><p>Pass: every script exited 0, none was skipped or stopped early, and <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">status</span></code> was clean before and after each. 4230 rows ok, 0 failed; 8 judge nothing (<code class="docutils literal notranslate"><span class="pre">measure.py</span></code>’s 6 timings, and <code class="docutils literal notranslate"><span class="pre">gate_support.py</span></code>’s 2 measurement rows: one only run, one n/a). <code class="docutils literal notranslate"><span class="pre">build_check.py</span></code>: the kernel ran, and its target checks were 5 of 5 judged, all ok. QKAN: 8 rows ok, 0 failed</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">docs/src/sample.py</span></code>, the generated page’s run, which sits beside the set</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cd9f68b08aacab3f817e31056ea2918e62257aa2</span></code>, a third form of <code class="docutils literal notranslate"><span class="pre">53385b0</span></code> (below)</p></td>
+<td><p>run 2026-12-03</p></td>
+<td><p>RTX 5090, CUDA-Q 0.16.0, torch 2.12.0+cu130</p></td>
+<td><p>The 14 scripts of <a class="reference internal" href="procedure.html"><span class="std std-doc">procedure.md</span></a> §A4, <code class="docutils literal notranslate"><span class="pre">build_check.py</span></code> first, each in a container of its own from the project image; <code class="docutils literal notranslate"><span class="pre">verify/qkan/cuqml_solver.py</span></code> in the image <code class="docutils literal notranslate"><span class="pre">verify/qkan/Dockerfile</span></code> builds (CUDA-Q 0.16.0 from its wheel, torch 2.13.0+cu132, qkan 0.2.3)</p></td>
+<td><p>Pass: every script exited 0, none was skipped or stopped early, and <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">status</span></code> was clean before and after each. 4233 rows ok, 0 failed; 8 judge nothing (<code class="docutils literal notranslate"><span class="pre">measure.py</span></code>’s 6 timings, and <code class="docutils literal notranslate"><span class="pre">gate_support.py</span></code>’s 2 measurement rows, one only run and one n/a). <code class="docutils literal notranslate"><span class="pre">build_check.py</span></code> judged 8 of its 8 target checks, all ok. QKAN: 8 rows ok, 0 failed</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">docs/src/sample.py</span></code>, the generated page’s run, which sits beside the set</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">53385b0220557ec5eb0f0fd9e04e43a39ff7d760</span></code></p></td>
+<td><p>run 2026-12-03</p></td>
+<td><p>RTX 5090, CUDA-Q 0.16.0, torch 2.12.0+cu130</p></td>
+<td><p>The 14 scripts of <a class="reference internal" href="procedure.html"><span class="std std-doc">procedure.md</span></a> §A4, <code class="docutils literal notranslate"><span class="pre">build_check.py</span></code> first. Each ran in its own container of the project image, after §A3’s <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span> <span class="pre">.</span></code> and <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-c</span> <span class="pre">&quot;import</span> <span class="pre">cuqml&quot;</span></code>. <code class="docutils literal notranslate"><span class="pre">verify/qkan/cuqml_solver.py</span></code> ran in the image <code class="docutils literal notranslate"><span class="pre">verify/qkan/Dockerfile</span></code> builds (CUDA-Q 0.16.0 from its wheel, torch 2.13.0+cu132, qkan 0.2.3)</p></td>
+<td><p>Pass: every script exited 0, none was skipped or stopped early, and <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">status</span></code> was clean before and after each. 4233 rows ok, 0 failed. 8 judge nothing: <code class="docutils literal notranslate"><span class="pre">measure.py</span></code>’s 6 timings, and <code class="docutils literal notranslate"><span class="pre">gate_support.py</span></code>’s 2 measurement rows (one only run, one n/a). <code class="docutils literal notranslate"><span class="pre">build_check.py</span></code> judged 8 of its 8 target checks, all ok. QKAN: 8 rows ok, 0 failed</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">docs/src/sample.py</span></code>, the generated page’s run, which sits beside the set. It was not asked for in this verification</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">b04ee2a</span></code> and <code class="docutils literal notranslate"><span class="pre">a25f872</span></code> are the last two forms of <code class="docutils literal notranslate"><span class="pre">6bbaee1</span></code>, the fix of section 3.3 of the
+reviewer’s report, each verified by a fresh agent as it stood; neither is in this branch’s
+history. <code class="docutils literal notranslate"><span class="pre">6bbaee1</span></code>’s tree is <code class="docutils literal notranslate"><span class="pre">a25f872</span></code>’s but for <code class="docutils literal notranslate"><span class="pre">verify/angles.py</span></code>, which holds the premise
+<code class="docutils literal notranslate"><span class="pre">0af8474</span></code> fixes and other comments, docstrings and printed labels; no file under <code class="docutils literal notranslate"><span class="pre">cuqml/</span></code>
+differs. <code class="docutils literal notranslate"><span class="pre">b04ee2a</span></code> differs from <code class="docutils literal notranslate"><span class="pre">a25f872</span></code> in <code class="docutils literal notranslate"><span class="pre">cuqml/_ir.py</span></code> and <code class="docutils literal notranslate"><span class="pre">cuqml/_torch.py</span></code> alone, where
+<code class="docutils literal notranslate"><span class="pre">a25f872</span></code> reduced what the check costs a first call. <code class="docutils literal notranslate"><span class="pre">bb8a2d4</span></code>’s row counts <code class="docutils literal notranslate"><span class="pre">gate_support.py</span></code>’s
+<code class="docutils literal notranslate"><span class="pre">mz</span></code> row, printed alike in both runs, as judging nothing, where <code class="docutils literal notranslate"><span class="pre">f928efe</span></code>’s row and <code class="docutils literal notranslate"><span class="pre">bb8a2d4</span></code>’s
+message, 4226 rows ok, count it ok: the counters differ, not the results. What the other code
+commits’ messages say of their runs is their author’s: a claim, not a record. No run’s output
+is kept in the repository: these rows are the record.</p>
+<p><code class="docutils literal notranslate"><span class="pre">53385b0</span></code>, the commit that builds the CUDA-Q targets at the first import of cuqml, was
+squashed before anything was pushed, with the README, these rows and the documentation
+site, into the one commit that follows <code class="docutils literal notranslate"><span class="pre">bf5393a</span></code>, whose <code class="docutils literal notranslate"><span class="pre">cuqml/</span></code> and <code class="docutils literal notranslate"><span class="pre">verify/</span></code> are
+<code class="docutils literal notranslate"><span class="pre">53385b0</span></code>’s, byte for byte. <code class="docutils literal notranslate"><span class="pre">9a6c233</span></code>, <code class="docutils literal notranslate"><span class="pre">a5b13f9</span></code> and <code class="docutils literal notranslate"><span class="pre">cd9f68b</span></code> are earlier forms of
+<code class="docutils literal notranslate"><span class="pre">53385b0</span></code>, each amended after a review found gaps and each verified by a fresh agent as
+it stood. None of the four is in this repository’s history.</p>
+</section>
+<section id="open-items">
+<span id="4-open-items"></span><h2>4. Open items<a class="headerlink" href="#open-items" title="Link to this heading"></a></h2>
+<p>Line numbers are this branch’s tip’s, whose code is <code class="docutils literal notranslate"><span class="pre">bb8a2d4</span></code>’s. Where an item was measured or
+found on an earlier commit, it says which, or names the message it comes from.</p>
+<section id="engine-behaviour-found-before-this-series">
+<h3>Engine behaviour found before this series<a class="headerlink" href="#engine-behaviour-found-before-this-series" title="Link to this heading"></a></h3>
+<p>Both were measured on the engine <code class="docutils literal notranslate"><span class="pre">01f45ce</span></code> holds, in a private build, on an RTX PRO 4500, by
+tests that are not in <code class="docutils literal notranslate"><span class="pre">verify/</span></code>, and not measured again since.</p>
+<ul class="simple">
+<li><p>Sampling on <code class="docutils literal notranslate"><span class="pre">cuqml</span></code> at fp32 loses accuracy as the state grows. On a product state, whose
+marginals are known exactly, the worst qubit’s sampled frequency was off by 0.2 to 0.3
+percentage points at 23 and 24 qubits, by 1.6 to 1.7 at 25 and 26, and by 2.8 at 28, at one
+million shots. At fp64 every width from 20 to 28 stayed within about three standard errors.
+<code class="docutils literal notranslate"><span class="pre">cudaq.sample</span></code> on the target shows the same at 25 qubits. No script checks sampling at
+these widths. <a class="reference internal" href="known-limits.html"><span class="std std-doc">known-limits.md</span></a> advises fp64 from 25 qubits.</p></li>
+<li><p>The four batched calls fail on a kernel built with <code class="docutils literal notranslate"><span class="pre">cudaq.make_kernel</span></code>, with CUDA-Q’s own
+<code class="docutils literal notranslate"><span class="pre">AttributeError</span></code> (“‘signature’ is not supported on PyKernel”) in place of a refusal by name
+(<code class="docutils literal notranslate"><span class="pre">CLAUDE.md</span></code>/<code class="docutils literal notranslate"><span class="pre">AGENTS.md</span></code> §8). CUDA-Q’s own calls run such a kernel on both targets.</p></li>
+</ul>
+</section>
+<section id="engine-behaviour-this-series-leaves-open">
+<h3>Engine behaviour this series leaves open<a class="headerlink" href="#engine-behaviour-this-series-leaves-open" title="Link to this heading"></a></h3>
+<p>Where an item is recorded elsewhere, it says where.</p>
+<ul class="simple">
+<li><p><strong>A known wrong answer, and its cause.</strong> A kernel whose called kernel decides by an <code class="docutils literal notranslate"><span class="pre">int</span></code> or
+<code class="docutils literal notranslate"><span class="pre">bool</span></code> parameter whether rotations run, how often or on which qubit, where the side CUDA-Q
+takes sums constants to nothing into a rotation at an argument’s angle, is answered 1.2e-10
+to 4.1e-10 from CUDA-Q at fp64 near 1e5 (<code class="docutils literal notranslate"><span class="pre">6bbaee1</span></code>’s message;
+<a class="reference internal" href="known-limits.html"><span class="std std-doc">known-limits.md</span></a>, lines 136-155). The cause is two rules by which CUDA-Q
+evaluates what the reading, <code class="docutils literal notranslate"><span class="pre">_ir.written</span></code>, evaluates otherwise: it folds two booleans put in
+order as signed one-bit integers, true below false, and it wraps integer arithmetic past 64
+bits. In this file’s judgement, refusing the kernels that meet either rule would be a small
+change of its own. By the human’s rule of 2026-11-26 the class was written down and not
+fixed, and it has not been put to the human again.</p></li>
+<li><p><strong>Reads outside a list that <code class="docutils literal notranslate"><span class="pre">bb8a2d4</span></code> does not judge</strong> are answered as if the missing
+elements were about 0, or refused in other words, as before it: a read in a kernel the
+kernel calls; in a branch no number decides; in a loop CUDA-Q cannot count, or one that holds
+a <code class="docutils literal notranslate"><span class="pre">break</span></code>, a <code class="docutils literal notranslate"><span class="pre">continue</span></code> or a <code class="docutils literal notranslate"><span class="pre">return</span></code>, or after a <code class="docutils literal notranslate"><span class="pre">return</span></code> a branch takes; in a loop whose
+number of passes moves with the count of a loop of 50 passes or more; at an index computed
+from a loop’s count otherwise than as a multiple of it plus a number, or from the counts of
+two loops of 50 passes or more; at an index read from a list; and in an inner list of a
+captured list of lists (<a class="reference internal" href="known-limits.html"><span class="std std-doc">known-limits.md</span></a>, lines 38-57). A list the kernel
+builds itself, as <code class="docutils literal notranslate"><span class="pre">angles</span> <span class="pre">=</span> <span class="pre">[t</span> <span class="pre">for</span> <span class="pre">t</span> <span class="pre">in</span> <span class="pre">theta]</span></code>, read past its end, is not judged either:
+<code class="docutils literal notranslate"><span class="pre">observe_batch</span></code>, <code class="docutils literal notranslate"><span class="pre">get_state_batch</span></code> and <code class="docutils literal notranslate"><span class="pre">sample_batch</span></code> answer it on both targets at both
+precisions, <code class="docutils literal notranslate"><span class="pre">TorchLayer</span></code> refuses it with a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> of its own, that the kernel never
+reads <code class="docutils literal notranslate"><span class="pre">theta[1]</span></code>, and known-limits.md’s list does not name it (found when <code class="docutils literal notranslate"><span class="pre">bb8a2d4</span></code> was
+reviewed; recorded only here).</p></li>
+<li><p><strong>The bound by a loop’s count, and the unroll it replaced.</strong> In a loop of 50 passes or more, a
+read is held to the list by the loop’s passes, as the human chose on 2026-12-01, where the
+fix as first written unrolled every loop, at 24.19 and 24.92 ms more a build on the two
+kernels it was timed on (<code class="docutils literal notranslate"><span class="pre">bb8a2d4</span></code>’s message). By this file’s reasoning, not a measurement,
+the unroll would also have judged what the item above leaves out inside such a loop, an
+unrolled loop’s count being a number at every pass: a branch on its count, a loop whose
+number of passes moves with it, <code class="docutils literal notranslate"><span class="pre">theta[i</span> <span class="pre">%</span> <span class="pre">7]</span></code>, <code class="docutils literal notranslate"><span class="pre">theta[50</span> <span class="pre">*</span> <span class="pre">l</span> <span class="pre">+</span> <span class="pre">i]</span></code>. If so, the bound judges
+fewer reads than the unroll would have, and a later commit could close the gap.</p></li>
+<li><p><strong>Three texts count as not judged a loop that the check judges.</strong> <code class="docutils literal notranslate"><span class="pre">bb8a2d4</span></code>’s message and
+<a class="reference internal" href="known-limits.html"><span class="std std-doc">known-limits.md</span></a> (line 48) say a read is not judged in a loop whose start or
+bound moves with the count of a loop of 50 passes or more, and <code class="docutils literal notranslate"><span class="pre">_ir.dependence</span></code>’s docstring
+(<code class="docutils literal notranslate"><span class="pre">cuqml/_ir.py:365</span></code>) says it of one whose start or bound moves with another loop’s count.
+Such a loop is judged where its passes are fixed and fewer than 50, CUDA-Q’s passes unrolling
+it: <code class="docutils literal notranslate"><span class="pre">theta[j]</span></code> for <code class="docutils literal notranslate"><span class="pre">j</span></code> in <code class="docutils literal notranslate"><span class="pre">range(i,</span> <span class="pre">i</span> <span class="pre">+</span> <span class="pre">3)</span></code> inside <code class="docutils literal notranslate"><span class="pre">range(60)</span></code>, read past the list’s end, is
+refused by the <code class="docutils literal notranslate"><span class="pre">IndexError</span></code> on both targets at both precisions. Left unjudged are such a loop
+whose number of passes moves, as <code class="docutils literal notranslate"><span class="pre">range(i</span> <span class="pre">+</span> <span class="pre">1)</span></code>, and one of 50 passes or more, as
+<code class="docutils literal notranslate"><span class="pre">range(i,</span> <span class="pre">i</span> <span class="pre">+</span> <span class="pre">50)</span></code> (found when <code class="docutils literal notranslate"><span class="pre">bb8a2d4</span></code> was reviewed; recorded only here).</p></li>
+<li><p><strong>Two refusals no check holds.</strong> A read past the outer end of a captured list of lists, and
+one past the end of a <code class="docutils literal notranslate"><span class="pre">list[cudaq.pauli_word]</span></code>, are refused by the <code class="docutils literal notranslate"><span class="pre">IndexError</span></code> on both
+targets at both precisions, where <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code> ends the process with a segmentation fault
+at the first and raises <code class="docutils literal notranslate"><span class="pre">std::bad_alloc</span></code> at the second (<code class="docutils literal notranslate"><span class="pre">bb8a2d4</span></code>’s message). No row of
+<code class="docutils literal notranslate"><span class="pre">verify/</span></code> holds either: <code class="docutils literal notranslate"><span class="pre">check_reads_past_a_list</span></code> holds each of its cases to the premise that
+<code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code> on <code class="docutils literal notranslate"><span class="pre">qpp-cpu</span></code> takes the call, and here it does not (found when <code class="docutils literal notranslate"><span class="pre">bb8a2d4</span></code> was
+reviewed; recorded only here).</p></li>
+<li><p><strong>Two of the <code class="docutils literal notranslate"><span class="pre">IndexError</span></code>’s messages.</strong> An empty list read at <code class="docutils literal notranslate"><span class="pre">theta[len(theta)</span> <span class="pre">-</span> <span class="pre">1]</span></code> is told
+to “Read at an index of 0 or more”, the remedy for a read before the start, though no index
+is inside it; a literal -1, which CUDA-Q reads as the same element, was not tried. A captured
+list’s refusal names “a list it captured from Python”, not the variable (found when
+<code class="docutils literal notranslate"><span class="pre">bb8a2d4</span></code> was reviewed; recorded only here).</p></li>
+<li><p><strong>A captured <code class="docutils literal notranslate"><span class="pre">int</span></code> past 64 bits</strong> fails in MLIR’s own <code class="docutils literal notranslate"><span class="pre">TypeError</span></code> as it is written into the
+IR (<code class="docutils literal notranslate"><span class="pre">cuqml/_ir.py:261</span></code>), in no words of cuqml’s, from every batched call, as before the
+series. A fixed <code class="docutils literal notranslate"><span class="pre">int</span></code> past that range is refused by name since <code class="docutils literal notranslate"><span class="pre">25298b3</span></code> (its message).</p></li>
+<li><p><strong>A captured value that leaves a kernel no gate</strong>, such as a captured loop bound of 0 in a
+kernel with no fixed argument, still gets the message that blames recovering its source
+(<code class="docutils literal notranslate"><span class="pre">cuqml/_torch.py:1852-1856</span></code>), and <a class="reference internal" href="api.html"><span class="std std-doc">api.md</span></a>’s row for that message (line 333) says to
+define the kernel in a <code class="docutils literal notranslate"><span class="pre">.py</span></code> file, which does not help it. Beside fixed arguments the refusal
+names both (<code class="docutils literal notranslate"><span class="pre">25298b3</span></code>’s message).</p></li>
+<li><p><strong>From before the series, found by <code class="docutils literal notranslate"><span class="pre">6bbaee1</span></code></strong> (its message): at fp32 a constant angle beyond
+fp32’s range gives NaN with no refusal; <code class="docutils literal notranslate"><span class="pre">observe_batch</span></code> with a spin operator on a qubit the
+kernel does not allocate raises “qubit out of range” in no words of cuqml’s.</p></li>
+<li><p><strong>Single precision</strong> (<code class="docutils literal notranslate"><span class="pre">64ead89</span></code>). A captured <code class="docutils literal notranslate"><span class="pre">np.float32</span></code> in a computed angle’s arithmetic
+stays refused by name (<a class="reference internal" href="api.html"><span class="std std-doc">api.md</span></a>, line 316). At fp64, <code class="docutils literal notranslate"><span class="pre">np.float32</span></code> of a function’s
+value, such as <code class="docutils literal notranslate"><span class="pre">np.float32(np.sin(b))</span></code>, is refused by name and answered at fp32
+(<a class="reference internal" href="known-limits.html"><span class="std std-doc">known-limits.md</span></a>, lines 156-165). The lift’s last check against capture’s
+probes holds a lifted angle to one part in a million at fp64 as at fp32 (<code class="docutils literal notranslate"><span class="pre">_LIFT_TOL</span></code>,
+<code class="docutils literal notranslate"><span class="pre">cuqml/_torch.py:447</span></code>, applied at :1289). <code class="docutils literal notranslate"><span class="pre">_build</span></code> lifts from the IR a slot the probes could
+not explain, whatever the IR makes of it (<code class="docutils literal notranslate"><span class="pre">cuqml/_torch.py:2049-2053</span></code>). In this file’s
+judgement, taking the captured <code class="docutils literal notranslate"><span class="pre">np.float32</span></code>, and refusing the kernel at such a slot instead,
+are each the human’s call, and tightening the check at fp64 would be a change of its own.</p></li>
+<li><p><strong>A computed sum that is one number at all three of capture’s probes</strong> is still filed as a
+constant, and, where nothing is read as negated, one that is a third argument’s value at both
+probes as that argument (<code class="docutils literal notranslate"><span class="pre">e9346ae</span></code>’s message).</p></li>
+<li><p><strong>Left undone by <code class="docutils literal notranslate"><span class="pre">25298b3</span></code></strong>, as its message lists them: folding a branch that a fixed or
+captured value takes beside a computed angle, which the human’s design answers of 2026-11-20
+left for later; taking further types (the NumPy integer widths, <code class="docutils literal notranslate"><span class="pre">np.float32</span></code>, a dataclass, a
+tuple, nested lists, <code class="docutils literal notranslate"><span class="pre">cudaq.State</span></code>, a kernel), where those answers took only the types probed
+on CUDA-Q 0.16; and writing a fixed list’s elements into the IR, so that an element picking a
+qubit beside a computed angle, or arithmetic on one, is answered, where the design, which
+those answers left standing, writes in a list’s length alone. Each is refused by name now.</p></li>
+<li><p><strong>What a collapse costs</strong> (<code class="docutils literal notranslate"><span class="pre">00af320</span></code>). One reduction over both halves takes 1.23 to 1.28 times
+the time before at fp64 on large states, and 1.14 to 1.15 times at fp32 on 2 qubits over
+<code class="docutils literal notranslate"><span class="pre">2**22</span></code> rows (its message). A variant that reads the halves’ norms,
+<code class="docutils literal notranslate"><span class="pre">torch.linalg.vector_norm</span></code>, was timed beside it in one of the two runs the message draws on.
+There, against the collapse before, at fp32 and at fp64, the reduction took 1.01 to 1.05 and
+1.25 to 1.28 times as long on states of <code class="docutils literal notranslate"><span class="pre">2**12</span></code> to <code class="docutils literal notranslate"><span class="pre">2**26</span></code> amplitudes, 0.99 and 1.26 on 4
+qubits over <code class="docutils literal notranslate"><span class="pre">2**20</span></code> rows, 1.14 and 1.19 on 2 qubits over <code class="docutils literal notranslate"><span class="pre">2**22</span></code> rows, and 0.90 and 0.94 on
+one state of <code class="docutils literal notranslate"><span class="pre">2**10</span></code>; the variant 0.64 to 0.79 and 0.77 to 0.82, 0.97 and 1.31, 1.43 and
+1.37, and 1.08 and 1.06. On the large states the variant keeps no scratch the size of the
+state, where the reduction keeps half of one; on 2 qubits at fp32 it keeps 1.50 states of
+scratch, the reduction 1.31. It was not taken, the design decided being one reduction;
+weighing it is the human’s.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code> on <code class="docutils literal notranslate"><span class="pre">cuqml</span></code>, of a kernel whose called kernel measures</strong>, raises in the
+plugin’s words, “cuqml target: initialising a simulation from user-provided state data is not
+supported yet” (<code class="docutils literal notranslate"><span class="pre">676d383</span></code>’s message), where <a class="reference internal" href="api.html"><span class="std std-doc">api.md</span></a>’s table of CUDA-Q’s own calls
+(line 818) lists <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code> on <code class="docutils literal notranslate"><span class="pre">cuqml</span></code> as supported, with no exception.</p></li>
+<li><p><strong>Memory past the guard at one qubit.</strong> At fp32, <code class="docutils literal notranslate"><span class="pre">get_state_batch</span></code> of a kernel that measures
+peaked at 4.12 states, <code class="docutils literal notranslate"><span class="pre">sample_batch</span></code> with no collapse at 4.00 and <code class="docutils literal notranslate"><span class="pre">sample_batch</span></code> of a kernel
+that resets at 4.62, where <code class="docutils literal notranslate"><span class="pre">memory.GET_STATE</span></code> and <code class="docutils literal notranslate"><span class="pre">memory.SAMPLE</span></code> budget 3. The last is past
+what the guard’s headroom covers, 3 over <code class="docutils literal notranslate"><span class="pre">memory.HEADROOM</span></code>’s 0.70, 4.29, so a batch the guard
+admits whole can meet torch’s own out-of-memory error; none was driven to one, the GPU being
+shared. Measured at <code class="docutils literal notranslate"><span class="pre">2**24</span></code> rows on the collapse commits as first built, and not measured
+again since.</p></li>
+<li><p><strong>An empty batch</strong> given to <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code>’s <code class="docutils literal notranslate"><span class="pre">sample_batch</span></code> of a kernel with no reset, or
+to <code class="docutils literal notranslate"><span class="pre">observe_batch</span></code> with <code class="docutils literal notranslate"><span class="pre">shots_count</span> <span class="pre">&gt;</span> <span class="pre">0</span></code> on either target, raises torch’s own “max():
+Expected reduction dim to be specified for input.numel() == 0”, where it should be answered
+or refused by name. Found on the collapse commits as first built; it predates them.</p></li>
+</ul>
+<p>Decisions the human has not taken are marked “the human’s” above. Two more stay open from the
+commit messages: whether to spare <code class="docutils literal notranslate"><span class="pre">e9346ae</span></code>’s third capture on a sweep that binds a captured
+number anew at every call, and the cheaper reading of captured variables that <code class="docutils literal notranslate"><span class="pre">d1feb61</span></code> left
+for later, comparing them as Python holds them before asking CUDA-Q’s resolver.</p>
+</section>
+<section id="kernels-cuda-q-answers-that-this-series-refuses">
+<h3>Kernels CUDA-Q answers that this series refuses<a class="headerlink" href="#kernels-cuda-q-answers-that-this-series-refuses" title="Link to this heading"></a></h3>
+<p>Each is refused by name. Each commit’s message lists its own, and <a class="reference internal" href="api.html"><span class="std std-doc">api.md</span></a> and
+<a class="reference internal" href="known-limits.html"><span class="std std-doc">known-limits.md</span></a> say which.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">6bbaee1</span></code>, where the angles CUDA-Q hands over cannot be lined up with the written ones for
+certain (<a class="reference internal" href="known-limits.html"><span class="std std-doc">known-limits.md</span></a>, lines 110-135): first, two plausible layers,
+which <code class="docutils literal notranslate"><span class="pre">verify/angles.py</span></code> holds refused (lines 8135 and 8147), a re-uploading layer round a
+controlled <code class="docutils literal notranslate"><span class="pre">x</span></code>’s target and a QAOA layer whose <code class="docutils literal notranslate"><span class="pre">rz</span></code> stands before and after its qubit
+controls an <code class="docutils literal notranslate"><span class="pre">x</span></code>; then constants after an argument’s rotation, or past a <code class="docutils literal notranslate"><span class="pre">z</span></code>; triples across a
+gate CUDA-Q merges nothing across, such as a doubly controlled <code class="docutils literal notranslate"><span class="pre">x</span></code> with its controls
+permuted, a controlled <code class="docutils literal notranslate"><span class="pre">h</span></code> or a <code class="docutils literal notranslate"><span class="pre">cz</span></code> pair; constants across whole turns of another gate; a
+rotation and its adjoint at an argument’s angle before another; triples on a register after
+a called kernel’s ancilla; constants summed into an <code class="docutils literal notranslate"><span class="pre">rx</span></code> beside controlled <code class="docutils literal notranslate"><span class="pre">exp_pauli</span></code>s; a
+choice stored beside a branch on a number a called kernel returns; an <code class="docutils literal notranslate"><span class="pre">exp_pauli</span></code> under
+<code class="docutils literal notranslate"><span class="pre">cudaq.control</span></code> whose hidden sum leaves the answer inside the bar; the sine of nothing
+written before an input’s rotation; an ancilla a called kernel prepares by two rotations
+CUDA-Q merges; a branch on two booleans of a captured value put in order; and 2 of 2,400
+randomly generated kernels at fp64.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">64ead89</span></code>: at fp64, a rounding to single precision of a value computed through a function
+other than <code class="docutils literal notranslate"><span class="pre">+</span></code>, <code class="docutils literal notranslate"><span class="pre">-</span></code>, <code class="docutils literal notranslate"><span class="pre">*</span></code>, <code class="docutils literal notranslate"><span class="pre">/</span></code>, <code class="docutils literal notranslate"><span class="pre">sqrt</span></code>, a sign, a magnitude, the larger or the smaller of two.
+fp32 answers it.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">676d383</span></code>: a called kernel’s measurement that runs, by <code class="docutils literal notranslate"><span class="pre">observe_batch</span></code> and by <code class="docutils literal notranslate"><span class="pre">TorchLayer</span></code>
+with observables, whatever it changes, where <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code> collapses the state call by call
+or, where nothing it returns changes, answers one value; and, where <code class="docutils literal notranslate"><span class="pre">cudaq.get_state</span></code> returns
+one state for such a kernel, its gradient and its <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code> state.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">25298b3</span></code>: fixed values that leave the kernel no gate, and a branch that a fixed or captured
+value takes beside a computed angle, each held refused beside <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code> answering it
+(its message). The rest of what it left undone, above, was refused before the series too,
+when every argument but a <code class="docutils literal notranslate"><span class="pre">list[float]</span></code> or a <code class="docutils literal notranslate"><span class="pre">float</span></code> was.</p></li>
+<li><p>Kept from before the series: on <code class="docutils literal notranslate"><span class="pre">cuqml</span></code>, <code class="docutils literal notranslate"><span class="pre">rx</span></code>, <code class="docutils literal notranslate"><span class="pre">ry</span></code>, <code class="docutils literal notranslate"><span class="pre">rz</span></code>, <code class="docutils literal notranslate"><span class="pre">r1</span></code> and <code class="docutils literal notranslate"><span class="pre">u3</span></code> at an argument’s
+angle under five or more controls, which <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code> runs (<code class="docutils literal notranslate"><span class="pre">c460b85</span></code>); a loop CUDA-Q
+cannot count beside a computed angle (<code class="docutils literal notranslate"><span class="pre">c097de0</span></code>); arithmetic in a called kernel or beside a
+call, and <code class="docutils literal notranslate"><span class="pre">U(a)</span></code>, <code class="docutils literal notranslate"><span class="pre">U(b)</span></code> undone on float arguments where their rotations meet (<code class="docutils literal notranslate"><span class="pre">e9346ae</span></code>); a
+captured list, NumPy array, <code class="docutils literal notranslate"><span class="pre">np.float32</span></code>, tuple, dataclass or <code class="docutils literal notranslate"><span class="pre">complex</span></code> in a computed angle’s
+arithmetic (<code class="docutils literal notranslate"><span class="pre">d1feb61</span></code>).</p></li>
+</ul>
+<p>A read outside a list, which <code class="docutils literal notranslate"><span class="pre">bb8a2d4</span></code> refuses, is not among them: CUDA-Q reads whatever lies
+past the list there, and has no answer to hold one to. Nor is <code class="docutils literal notranslate"><span class="pre">theta[flag]</span></code>, a fixed <code class="docutils literal notranslate"><span class="pre">bool</span></code>
+used as an index, which <code class="docutils literal notranslate"><span class="pre">bb8a2d4</span></code> refuses at <code class="docutils literal notranslate"><span class="pre">True</span></code> as a read before the list’s start: CUDA-Q’s
+passes widen the bool by its sign to -1, and <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code> on <code class="docutils literal notranslate"><span class="pre">qpp-cpu</span></code> and <code class="docutils literal notranslate"><span class="pre">nvidia</span></code> reads
+element -1 too, giving 1.0 in 4 calls of 4 where <code class="docutils literal notranslate"><span class="pre">theta[1]</span></code> gives 0.4536 (<code class="docutils literal notranslate"><span class="pre">bb8a2d4</span></code>’s
+message). <code class="docutils literal notranslate"><span class="pre">25298b3</span></code>’s message counted it among kernels <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code> answers.</p>
+</section>
+<section id="first-call-costs">
+<h3>First-call costs<a class="headerlink" href="#first-call-costs" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>The check <code class="docutils literal notranslate"><span class="pre">6bbaee1</span></code> adds.</strong> On the kernels it reads, a first batched call took a mean of
++1.17 ms over 11 timings, from -0.03 to +2.83 ms, 10 of them slower and none outside the
+spread of the engine before it, against first calls of 25 to 162 ms; on 26 timings of kernels
+it does not read, a mean of -0.06 ms. Timed at fp32, batch 64, on an idle GPU (its message).
+Asked on 2026-11-27 to accept it, the human had it reduced first, and accepted what remains on
+2026-11-30.</p></li>
+<li><p><strong>The check <code class="docutils literal notranslate"><span class="pre">bb8a2d4</span></code> adds</strong> grows with the reads it follows: 1.37 to 1.91 us a read on
+<code class="docutils literal notranslate"><span class="pre">_ir.dependence</span></code>, between a 12-qubit ansatz of 8 layers and one of 49. On the 49-layer ansatz,
+588 reads, a whole first <code class="docutils literal notranslate"><span class="pre">observe_batch</span></code> at 64 rows took +0.910 to +1.012 ms on 36.74 to
+36.87 ms; a later call reads no IR, and took 0.998 to 1.003 times the commit before’s (its
+message).</p></li>
+<li><p>The other commits that change the engine give their cost in their messages, with these
+limits. <code class="docutils literal notranslate"><span class="pre">d1feb61</span></code>, <code class="docutils literal notranslate"><span class="pre">c2e68d0</span></code> and <code class="docutils literal notranslate"><span class="pre">c460b85</span></code> timed theirs on a GPU shared with other
+processes, the last two on a tree without the series’ commits before them; <code class="docutils literal notranslate"><span class="pre">64ead89</span></code>,
+<code class="docutils literal notranslate"><span class="pre">00af320</span></code>, <code class="docutils literal notranslate"><span class="pre">be4d12e</span></code> and <code class="docutils literal notranslate"><span class="pre">676d383</span></code> timed theirs built on an earlier form of <code class="docutils literal notranslate"><span class="pre">6bbaee1</span></code>, not on
+their own base. <code class="docutils literal notranslate"><span class="pre">64ead89</span></code> names as untimed a test its reading makes on that base
+(<code class="docutils literal notranslate"><span class="pre">cuqml/_ir.py:1414</span></code>), and <code class="docutils literal notranslate"><span class="pre">e9346ae</span></code> did not time apart the lift’s extra pass for a call.
+<code class="docutils literal notranslate"><span class="pre">00af320</span></code> and <code class="docutils literal notranslate"><span class="pre">f928efe</span></code> give the generic case’s cost as none without a timing of it: a kernel
+that does not measure does not collapse, and no call ran what is deleted.</p></li>
+<li><p><strong>Costs from before the series</strong>, which Nsight Systems showed while <code class="docutils literal notranslate"><span class="pre">6bbaee1</span></code>’s cost was being
+reduced, and which its message names and leaves as they were. On a 12-qubit kernel of 99
+layers, a first call took 151.5 to 157.7 ms under Nsight Systems, the medians of eight runs
+on the engine before <code class="docutils literal notranslate"><span class="pre">6bbaee1</span></code> and on <code class="docutils literal notranslate"><span class="pre">b04ee2a</span></code> and <code class="docutils literal notranslate"><span class="pre">a25f872</span></code>, and 152.1 to 160.0 ms in
+eighteen runs without it. Of that:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">_precompute_fused_bufs</span></code> (<code class="docutils literal notranslate"><span class="pre">cuqml/core/compiler.py:621</span></code>) builds each fused layer’s buffer on
+the CPU, a torch call for each element: 63.6 to 66.1 ms;</p></li>
+<li><p>the first forward moves each fused layer’s buffer and qubit list to the GPU one at a time,
+in synchronous copies from pageable memory (<code class="docutils literal notranslate"><span class="pre">cuqml/core/compiler.py:832-833</span></code>), and copies
+each qubit list back for its descriptor (<code class="docutils literal notranslate"><span class="pre">cuqml/cute/ops.py:353</span></code>): 41.5 to 41.9 ms; on
+another kernel of that shape, each first forward made 2,376 copies up and 1,188 back;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">_PROGRAMS</span></code> (<code class="docutils literal notranslate"><span class="pre">cuqml/_torch.py:295</span></code>) keeps every kernel’s program, about 5.3 MB of the
+process and one live MLIR module each, so a process that builds kernels afresh grows by
+that much a build.</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="comments-and-docstrings-that-no-longer-match-the-code">
+<h3>Comments and docstrings that no longer match the code<a class="headerlink" href="#comments-and-docstrings-that-no-longer-match-the-code" title="Link to this heading"></a></h3>
+<p>Fixing these changes code files, so it is a change of its own, with its own verification run.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">cuqml/cute/ops.py:1-24</span></code>: the header describes a <code class="docutils literal notranslate"><span class="pre">CUTLASS_PATH</span></code> checkout, <code class="docutils literal notranslate"><span class="pre">__sincosf</span></code> and a
+pre-built <code class="docutils literal notranslate"><span class="pre">cuqml._C</span></code>. CUTLASS comes from pip, <code class="docutils literal notranslate"><span class="pre">csrc/precision.cuh:42-52</span></code> replaced
+<code class="docutils literal notranslate"><span class="pre">__sincosf</span></code>, and nothing builds <code class="docutils literal notranslate"><span class="pre">cuqml._C</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cuqml/cute/csrc/bindings.cu:1-5</span></code>: says <code class="docutils literal notranslate"><span class="pre">&lt;torch/extension.h&gt;</span></code> is confined to this file. Six
+other sources include it.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cuqml/core/sampling.py:230-231</span></code> and <code class="docutils literal notranslate"><span class="pre">cuqml/_bridge.py:611-613</span></code>: say the probabilities are
+fused into the sampling kernel. <code class="docutils literal notranslate"><span class="pre">sampling.py:199</span></code> computes them as a tensor first.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cuqml/core/compiler.py:460</span></code>: cites <code class="docutils literal notranslate"><span class="pre">apply_gate.py:584</span></code>. That file has 60 lines.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cuqml/core/compiler.py:535-543</span></code>: describes a swap kernel and a “~50x” gain. The layer runs
+through <code class="docutils literal notranslate"><span class="pre">cute_fused_cnot_chain</span></code> (<code class="docutils literal notranslate"><span class="pre">compiler.py:847</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cuqml/core/compiler.py:75-80</span></code>: lists five <code class="docutils literal notranslate"><span class="pre">gate_type</span></code> access patterns. The value is passed
+down and not used (<code class="docutils literal notranslate"><span class="pre">cuqml/cute/ops.py:377</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cuqml/__init__.py:32</span></code>: says “all three” cost one adjoint sweep. The lines above it list four
+calls, and <code class="docutils literal notranslate"><span class="pre">sample_batch</span></code> takes no gradient.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">verify/gate_support.py:13</span></code>: says the README table is a copy of its output. The README has
+no such table.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cuqml/cute/csrc/layout.cuh:27-28</span></code>: says the kernels stride over the batch. Past 65,535
+rows the host launches again from an offset (<code class="docutils literal notranslate"><span class="pre">cuqml/cute/csrc/masked.cu:86-93</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cuqml/core/compiler.py:184</span></code> and <code class="docutils literal notranslate"><span class="pre">cuqml/_bridge.py:141-143</span></code>: say a CNOT layer is one fused
+launch, or a single pass. It is one launch per CNOT (<code class="docutils literal notranslate"><span class="pre">cuqml/cute/csrc/masked.cu:118-128</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cuqml/_torch.py:101-102</span></code>: says probe values are drawn once, at import. The generator is made
+at import; the values are drawn at each build (<code class="docutils literal notranslate"><span class="pre">cuqml/_torch.py:393-398</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cuqml/_bridge.py:3</span></code>: names the plugin <code class="docutils literal notranslate"><span class="pre">csrc/nvqir_cuqml.cpp</span></code>. It is
+<code class="docutils literal notranslate"><span class="pre">cuqml/cute/nvqir_cuqml.cpp</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cuqml/cute/ops.py:469-470</span></code>: says to gate the fused sweep on <code class="docutils literal notranslate"><span class="pre">n_qubits</span> <span class="pre">&gt;=</span> <span class="pre">12</span></code>. There is no
+such bound (<code class="docutils literal notranslate"><span class="pre">cuqml/core/autograd.py:1037-1047</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cuqml/_ir.py:365</span></code>: <code class="docutils literal notranslate"><span class="pre">_ir.dependence</span></code>’s docstring leaves unjudged a loop whose start or bound
+moves with another loop’s count. The check judges such a loop where its passes are fixed and
+fewer than 50 (<em>Engine behaviour this series leaves open</em>).</p></li>
+</ul>
+</section>
+<section id="code-that-is-unused-or-done-twice">
+<h3>Code that is unused, or done twice<a class="headerlink" href="#code-that-is-unused-or-done-twice" title="Link to this heading"></a></h3>
+<p>Removing or merging any of these is the human’s decision (<code class="docutils literal notranslate"><span class="pre">CLAUDE.md</span></code>/<code class="docutils literal notranslate"><span class="pre">AGENTS.md</span></code> §9), followed
+by a full verification run. The human decided, for <code class="docutils literal notranslate"><span class="pre">f928efe</span></code>, that six items of the reviewer’s
+report of 2026-11 stay listed, each needing care: the first five below, and the pytest pin
+under <em>Repository</em>.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">cuqml/cute/ops.py:180</span></code>: <code class="docutils literal notranslate"><span class="pre">_load_prebuilt</span></code> imports <code class="docutils literal notranslate"><span class="pre">cuqml._C</span></code>, which nothing builds.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cuqml/cute/ops.py:377</span></code>: the parameter <code class="docutils literal notranslate"><span class="pre">gate_type</span></code> is accepted and not used.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cuqml/core/autograd.py:337</span></code>: the parameter <code class="docutils literal notranslate"><span class="pre">params</span></code> of <code class="docutils literal notranslate"><span class="pre">_compute_rzz_grad</span></code> is accepted and
+not used. Its one call passes it by position, fourth of five (<code class="docutils literal notranslate"><span class="pre">:1702-1703</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cuqml/core/autograd.py:1037</span></code>: the parameter <code class="docutils literal notranslate"><span class="pre">n_qubits</span></code> of <code class="docutils literal notranslate"><span class="pre">_use_cute_mega_sweep</span></code> is
+accepted and not used. Its one call passes it (<code class="docutils literal notranslate"><span class="pre">:1426</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cuqml/core/compiler.py:45</span></code> and <code class="docutils literal notranslate"><span class="pre">:47</span></code>: <code class="docutils literal notranslate"><span class="pre">_CUTE_AVAILABLE</span></code> is set and never read; <code class="docutils literal notranslate"><span class="pre">:47</span></code> is the
+whole body of the <code class="docutils literal notranslate"><span class="pre">except</span> <span class="pre">ImportError</span></code> around the kernels’ import (<code class="docutils literal notranslate"><span class="pre">:26-47</span></code>). The one
+<code class="docutils literal notranslate"><span class="pre">cuqml/core/autograd.py</span></code> sets at <code class="docutils literal notranslate"><span class="pre">:54</span></code> and <code class="docutils literal notranslate"><span class="pre">:56</span></code> is read (<code class="docutils literal notranslate"><span class="pre">:1045</span></code>, <code class="docutils literal notranslate"><span class="pre">:1080</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cuqml/core/autograd.py:531</span></code> and <code class="docutils literal notranslate"><span class="pre">:799</span></code>: <code class="docutils literal notranslate"><span class="pre">MeasurementSpec</span></code> and <code class="docutils literal notranslate"><span class="pre">_accum_pauli_single</span></code> are
+reached only when <code class="docutils literal notranslate"><span class="pre">execute</span></code> is called directly. The public calls pass Pauli strings;
+<code class="docutils literal notranslate"><span class="pre">verify/gradients.py</span></code> calls it directly.</p></li>
+<li><p>Memory is sized by three rules: 70% of what is free or cached by torch
+(<code class="docutils literal notranslate"><span class="pre">cuqml/core/memory.py:32</span></code>), 75% of what is free (<code class="docutils literal notranslate"><span class="pre">cuqml/core/compiler.py:743</span></code>), and 40% of
+what is free over a multiplier of 4 (<code class="docutils literal notranslate"><span class="pre">cuqml/core/autograd.py:618-619</span></code>).</p></li>
+<li><p>The code 0, 1, 2 for RX, RY, RZ is defined at least eight times:
+<code class="docutils literal notranslate"><span class="pre">cuqml/core/autograd.py:68</span></code> and <code class="docutils literal notranslate"><span class="pre">:1279</span></code>, <code class="docutils literal notranslate"><span class="pre">cuqml/core/compiler.py:196</span></code>,
+<code class="docutils literal notranslate"><span class="pre">cuqml/core/kernels/mega_backward.py:9</span></code>, <code class="docutils literal notranslate"><span class="pre">cuqml/cute/ops.py:871</span></code> and <code class="docutils literal notranslate"><span class="pre">:872</span></code>,
+<code class="docutils literal notranslate"><span class="pre">cuqml/cute/csrc/rotation.cuh:13</span></code>, <code class="docutils literal notranslate"><span class="pre">cuqml/cute/csrc/cute_bwdsweep.cu:49</span></code>. Several kernels
+compare with the bare numbers.</p></li>
+<li><p>The CPHASE layer’s gradient exists twice. The sweep uses a torch loop
+(<code class="docutils literal notranslate"><span class="pre">cuqml/core/autograd.py:91</span></code>, called at <code class="docutils literal notranslate"><span class="pre">:1721</span></code>). The diagonal gradient kernel also takes
+<code class="docutils literal notranslate"><span class="pre">kind=&quot;cphase&quot;</span></code> (<code class="docutils literal notranslate"><span class="pre">cuqml/cute/ops.py:828-845</span></code>), which no caller passes and no script checks;
+<code class="docutils literal notranslate"><span class="pre">verify/parity.py:229-230</span></code> checks the forward kernel only.</p></li>
+<li><p>Two ops hold a rotation under a control at a row’s angle. <code class="docutils literal notranslate"><span class="pre">MultiControlledRotationOp</span></code>
+(<code class="docutils literal notranslate"><span class="pre">cuqml/core/compiler.py:168</span></code>), which <code class="docutils literal notranslate"><span class="pre">c460b85</span></code> added for a rotation under controls, stands
+beside <code class="docutils literal notranslate"><span class="pre">TwoQubitParamGateOp</span></code>, which <code class="docutils literal notranslate"><span class="pre">crx</span></code>, <code class="docutils literal notranslate"><span class="pre">cry</span></code> and <code class="docutils literal notranslate"><span class="pre">crz</span></code> still build
+(<code class="docutils literal notranslate"><span class="pre">cuqml/core/circuit.py:217-233</span></code>): <code class="docutils literal notranslate"><span class="pre">c460b85</span></code>’s message says they keep their own op, their
+general case.</p></li>
+</ul>
+</section>
+<section id="verification">
+<h3>Verification<a class="headerlink" href="#verification" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The 14 scripts are run by hand. There is no runner and no CI, and no run’s output is kept in
+the repository.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">verify/verify_backend_selection.py:32-34</span></code> covers one of the four builds.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">verify/build_check.py:71-76</span></code> compares with a value written by hand.</p></li>
+<li><p>Each acceptance bar is set inside its script, most as a constant at the top.
+<a class="reference internal" href="procedure.html"><span class="std std-doc">procedure.md</span></a> names them; no specification sets them.</p></li>
+<li><p>Several checks reach into the engine’s private names, <code class="docutils literal notranslate"><span class="pre">verify/gradients.py</span></code>,
+<code class="docutils literal notranslate"><span class="pre">verify/tensornet.py</span></code>, <code class="docutils literal notranslate"><span class="pre">verify/arguments.py</span></code> and <code class="docutils literal notranslate"><span class="pre">verify/angles.py</span></code> most of all, so an
+internal rename can fail a check. <a class="reference internal" href="procedure.html"><span class="std std-doc">procedure.md</span></a> §A4’s Note column says where
+this series added such reads.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">verify/tensornet.py</span></code>’s row “fp64: grouped launches vs replay” failed once, in a first pass
+while other containers shared the GPU, its comparison without a gradient unequal; run again,
+it passed (<code class="docutils literal notranslate"><span class="pre">676d383</span></code>’s message). A call with no gradient runs its terms in runs that fit
+memory (the check’s docstring); this file reads that as letting the row depend on what else
+holds the GPU.</p></li>
+<li><p>What the series’ checks do not reach, the commit messages say, most under <em>Not to be
+assumed</em>: among them a kernel linked from C++, whose path a stand-in holds (<code class="docutils literal notranslate"><span class="pre">d1feb61</span></code>);
+rotations under four controls at the launch limit’s seam, or in a <code class="docutils literal notranslate"><span class="pre">TorchLayer</span></code> by parameter
+shift (<code class="docutils literal notranslate"><span class="pre">c460b85</span></code>); a loop past 1,500 turns (<code class="docutils literal notranslate"><span class="pre">c097de0</span></code>); and the refusal of a called kernel’s
+measurement recorded at one of capture’s probes and not the other, which nothing reaches
+(<code class="docutils literal notranslate"><span class="pre">676d383</span></code>).</p></li>
+</ul>
+</section>
+<section id="benchmarks">
+<h3>Benchmarks<a class="headerlink" href="#benchmarks" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>No sweep writes the commit, the library versions or the date into its output; section 2
+records the commit measured (<a class="reference internal" href="procedure.html"><span class="std std-doc">procedure.md</span></a> §B4).</p></li>
+<li><p>The agreement bar differs between sweeps, and <code class="docutils literal notranslate"><span class="pre">kernel_form_sweep.py</span></code> runs at fp32 only
+(<a class="reference internal" href="procedure.html"><span class="std std-doc">procedure.md</span></a> §B3).</p></li>
+<li><p>The first-call costs above are not in the state-vector tables: those sweeps time calls after
+three warm-up calls (<a class="reference internal" href="procedure.html"><span class="std std-doc">procedure.md</span></a> §B2).</p></li>
+<li><p>The tensor-network tables’ earlier run, at <code class="docutils literal notranslate"><span class="pre">b75d836</span></code>, was on another host. <code class="docutils literal notranslate"><span class="pre">01f45ce</span></code>, run on
+this branch’s machine, differs from its own published tables by a median of x1.07 in the
+one-layer qubit sweep’s gradient and x1.15 to x1.17 on one stream in the cuTensorNet sweeps.
+<code class="docutils literal notranslate"><span class="pre">bb8a2d4</span></code> against <code class="docutils literal notranslate"><span class="pre">01f45ce</span></code> there, four runs of each in turn, is x1.000 at the median of 172
+cells, x0.995 to x1.019, with one outside the runs’ own spread. The series adds nothing to
+the shift. Whether the host or the 24 commits that change <code class="docutils literal notranslate"><span class="pre">cuqml/</span></code> between <code class="docutils literal notranslate"><span class="pre">b75d836</span></code>, which
+measured those tables, and <code class="docutils literal notranslate"><span class="pre">01f45ce</span></code> made it, this A/B does not separate.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">benchmarks/README.md:886</span></code> says a slow <code class="docutils literal notranslate"><span class="pre">tensornet</span></code> call is timed once “rather than twenty
+times”, where <code class="docutils literal notranslate"><span class="pre">_bench.timed</span></code> with <code class="docutils literal notranslate"><span class="pre">--iters</span> <span class="pre">3</span></code> makes five trials of three warm-up and three
+timed calls. <code class="docutils literal notranslate"><span class="pre">:1011</span></code> says the forward’s gap along cuTensorNet’s own plans is “as wide or
+wider in every cell”, where at fp64 the QAOA forward is 26.52x on its own plan and 27.12x on
+ours at n=12, and 38.67x and 40.20x at n=20 (<code class="docutils literal notranslate"><span class="pre">cutensornet_qaoa_qubit_sweep_fp64.csv</span></code> and its
+<code class="docutils literal notranslate"><span class="pre">_ours</span></code>). Both predate this branch; found when its re-run was reviewed, and recorded only
+here.</p></li>
+<li><p><a class="reference internal" href="procedure.html"><span class="std std-doc">procedure.md</span></a> §B2’s quiet rule watches the GPU alone. In this branch’s
+re-run, the first four state-vector sweeps ran while another process loaded the host, and
+CUDA-Q’s side was slowed; they were run again with the host’s 1-minute load under 1.0 before
+each sweep and other processes’ CPU under one core during it, as the sweeps’ commit says.
+Whether §B2 asks for a quiet host too is the human’s call.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">benchmarks/hybrid_sweep.py:176</span></code>, in <code class="docutils literal notranslate"><span class="pre">_backprop_fits</span></code>, judges a <code class="docutils literal notranslate"><span class="pre">default.qubit</span></code> tape against
+the host’s free memory without its page cache (<code class="docutils literal notranslate"><span class="pre">SC_AVPHYS_PAGES</span></code>), so at n=18 it declined a
+tape that would have fitted (<code class="docutils literal notranslate"><span class="pre">benchmarks/README.md:1357</span></code>). Reading the available memory
+instead is a change to the sweep, the human’s call, after which the two hybrid qubit sweeps
+would run again.</p></li>
+</ul>
+</section>
+<section id="repository">
+<h3>Repository<a class="headerlink" href="#repository" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>There is no license file.</p></li>
+<li><p>The package version has been <code class="docutils literal notranslate"><span class="pre">0.1.0</span></code> since <code class="docutils literal notranslate"><span class="pre">a7a12b5</span></code> (2026-08-22), through every change in
+section 6.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">requirements.txt:24</span></code> pins pytest “for the test suite” and <code class="docutils literal notranslate"><span class="pre">pyproject.toml:15</span></code> requires it.
+There is no test suite.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pyproject.toml:11</span></code> asks for <code class="docutils literal notranslate"><span class="pre">torch&gt;=2.0</span></code>; the kernels build against torch 2.12’s headers
+(<code class="docutils literal notranslate"><span class="pre">cuqml/cute/ops.py:280</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CLAUDE.md</span></code>/<code class="docutils literal notranslate"><span class="pre">AGENTS.md</span></code> are one text in two files, kept identical by hand.</p></li>
+<li><p>Commit messages cite a roadmap, items 01, 05 and 06, and pull requests by number, and this
+series’ cite the reviewer’s report of 2026-11 by section. None of them is in the repository.</p></li>
+<li><p>Three of this series’ messages say of other commits what no longer holds, and stay as
+written. <code class="docutils literal notranslate"><span class="pre">6bbaee1</span></code>’s says that a later commit brings the guide and the generated page up to
+date on the refusals it adds. The guide’s commit, <code class="docutils literal notranslate"><span class="pre">1655e24</span></code>, leaves them out, none of its
+nine tasks meeting them, as its message says, and since <code class="docutils literal notranslate"><span class="pre">0101939</span></code> the page cites
+<a class="reference internal" href="known-limits.html"><span class="std std-doc">known-limits.md</span></a>, which records them (lines 110-135). <code class="docutils literal notranslate"><span class="pre">c097de0</span></code>’s “the two
+after it” and <code class="docutils literal notranslate"><span class="pre">e9346ae</span></code>’s “Commits 4, 5 and 6” count by the order before <code class="docutils literal notranslate"><span class="pre">0af8474</span></code> was put in
+at 6: the three they say revert last first are <code class="docutils literal notranslate"><span class="pre">c097de0</span></code>, <code class="docutils literal notranslate"><span class="pre">e9346ae</span></code> and <code class="docutils literal notranslate"><span class="pre">6bbaee1</span></code>, now 4, 5
+and 7.</p></li>
+</ul>
+</section>
+<section id="documentation">
+<h3>Documentation<a class="headerlink" href="#documentation" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><a class="reference internal" href="api.html"><span class="std std-doc">api.md</span></a>’s row for an argument of a type no batched call takes yet (line 328), among
+them <code class="docutils literal notranslate"><span class="pre">np.float32</span></code>, gives capturing the value from Python as the remedy, where line 316
+refuses an angle computed from a captured <code class="docutils literal notranslate"><span class="pre">np.float32</span></code> (recorded only here).</p></li>
+<li><p><a class="reference internal" href="procedure.html"><span class="std std-doc">procedure.md</span></a> writes <code class="docutils literal notranslate"><span class="pre">2**25</span></code> and <code class="docutils literal notranslate"><span class="pre">2**23</span></code> bare in §A4’s row for
+<code class="docutils literal notranslate"><span class="pre">verify/equivalence.py</span></code> (line 81), and <a class="reference internal" href="api.html"><span class="std std-doc">api.md</span></a> <code class="docutils literal notranslate"><span class="pre">-2**63</span></code> to <code class="docutils literal notranslate"><span class="pre">2**63</span> <span class="pre">-</span> <span class="pre">1</span></code> (line 334):
+CommonMark renders what lies between each pair of asterisks bold, “25 and 2” and “63 to 2”
+(recorded only here).</p></li>
+<li><p><a class="reference internal" href="known-limits.html"><span class="std std-doc">known-limits.md</span></a> (line 48) leaves unjudged a read in a loop whose start or
+bound moves with the count of a loop of 50 passes or more. The check judges such a loop where
+its passes are fixed and fewer than 50 (<em>Engine behaviour this series leaves open</em>).</p></li>
+</ul>
+</section>
+<section id="guide-and-generated-page">
+<h3>Guide and generated page<a class="headerlink" href="#guide-and-generated-page" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">skills/cuqml-guide/BENCHMARK.md</span></code> records the 2026-12 rounds on the nine tasks this branch’s
+changes bear on, the edited round’s writers given <code class="docutils literal notranslate"><span class="pre">SKILL.md</span></code> as it stands, whole. Its other
+sixteen positive tasks were last run with an earlier text on <code class="docutils literal notranslate"><span class="pre">8fd4077</span></code>’s engine, and its
+three negative cases and <code class="docutils literal notranslate"><span class="pre">evals/config.yml</span></code> have never been run, as it and <code class="docutils literal notranslate"><span class="pre">evals/EVAL.md</span></code>
+say. The verdicts’ proposals to widen three cases, <code class="docutils literal notranslate"><span class="pre">b07</span></code>, <code class="docutils literal notranslate"><span class="pre">n2</span></code> and <code class="docutils literal notranslate"><span class="pre">s8</span></code>, to forms they found
+right are not taken into <code class="docutils literal notranslate"><span class="pre">evals/evals.json</span></code> (<code class="docutils literal notranslate"><span class="pre">1655e24</span></code>’s message).</p></li>
+<li><p>What the edited round found unsaid in <code class="docutils literal notranslate"><span class="pre">SKILL.md</span></code>, none of it costing a script a right
+number, is listed in <code class="docutils literal notranslate"><span class="pre">BENCHMARK.md</span></code> › <em>What the skill does not say</em>. <code class="docutils literal notranslate"><span class="pre">1655e24</span></code>’s message
+names two more things the skill leaves out: the refusals the series added beside a computed
+angle, which none of the nine tasks meets, and reassigning <code class="docutils literal notranslate"><span class="pre">layer.args</span></code> between forwards,
+which the skill does not invite.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SKILL.md</span></code>’s frontmatter lists read-only tools (line 7), and <code class="docutils literal notranslate"><span class="pre">evals/config.yml</span></code> says the skill
+needs no setup (lines 14-15). Its <em>Set up</em> section gives commands to run.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SKILL.md</span></code> still calls <code class="docutils literal notranslate"><span class="pre">README.md</span></code> the reference (line 24); the reference is now
+<code class="docutils literal notranslate"><span class="pre">docs/api.md</span></code>. <code class="docutils literal notranslate"><span class="pre">1655e24</span></code>’s message names it among what that commit left out, as outside the
+series.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SKILL.md</span></code>’s row for a tensor handed to an <code class="docutils literal notranslate"><span class="pre">int</span></code> or other fixed argument (line 97) gives one
+remedy, one plain value; <a class="reference internal" href="api.html"><span class="std std-doc">api.md</span></a>’s (line 329) also gives the one for a value per
+row, a call per value with the rows that share it (found when the guide’s commit was
+reviewed; recorded only here). Either edit, this one or the one above, would leave <code class="docutils literal notranslate"><span class="pre">SKILL.md</span></code>
+other than the text the edited round tested, which <code class="docutils literal notranslate"><span class="pre">BENCHMARK.md</span></code> says it is, byte for byte,
+outside the two parts it names.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">evals/evals.json</span></code>’s teleportation ground truth (line 125) says that <code class="docutils literal notranslate"><span class="pre">observe_batch</span></code>, “like
+<code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code>”, refuses any kernel that contains <code class="docutils literal notranslate"><span class="pre">mz</span></code>. Since <code class="docutils literal notranslate"><span class="pre">676d383</span></code> the two differ where
+a called kernel’s <code class="docutils literal notranslate"><span class="pre">mz</span></code> runs; the case’s own kernel measures in its own body, so its
+expectations stand.</p></li>
+<li><p>The generated page lacks four rows and two keywords that the commit which added it names
+(<code class="docutils literal notranslate"><span class="pre">fe5c7e0</span></code>), and does not link the files in this folder. One of the four, an argument-fed
+<code class="docutils literal notranslate"><span class="pre">exp_pauli</span></code>, is answered since <code class="docutils literal notranslate"><span class="pre">6bbaee1</span></code> where its rotations line up, and refused in a kernel
+that calls another (<a class="reference internal" href="api.html"><span class="std std-doc">api.md</span></a>, line 319). Its section 2 has no row either for the
+limits <a class="reference internal" href="known-limits.html"><span class="std std-doc">known-limits.md</span></a> records beyond it, among them a kernel built with
+<code class="docutils literal notranslate"><span class="pre">cudaq.make_kernel</span></code>, the known wrong answer, kernels CUDA-Q answers that are refused and fp32
+sampling on a wide state vector; since <code class="docutils literal notranslate"><span class="pre">0101939</span></code> its preface says so, and cites that file
+(<code class="docutils literal notranslate"><span class="pre">0101939</span></code>’s message).</p></li>
+<li><p>The page’s list of what its run does not exercise names a layer’s <code class="docutils literal notranslate"><span class="pre">args=</span></code> since <code class="docutils literal notranslate"><span class="pre">0101939</span></code>,
+and neither the collapse nor a called kernel’s measurement, though no record of the run
+holds either to CUDA-Q: of a collapse it prints what came back and no more, and the page
+cites <code class="docutils literal notranslate"><span class="pre">verify/</span></code> for both, in its sections 5 and 6 (<code class="docutils literal notranslate"><span class="pre">0101939</span></code>’s message).</p></li>
+<li><p>The generated page holds “a measuring kernel’s refusal” identical to CUDA-Q’s
+(<code class="docutils literal notranslate"><span class="pre">docs/src/template.md:28</span></code>). That is true of a kernel that measures in its own body; one whose
+called kernel measures is refused by <code class="docutils literal notranslate"><span class="pre">observe_batch</span></code> where <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code> answers it, as the
+page’s section on <code class="docutils literal notranslate"><span class="pre">observe_batch</span></code> says.</p></li>
+<li><p>The generated page cites nine <code class="docutils literal notranslate"><span class="pre">README.md</span></code> sections that now point on to <code class="docutils literal notranslate"><span class="pre">docs/api.md</span></code> or
+<code class="docutils literal notranslate"><span class="pre">benchmarks/README.md</span></code>, in 20 citations: they resolve, and a reader follows the pointer.
+Citing <code class="docutils literal notranslate"><span class="pre">docs/api.md</span></code> instead costs two characters a citation, and the template has 2 of its
+budget left (<code class="docutils literal notranslate"><span class="pre">0101939</span></code>’s message).</p></li>
+</ul>
+</section>
+</section>
+<section id="next-action">
+<span id="5-next-action"></span><h2>5. Next action<a class="headerlink" href="#next-action" title="Link to this heading"></a></h2>
+<ol class="arabic simple">
+<li><p>Push <code class="docutils literal notranslate"><span class="pre">issue-fixes</span></code>, on the human’s yes.</p></li>
+<li><p>Open a draft pull request of it on <code class="docutils literal notranslate"><span class="pre">docs-restructure</span></code>, on a yes of its own.</p></li>
+<li><p>Decide what happens to the guide’s test files.</p></li>
+<li><p>Fix the comments listed above, as a change of its own with a verification run.</p></li>
+</ol>
+</section>
+<section id="changes-since-main-by-branch">
+<span id="6-changes-since-main-by-branch"></span><h2>6. Changes since <code class="docutils literal notranslate"><span class="pre">main</span></code>, by branch<a class="headerlink" href="#changes-since-main-by-branch" title="Link to this heading"></a></h2>
+<p>Oldest first. Each branch holds the one before it.</p>
+<ul>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">qkan-test</span></code></strong> (<code class="docutils literal notranslate"><span class="pre">69cda74</span></code>, 4 commits). A batch past 65,535 rows runs (<code class="docutils literal notranslate"><span class="pre">3f2cc26</span></code>). QKAN is
+checked on this backend (<code class="docutils literal notranslate"><span class="pre">b4934ca</span></code>).</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">batch-limits</span></code></strong> (<code class="docutils literal notranslate"><span class="pre">ef85e89</span></code>, 7 commits). The batched calls take a kernel’s arguments as
+<code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code> passes them (<code class="docutils literal notranslate"><span class="pre">f847267</span></code>). An angle computed from the arguments is lifted from
+the kernel’s IR into torch (<code class="docutils literal notranslate"><span class="pre">3ea1b8a</span></code>, <code class="docutils literal notranslate"><span class="pre">abe7534</span></code>). A fifth sweep, <code class="docutils literal notranslate"><span class="pre">kernel_form_sweep.py</span></code>
+(<code class="docutils literal notranslate"><span class="pre">55a0fc6</span></code>).</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">precision</span></code></strong> (<code class="docutils literal notranslate"><span class="pre">2b42825</span></code>, 16 commits). The <code class="docutils literal notranslate"><span class="pre">cuqml</span></code> target runs at fp64, selected with
+<code class="docutils literal notranslate"><span class="pre">option=&quot;fp64&quot;</span></code> (<code class="docutils literal notranslate"><span class="pre">7290a90</span></code>), and the sweeps with it (<code class="docutils literal notranslate"><span class="pre">a2f870c</span></code>). fp32 gradients repeat to the
+bit (<code class="docutils literal notranslate"><span class="pre">edd9f98</span></code>). <code class="docutils literal notranslate"><span class="pre">get_state_batch</span></code> restores the phase <code class="docutils literal notranslate"><span class="pre">r1</span></code> and <code class="docutils literal notranslate"><span class="pre">u3</span></code> dropped (<code class="docutils literal notranslate"><span class="pre">f0f8b5a</span></code>). A
+batched angle that the state vector holds only in a fixed matrix is refused (<code class="docutils literal notranslate"><span class="pre">2b42825</span></code>).</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">tensornet</span></code></strong> (<code class="docutils literal notranslate"><span class="pre">564256d</span></code>, 26 commits). The <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code> target (<code class="docutils literal notranslate"><span class="pre">1d12eda</span></code>): expectation
+values and gradients by contraction (<code class="docutils literal notranslate"><span class="pre">c7dfde6</span></code>), past 63 qubits (<code class="docutils literal notranslate"><span class="pre">c0eafc1</span></code>), sampling
+(<code class="docutils literal notranslate"><span class="pre">5173fe3</span></code>), replay of a repeated call (<code class="docutils literal notranslate"><span class="pre">0291ce3</span></code>), a reverse sweep of its own (<code class="docutils literal notranslate"><span class="pre">a237c21</span></code>).
+Four plugins are built side by side (<code class="docutils literal notranslate"><span class="pre">b3e284c</span></code>). Two sweeps measure it, against <code class="docutils literal notranslate"><span class="pre">tensornet</span></code>
+(<code class="docutils literal notranslate"><span class="pre">66cb4e9</span></code>) and against cuTensorNet (<code class="docutils literal notranslate"><span class="pre">d3e7cad</span></code>). The design note <code class="docutils literal notranslate"><span class="pre">TENSORNET.md</span></code> was folded
+into the README and deleted (<code class="docutils literal notranslate"><span class="pre">3720248</span></code>).</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">container</span></code></strong> (<code class="docutils literal notranslate"><span class="pre">461cf66</span></code>, 2 commits). CUDA-Q 0.16, with the NVQIR headers fetched where its
+wheel does not ship them (<code class="docutils literal notranslate"><span class="pre">461cf66</span></code>). Installing in a CUDA container of one’s own is
+documented (<code class="docutils literal notranslate"><span class="pre">fb3c431</span></code>).</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">review-fixes</span></code></strong> (<code class="docutils literal notranslate"><span class="pre">0d707c7</span></code>, 6 commits). Parameter shift on <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code> (<code class="docutils literal notranslate"><span class="pre">70b3fab</span></code>).</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">bench-016</span></code></strong> (<code class="docutils literal notranslate"><span class="pre">30c7f25</span></code>, 2 commits). Every benchmark measured again on CUDA-Q 0.16
+(<code class="docutils literal notranslate"><span class="pre">30c7f25</span></code>).</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">tn-cute-tiling</span></code></strong> (<code class="docutils literal notranslate"><span class="pre">b12558c</span></code>, 6 commits). A tensor-network step that is a large matrix
+product runs in a tiled kernel (<code class="docutils literal notranslate"><span class="pre">7a1349f</span></code>), and independent steps are launched together
+(<code class="docutils literal notranslate"><span class="pre">a566e64</span></code>). The tensor-network tables were measured again (<code class="docutils literal notranslate"><span class="pre">b75d836</span></code>).</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">tn-amplitudes</span></code></strong> (<code class="docutils literal notranslate"><span class="pre">726c617</span></code>, 7 commits). <code class="docutils literal notranslate"><span class="pre">get_state_batch</span></code> on <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code> returns a
+state whose chosen amplitudes are contracted (<code class="docutils literal notranslate"><span class="pre">dc32a6a</span></code>). <code class="docutils literal notranslate"><span class="pre">TorchLayer</span></code> reads amplitudes on
+either target (<code class="docutils literal notranslate"><span class="pre">3219518</span></code>). A basis state is read as bits and anything else is refused
+(<code class="docutils literal notranslate"><span class="pre">80c754e</span></code>).</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">engine-fixes</span></code></strong> (<code class="docutils literal notranslate"><span class="pre">8fd4077</span></code>, 17 commits). Behaviour that changed:</p>
+<ul class="simple">
+<li><p>the adjoint gradient is carried through fixed gates under controls, where it had been
+wrong with nothing said (<code class="docutils literal notranslate"><span class="pre">6294f02</span></code>);</p></li>
+<li><p>a kernel whose circuit follows an argument’s value is refused (<code class="docutils literal notranslate"><span class="pre">21f43ae</span></code>);</p></li>
+<li><p>a noise model is refused on every batched call (<code class="docutils literal notranslate"><span class="pre">be74887</span></code>);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sample_batch(explicit_measurements=True)</span></code> keys an outcome in <code class="docutils literal notranslate"><span class="pre">mz</span></code> order, or refuses
+(<code class="docutils literal notranslate"><span class="pre">c294494</span></code>);</p></li>
+<li><p>a second derivative of the state vector’s gradient, and of parameter shift, is refused
+(<code class="docutils literal notranslate"><span class="pre">434c57a</span></code>), and so is forward-mode AD (<code class="docutils literal notranslate"><span class="pre">7abdb1a</span></code>);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">torch._dynamo</span></code> after <code class="docutils literal notranslate"><span class="pre">cudaq</span></code> raises an <code class="docutils literal notranslate"><span class="pre">ImportError</span></code> where it aborted (<code class="docutils literal notranslate"><span class="pre">8878581</span></code>);</p></li>
+<li><p>a memory refusal is judged by one row, and <code class="docutils literal notranslate"><span class="pre">sample_batch</span></code> runs in slices (<code class="docutils literal notranslate"><span class="pre">dc7348b</span></code>,
+<code class="docutils literal notranslate"><span class="pre">0f90962</span></code>);</p></li>
+<li><p>controls are taken in any order (<code class="docutils literal notranslate"><span class="pre">1877e4a</span></code>);</p></li>
+<li><p>a CPU tensor, an array and a list of operators are refused at the boundary (<code class="docutils literal notranslate"><span class="pre">be74887</span></code>);</p></li>
+<li><p>a kernel’s gates no longer run ahead of the next kernel (<code class="docutils literal notranslate"><span class="pre">24f031e</span></code>);</p></li>
+<li><p>a run of more than 32 rotations on one wire is cut, not refused (<code class="docutils literal notranslate"><span class="pre">8fd4077</span></code>).</p></li>
+</ul>
+</li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">standalone-doc</span></code></strong> (<code class="docutils literal notranslate"><span class="pre">fe5c7e0</span></code>, 2 commits). <code class="docutils literal notranslate"><span class="pre">docs/</span></code>, with the generated page and what
+generates it.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">agent-skill</span></code></strong> (<code class="docutils literal notranslate"><span class="pre">8e6d1c3</span></code>, 1 commit). <code class="docutils literal notranslate"><span class="pre">skills/cuqml-guide/</span></code>.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">docs-restructure</span></code></strong> (<code class="docutils literal notranslate"><span class="pre">01f45ce</span></code>, 3 commits). Documentation only; no code changed.
+<code class="docutils literal notranslate"><span class="pre">README.md</span></code> is reorganised: its API sections moved to <code class="docutils literal notranslate"><span class="pre">docs/api.md</span></code>, its benchmark summary
+to <code class="docutils literal notranslate"><span class="pre">benchmarks/README.md</span></code>, its <em>Verify</em> section to <code class="docutils literal notranslate"><span class="pre">docs/procedure.md</span></code> and its <em>How it works</em>
+section to <code class="docutils literal notranslate"><span class="pre">docs/how-it-works.md</span></code>. That last one was rewritten with schematics and checked
+against the code, which corrected three things the old text had wrong: the backward sweep
+stores or recomputes the states it needs and does not undo gates, a CNOT layer is a launch
+per gate, and the three primitives are a given matrix, a rotation from its angle and a
+phase. New under <code class="docutils literal notranslate"><span class="pre">docs/</span></code>: <code class="docutils literal notranslate"><span class="pre">api.md</span></code>, <code class="docutils literal notranslate"><span class="pre">how-it-works.md</span></code>, <code class="docutils literal notranslate"><span class="pre">development.md</span></code>, <code class="docutils literal notranslate"><span class="pre">procedure.md</span></code>,
+<code class="docutils literal notranslate"><span class="pre">status.md</span></code>, <code class="docutils literal notranslate"><span class="pre">known-limits.md</span></code>.
+<code class="docutils literal notranslate"><span class="pre">skills/cuqml-guide/SKILL.md</span></code> gained <em>Set up</em> and <em>Where to read more</em>.
+<code class="docutils literal notranslate"><span class="pre">CLAUDE.md</span></code>/<code class="docutils literal notranslate"><span class="pre">AGENTS.md</span></code> have a new scope line and a closing pointer to the README’s table.
+Their working steps moved to <code class="docutils literal notranslate"><span class="pre">docs/development.md</span></code>, which they now point to: how a new
+folder is proposed, how a check is added or fixed, and when a clean-up is raised and
+re-verified. No rule changed in what it requires.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">issue-fixes</span></code></strong> (this branch). The six issues of the reviewer’s report of 2026-11, its
+sections 3.1 to 3.6, and what fixing them found; one new capability, fixed arguments, which
+the human chose to add after the issue fixes; and five pieces of unused code, four of them
+listed in this file and the fifth in the report. Behaviour that changed:</p>
+<ul class="simple">
+<li><p>a kernel’s captured Python variables are read again at every batched call, as CUDA-Q
+binds them (<code class="docutils literal notranslate"><span class="pre">d1feb61</span></code>);</p></li>
+<li><p>a custom operation is taken by its matrix, whatever it is called, on both targets
+(<code class="docutils literal notranslate"><span class="pre">c2e68d0</span></code>);</p></li>
+<li><p>on <code class="docutils literal notranslate"><span class="pre">cuqml</span></code>, <code class="docutils literal notranslate"><span class="pre">rx</span></code>, <code class="docutils literal notranslate"><span class="pre">ry</span></code>, <code class="docutils literal notranslate"><span class="pre">rz</span></code>, <code class="docutils literal notranslate"><span class="pre">r1</span></code> and <code class="docutils literal notranslate"><span class="pre">u3</span></code> take a row’s angle under up to four controls
+(<code class="docutils literal notranslate"><span class="pre">c460b85</span></code>);</p></li>
+<li><p>any loop CUDA-Q can count runs beside an angle a kernel computes (<code class="docutils literal notranslate"><span class="pre">c097de0</span></code>);</p></li>
+<li><p>a kernel that calls another and undoes it with <code class="docutils literal notranslate"><span class="pre">cudaq.adjoint</span></code> is answered (<code class="docutils literal notranslate"><span class="pre">e9346ae</span></code>);</p></li>
+<li><p>a kernel CUDA-Q hands over in other gates than it writes is answered, its written angles
+lined up with the ones handed over, or refused by name (<code class="docutils literal notranslate"><span class="pre">6bbaee1</span></code>);</p></li>
+<li><p>an angle a kernel rounds to single precision is rounded where CUDA-Q rounds it
+(<code class="docutils literal notranslate"><span class="pre">64ead89</span></code>);</p></li>
+<li><p>a collapse weighs both outcomes (<code class="docutils literal notranslate"><span class="pre">00af320</span></code>); <code class="docutils literal notranslate"><span class="pre">get_state_batch</span></code> collapses a qubit where the
+kernel measures it, as <code class="docutils literal notranslate"><span class="pre">cudaq.get_state</span></code> does (<code class="docutils literal notranslate"><span class="pre">be4d12e</span></code>); and a called kernel’s
+measurement is read by what runs, collapsed for a state and refused by name for an
+expectation (<code class="docutils literal notranslate"><span class="pre">676d383</span></code>);</p></li>
+<li><p>the new capability: arguments of other types than <code class="docutils literal notranslate"><span class="pre">list[float]</span></code> and <code class="docutils literal notranslate"><span class="pre">float</span></code> are taken as
+fixed, one value for every row, the circuit captured at it (<code class="docutils literal notranslate"><span class="pre">25298b3</span></code>);</p></li>
+<li><p>a read outside a list a kernel is handed is refused by name, with an <code class="docutils literal notranslate"><span class="pre">IndexError</span></code>
+(<code class="docutils literal notranslate"><span class="pre">bb8a2d4</span></code>).</p></li>
+</ul>
+<p>Three commits change checks alone, each fixed in place with the reason beside it: a called
+kernel’s measurement premise taken at a quarter turn (<code class="docutils literal notranslate"><span class="pre">0af8474</span></code>), a rounded argument’s fp64
+values held to fp64’s bar (<code class="docutils literal notranslate"><span class="pre">4e21e52</span></code>), and a collapse’s frequencies held to CUDA-Q’s by a
+seeded chi-squared test (<code class="docutils literal notranslate"><span class="pre">c015f24</span></code>). Five pieces of code nothing calls were deleted
+(<code class="docutils literal notranslate"><span class="pre">f928efe</span></code>). Then the guide was brought up to date and tested on nine tasks before and after
+(<code class="docutils literal notranslate"><span class="pre">1655e24</span></code>); the generated page’s sources were brought to the series, citing where the
+README’s sections went (<code class="docutils literal notranslate"><span class="pre">0101939</span></code>), and the page generated again (<code class="docutils literal notranslate"><span class="pre">c6e4473</span></code>); and every
+published sweep was measured again at <code class="docutils literal notranslate"><span class="pre">bb8a2d4</span></code> (<code class="docutils literal notranslate"><span class="pre">d43e8db</span></code>).</p>
+<p>The human’s decisions, by date, and the commit each bears on; the words in quotation marks
+are the human’s own answers:</p>
+<ul class="simple">
+<li><p>2026-11-17: how a captured variable is read again, “do it later”, read as CUDA-Q’s resolver
+at every call, the cheaper comparison left for a later change (<code class="docutils literal notranslate"><span class="pre">d1feb61</span></code>); a bound on a
+loop’s length, “No limit” (<code class="docutils literal notranslate"><span class="pre">c097de0</span></code>); a kernel undone by <code class="docutils literal notranslate"><span class="pre">cudaq.adjoint</span></code>, “Accept a
+negated argument” (<code class="docutils literal notranslate"><span class="pre">e9346ae</span></code>); the written angles paired with the ones handed over by value,
+not the IR reduced by CUDA-Q’s launch passes (<code class="docutils literal notranslate"><span class="pre">6bbaee1</span></code>).</p></li>
+<li><p>2026-11-20: one more adversarial round on that pairing, under a rule fixed beforehand, that
+a silent wrong answer at ordinary sizes means refusing such kernels outright (<code class="docutils literal notranslate"><span class="pre">6bbaee1</span></code>);
+and the design of fixed arguments: a commit of their own after the issue fixes, only the
+types probed on CUDA-Q 0.16, <code class="docutils literal notranslate"><span class="pre">TorchLayer</span></code>’s given as <code class="docutils literal notranslate"><span class="pre">args=(...)</span></code> at construction, a clearer
+refusal of a branch beside a computed angle with folding it left for later, and the sweeps
+run again once, at the tip of the series, on a quiet GPU (<code class="docutils literal notranslate"><span class="pre">25298b3</span></code>).</p></li>
+<li><p>2026-11-21: “fix the problems”, keeping the outright refusal (<code class="docutils literal notranslate"><span class="pre">6bbaee1</span></code>).</p></li>
+<li><p>2026-11-26: “Self-check + 1 attack”, and a silent wrong answer that attack still found
+written down in <code class="docutils literal notranslate"><span class="pre">known-limits.md</span></code>, with no further round (<code class="docutils literal notranslate"><span class="pre">6bbaee1</span></code>).</p></li>
+<li><p>2026-11-27: “try to reduce the overhead by also investigating with nsight system”; on
+2026-11-30 the first-call cost that remains was accepted (<code class="docutils literal notranslate"><span class="pre">6bbaee1</span></code>).</p></li>
+<li><p>2026-11-30: “Nine tasks, before+after”, for the guide (<code class="docutils literal notranslate"><span class="pre">1655e24</span></code>).</p></li>
+<li><p>2026-12-01: “Fix it, own commit”, after the clean-up; “Bound by the loop count”, for a read
+a long loop’s count indexes; and an <code class="docutils literal notranslate"><span class="pre">IndexError</span></code> that names the element and the list’s
+length (<code class="docutils literal notranslate"><span class="pre">bb8a2d4</span></code>, whose message puts the first two in its own words).</p></li>
+<li><p>2026-12-02: “Refuse both ends”: a read before a list’s start is refused as well
+(<code class="docutils literal notranslate"><span class="pre">bb8a2d4</span></code>).</p></li>
+<li><p>Undated in their messages: the five pieces go, in a commit of their own, and the six items
+of unused code that need care stay listed (<code class="docutils literal notranslate"><span class="pre">f928efe</span></code>); a kernel that measures takes a second
+build, captured as <code class="docutils literal notranslate"><span class="pre">cudaq.get_state</span></code> runs it, the loop it runs shared with <code class="docutils literal notranslate"><span class="pre">sample_batch</span></code>,
+its check a chi-squared test, and a <code class="docutils literal notranslate"><span class="pre">reset</span></code> in <code class="docutils literal notranslate"><span class="pre">get_state_batch</span></code> stays refused
+(<code class="docutils literal notranslate"><span class="pre">be4d12e</span></code>); a called kernel’s measurement that runs is refused for an expectation, and the
+chain of kernels that reaches it is named (<code class="docutils literal notranslate"><span class="pre">676d383</span></code>).</p></li>
+<li><p>Read, not asked: <code class="docutils literal notranslate"><span class="pre">d1feb61</span></code> follows a captured number that changed, as CUDA-Q does, where
+the report left the human the choice of refusing the kernel instead, and that choice was
+not put to the human in those words; <code class="docutils literal notranslate"><span class="pre">c460b85</span></code> read the request to fix the report’s issues
+as the human’s decision to build rotations under controls at all, which the report left to
+the human.</p></li>
+</ul>
+</li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="procedure.html" class="btn btn-neutral float-left" title="Verifying and benchmarking cuqml" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

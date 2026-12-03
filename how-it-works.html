@@ -1,0 +1,1039 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How cuqml works &mdash; CuQML 0.1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/cuqml.css?v=c55c981b" />
+
+  
+    <link rel="canonical" href="https://openaqc.github.io/CuQML/how-it-works.html" />
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=01f34227"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs";
+
+
+
+
+
+const initStyles = () => {
+    const defaultStyle = document.createElement('style');
+    defaultStyle.textContent = "pre.mermaid {\n    /* Same as .mermaid-container > pre */\n    display: block;\n    width: 100%;\n}\n\npre.mermaid > svg {\n    /* Same as .mermaid-container > pre > svg */\n    height: 90vh;\n    width: 100%;\n    max-width: 100% !important;\n}";
+    document.head.appendChild(defaultStyle);
+
+    const fullscreenStyle = document.createElement('style');
+    fullscreenStyle.textContent = ".mermaid-container {\n    position: relative;\n    display: flex;\n    flex-direction: row;\n    width: 100%;\n}\n\n.mermaid-container > pre {\n    display: block;\n    width: 100%;\n}\n\n.mermaid-container > pre > svg {\n    height: 90vh;\n    width: 100%;\n    max-width: 100% !important;\n}\n\n.mermaid-fullscreen-btn {\n    position: absolute;\n    width: 28px;\n    height: 28px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.3);\n    border-radius: 4px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: all 0.2s;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);\n    font-size: 14px;\n    line-height: 1;\n    padding: 0;\n    color: #333;\n}\n\n.mermaid-fullscreen-btn:hover {\n    opacity: 100% !important;\n    background: rgba(255, 255, 255, 1);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-btn.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.3);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-btn.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal {\n    display: none;\n    position: fixed !important;\n    top: 0 !important;\n    left: 0 !important;\n    width: 95vw;\n    height: 100vh;\n    background: rgba(255, 255, 255, 0.98);\n    z-index: 9999;\n    padding: 20px;\n    overflow: auto;\n}\n\n.mermaid-fullscreen-modal.dark-theme {\n    background: rgba(0, 0, 0, 0.98);\n}\n\n.mermaid-fullscreen-modal.active {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen {\n    position: relative;\n    width: 95vw;\n    height: 90vh;\n    max-width: 95vw;\n    max-height: 90vh;\n    background: white;\n    border-radius: 8px;\n    padding: 20px;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    overflow: auto;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen.dark-theme {\n    background: #1a1a1a;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);\n}\n\n.mermaid-container-fullscreen pre.mermaid {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen .mermaid svg {\n    height: 100% !important;\n    width: 100% !important;\n    cursor: grab;\n}\n\n.mermaid-fullscreen-close {\n    position: fixed !important;\n    top: 20px !important;\n    right: 20px !important;\n    width: 40px;\n    height: 40px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.2);\n    border-radius: 50%;\n    cursor: pointer;\n    z-index: 10000;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n    transition: all 0.2s;\n    font-size: 24px;\n    line-height: 1;\n    color: #333;\n}\n\n.mermaid-fullscreen-close:hover {\n    background: white;\n    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-close.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.2);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-close.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal .mermaid-fullscreen-btn {\n    display: none !important;\n}";
+    document.head.appendChild(fullscreenStyle);
+}
+
+// Detect if page has dark background
+const isDarkTheme = () => {
+    // We use a set of heuristics:
+    // 1. Check for common dark mode classes or attributes
+    // 2. Check computed background color brightness
+    if (document.documentElement.classList.contains('dark') ||
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        document.body.classList.contains('dark') ||
+        document.body.getAttribute('data-theme') === 'dark') {
+        // console.log("Dark theme detected via class/attribute");
+        return true;
+    }
+    if (document.documentElement.classList.contains('light') ||
+        document.documentElement.getAttribute('data-theme') === 'light' ||
+        document.body.classList.contains('light') ||
+        document.body.getAttribute('data-theme') === 'light') {
+        // console.log("Light theme detected via class/attribute");
+        return false;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // console.log("Dark theme detected via prefers-color-scheme");
+        return true;
+    }
+    const bgColor = window.getComputedStyle(document.body).backgroundColor;
+    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]);
+        const g = parseInt(match[2]);
+        const b = parseInt(match[3]);
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        // console.log("Background color brightness:", brightness);
+        return brightness < 128;
+    }
+    // console.log("No dark or light theme detected, defaulting to light theme");
+    return false;
+};
+
+let darkTheme = isDarkTheme();
+let modal = null;
+let modalContent = null;
+let previousScrollOffset = [window.scrollX, window.scrollY];
+let _lazyObserver = null;
+let _renderQueue = Promise.resolve();
+let closeModal = () => {};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+        closeModal();
+    }
+});
+
+// Apply d3 zoom to each SVG. Idempotent: an SVG already wrapped is skipped,
+// so this is safe to call both for the initial batch and for diagrams that
+// render lazily once they become visible.
+const addZoomToSvgs = (svgs) => {
+    svgs.each(function() {
+        if (this.getAttribute('data-zoom-applied') === 'true') return;
+        var svg = d3.select(this);
+        svg.html("<g class='wrapper'>" + svg.html() + "</g>");
+        var inner = svg.select("g");
+        var zoom = d3.zoom().on("zoom", function(event) {
+            inner.attr("transform", event.transform);
+        });
+        svg.call(zoom);
+        this.setAttribute('data-zoom-applied', 'true');
+    });
+};
+
+const runMermaid = async (rerun) => {
+    console.log("Running mermaid diagrams, rerun =", rerun);
+    // clear all existing mermaid charts
+    let all_mermaids = document.querySelectorAll(".mermaid");
+
+    if (rerun) {
+        // Disconnect any previous lazy rendering observer
+        if (_lazyObserver) {
+            _lazyObserver.disconnect();
+            _lazyObserver = null;
+        }
+
+        all_mermaids.forEach((el) => {
+            el.removeAttribute('data-mermaid-deferred');
+            el.removeAttribute('data-mermaid-render-failed');
+            if(!el.hasAttribute("data-original-code")) {
+                // store original code
+                // console.log(`Storing original code for first run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+            if(el.getAttribute("data-processed") === "true") {
+                // remove and restore original
+                el.removeAttribute("data-processed");
+                // console.log(`Restoring original code for re-run: `, el.getAttribute('data-original-code'));
+                el.innerHTML = el.getAttribute('data-original-code');
+            } else {
+                // store original code
+                // console.log(`Storing original code for re-run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+        });
+
+        // Separate visible and hidden elements. Mermaid's layout engine measures
+        // text dimensions via the DOM, which fails for elements hidden by a parent
+        // (e.g., Reveal.js non-active slides, sphinx-design unopened tabs),
+        // producing broken SVGs. Render visible elements now, defer hidden ones.
+        const visible = [];
+        const hidden = [];
+        all_mermaids.forEach((el) => {
+            // offsetParent is null for display:none ancestors.
+            // getClientRects().length > 0 catches position:fixed elements
+            // (which also have null offsetParent but are still visible).
+            if (el.offsetParent !== null || el.getClientRects().length > 0) {
+                visible.push(el);
+            } else {
+                hidden.push(el);
+                el.setAttribute('data-mermaid-deferred', 'true');
+            }
+        });
+
+        if (visible.length > 0) {
+            try {
+                await mermaid.run({ nodes: visible });
+            } catch (e) {
+                console.error("Mermaid rendering failed:", e);
+            }
+        }
+
+        // Lazily render hidden elements when they become visible.
+        // Uses a promise chain (_renderQueue) to serialize rendering,
+        // since IntersectionObserver may report multiple entries at once
+        // and mermaid.run() is not safe to call concurrently.
+        if (hidden.length > 0) {
+            if (typeof IntersectionObserver === 'undefined') {
+                console.warn("IntersectionObserver not available; hidden mermaid diagrams will not render.");
+            } else {
+                _renderQueue = Promise.resolve();
+                _lazyObserver = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting && entry.target.getAttribute("data-processed") !== "true") {
+                            _lazyObserver.unobserve(entry.target);
+                            const el = entry.target;
+                            _renderQueue = _renderQueue.then(async () => {
+                                try {
+                                    await mermaid.run({ nodes: [el] });
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    // Apply zoom to the now-rendered diagram, matching
+                                    // the decoration visible diagrams receive.
+                                    if (false) {
+                                        addZoomToSvgs(d3.selectAll("").select(function() {
+                                            return this.querySelector("svg");
+                                        }));
+                                    }
+                                } catch (e) {
+                                    console.error("Mermaid deferred rendering failed:", e);
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    el.setAttribute('data-mermaid-render-failed', 'true');
+                                }
+                            });
+                        }
+                    }
+                });
+                hidden.forEach((el) => _lazyObserver.observe(el));
+            }
+        }
+    }
+
+    all_mermaids = document.querySelectorAll(".mermaid");
+    // Exclude deferred (hidden) and render-failed elements from completion checks
+    const mermaids_active = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])");
+    const mermaids_processed = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])[data-processed='true']");
+
+    if (false) {
+        const mermaids_to_add_zoom = 0 === -1 ? mermaids_active.length : 0;
+        if(mermaids_to_add_zoom > 0) {
+            var svgs = d3.selectAll("").select(function() {
+                return this.querySelector("svg");
+            });
+            // Wait until every active (visible) diagram has rendered. Deferred
+            // diagrams are excluded, so a fixed d3_node_count that counts a
+            // hidden diagram no longer loops forever waiting for its SVG.
+            if(mermaids_active.length !== mermaids_processed.length) {
+                setTimeout(() => runMermaid(false), 200);
+                return;
+            }
+            addZoomToSvgs(svgs);
+        }
+    } else if(mermaids_active.length !== mermaids_processed.length) {
+        // Wait for mermaid to process all diagrams
+        setTimeout(() => runMermaid(false), 200);
+        return;
+    }
+
+    // Stop here if not adding fullscreen capability
+    if (!true) return;
+
+    if (modal !== null ) {
+        // Destroy existing modal
+        modal.remove();
+        modal = null;
+        modalContent = null;
+    }
+
+    modal = document.createElement('div');
+    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
+    modal.innerHTML = `
+        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
+        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
+    `;
+    document.body.appendChild(modal);
+
+    modalContent = modal.querySelector('.mermaid-container-fullscreen');
+    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
+
+    closeModal = () => {
+        modal.classList.remove('active');
+        modalContent.innerHTML = '';
+        document.body.style.overflow = ''
+        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
+        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
+            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
+            // Already processed, adjust button class if needed
+            const existingBtn = mermaidDiv.parentNode.querySelector('.mermaid-fullscreen-btn');
+            if (existingBtn) {
+                existingBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+            }
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.className = 'mermaid-container';
+        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
+        container.appendChild(mermaidDiv);
+
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
+        fullscreenBtn.textContent = "\u26f6";
+        fullscreenBtn.style.opacity = "50%";
+
+        // Calculate dynamic position based on diagram's margin and padding
+        const diagramStyle = window.getComputedStyle(mermaidDiv);
+        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
+        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
+        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
+        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
+        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
+        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
+
+        fullscreenBtn.addEventListener('click', () => {
+            previousScrollOffset = [window.scrollX, window.scrollY];
+            const clone = mermaidDiv.cloneNode(true);
+            modalContent.innerHTML = '';
+            modalContent.appendChild(clone);
+
+            const svg = clone.querySelector('svg');
+            if (svg) {
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                svg.style.width = '100%';
+                svg.style.height = 'auto';
+                svg.style.maxWidth = '100%';
+                svg.style.display = 'block';
+
+                if (false) {
+                    setTimeout(() => {
+                        const g = svg.querySelector('g');
+                        if (g) {
+                            var svgD3 = d3.select(svg);
+                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
+                            var inner = svgD3.select("g");
+                            var zoom = d3.zoom().on("zoom", function(event) {
+                                inner.attr("transform", event.transform);
+                            });
+                            svgD3.call(zoom);
+                        }
+                    }, 100);
+                }
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        container.appendChild(fullscreenBtn);
+    });
+};
+
+
+
+const load = async () => {
+    initStyles();
+
+
+    await runMermaid(true);
+
+    const reRunIfThemeChanges = async () => {
+        const newDarkTheme = isDarkTheme();
+        if (newDarkTheme !== darkTheme) {
+            darkTheme = newDarkTheme;
+            console.log("Theme change detected, re-running mermaid with", darkTheme ? "dark" : "default", "theme");
+            await mermaid.initialize(
+                {...{"startOnLoad": false},
+                ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+                }
+            );
+            await runMermaid(true);
+        }
+    };
+
+    // Update theme classes when theme changes
+    const themeObserver = new MutationObserver(reRunIfThemeChanges);
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+    themeObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+};
+
+
+
+
+
+console.log("Initializing mermaid with", darkTheme ? "dark" : "default", "theme");
+mermaid.initialize(
+    {...{"startOnLoad": false},
+    ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+    }
+);
+
+window.addEventListener("load", load);
+window.runMermaid = runMermaid;</script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="CuQML beside CUDA-Q" href="cuqml-beside-cudaq.html" />
+    <link rel="prev" title="Known limits" href="known-limits.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            CuQML
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">User guide</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="install.html">Install: why each step is there</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="known-limits.html">Known limits</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">How cuqml works</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#the-path-of-one-call">The path of one call</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#from-a-cuda-q-kernel-to-a-differentiable-program">From a CUDA-Q kernel to a differentiable program</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#the-batch-a-tensor-dimension-not-a-loop">The batch: a tensor dimension, not a loop</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#the-kernels">The kernels</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#the-gradient-one-adjoint-sweep-not-2-n-params-circuits">The gradient: one adjoint sweep, not <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">n_params</span></code> circuits</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#the-tensor-network">The tensor network</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="cuqml-beside-cudaq.html">CuQML beside CUDA-Q</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Benchmarks</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Benchmarks</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="development.html">Developing cuqml</a></li>
+<li class="toctree-l1"><a class="reference internal" href="procedure.html">Verifying and benchmarking cuqml</a></li>
+<li class="toctree-l1"><a class="reference internal" href="status.html">Status</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">CuQML</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">How cuqml works</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/how-it-works.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="how-cuqml-works">
+<h1>How cuqml works<a class="headerlink" href="#how-cuqml-works" title="Link to this heading"></a></h1>
+<p>What happens between a CUDA-Q kernel and a gradient in a torch tensor.</p>
+<p>Each section opens <strong>in plain words</strong>, for a reader who has never written GPU code, with a
+schematic where one helps. The parts headed <strong>Under the hood</strong> are for readers who have, and
+can be skipped. What each call takes and returns is in <a class="reference internal" href="api.html"><span class="std std-doc">api.md</span></a>; which file holds what
+is in <a class="reference internal" href="development.html#code-map"><span class="std std-ref">development.md</span></a>.</p>
+<section id="the-path-of-one-call">
+<h2>The path of one call<a class="headerlink" href="#the-path-of-one-call" title="Link to this heading"></a></h2>
+<pre  class="mermaid">
+        flowchart TD
+    U[&quot;&lt;b&gt;Your code&lt;/b&gt;&lt;br/&gt;a CUDA-Q kernel, torch tensors of shape&lt;br/&gt;(batch, n) for its float arguments,&lt;br/&gt;and one value for any other&quot;]
+    C[&quot;&lt;b&gt;1 · Capture&lt;/b&gt;, kept between calls&lt;br/&gt;record the kernel's gates and&lt;br/&gt;where each angle comes from&quot;]
+    F[&quot;&lt;b&gt;2 · Compile&lt;/b&gt;, kept between calls&lt;br/&gt;fuse the gates into a short list&lt;br/&gt;of GPU operations&quot;]
+    R[&quot;&lt;b&gt;3 · Run&lt;/b&gt;&lt;br/&gt;one state per row: (batch, 2ⁿ) amplitudes;&lt;br/&gt;each operation covers every row&quot;]
+    M[&quot;&lt;b&gt;4 · Measure&lt;/b&gt;&lt;br/&gt;⟨H⟩ for every row: a (batch,) tensor&quot;]
+    B[&quot;&lt;b&gt;5 · Differentiate&lt;/b&gt;, on .backward()&lt;br/&gt;one sweep back through the gates&lt;br/&gt;fills params.grad: (batch, n_params)&quot;]
+    U --&gt; C --&gt; F --&gt; R --&gt; M --&gt; B
+    </pre><p>Steps 1 and 2 run the first time a kernel is seen, and their result is kept: a later call
+starts at step 3, unless a fixed argument or a Python variable the kernel captured has
+changed, and then they run again for the new values. <code class="docutils literal notranslate"><span class="pre">get_state_batch</span></code> hands back the state
+after step 3 and still takes step 5; for a kernel that measures, it collapses each measured
+qubit where the kernel measures it, between the operations of step 3, and takes no step 5.
+<code class="docutils literal notranslate"><span class="pre">sample_batch</span></code> draws shots from that state and takes no gradient; <code class="docutils literal notranslate"><span class="pre">TorchLayer</span></code> is the same
+path as an <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code>. On <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code>, steps 2 to 5 are done without ever holding a
+state: see <a class="reference internal" href="#the-tensor-network">The tensor network</a>.</p>
+<p>CUDA-Q’s own calls on these targets, such as <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code> and <code class="docutils literal notranslate"><span class="pre">cudaq.sample</span></code>, come in
+another way. CUDA-Q loads a plugin that buffers the kernel’s gates and hands the whole queue to
+the same engine, for one row and with no torch gradient: on <code class="docutils literal notranslate"><span class="pre">cuqml</span></code> the same compiler and GPU
+kernels, on <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code> the same network. On <code class="docutils literal notranslate"><span class="pre">cuqml</span></code> nothing is kept between such calls.
+On <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code> the session keeps the network of each gate list it has seen, up to 256,
+found again by each gate’s name, qubits and number of angles, and by a custom operation’s
+matrix.</p>
+<p>Four words carry a precise meaning below:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Word</p></th>
+<th class="head"><p>Meaning here</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>CUDA-Q kernel</strong></p></td>
+<td><p>the Python function under <code class="docutils literal notranslate"><span class="pre">&#64;cudaq.kernel</span></code>: your circuit</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>GPU kernel</strong></p></td>
+<td><p>a function compiled for the GPU. One <em>launch</em> runs it on thousands of threads at once, each on its own part of the data</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>state</strong></p></td>
+<td><p>the <code class="docutils literal notranslate"><span class="pre">2**n</span></code> complex numbers, the <em>amplitudes</em>, that describe <code class="docutils literal notranslate"><span class="pre">n</span></code> qubits</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>row</strong></p></td>
+<td><p>one entry of the batch: one set of argument values, with the state and the results computed for it</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="from-a-cuda-q-kernel-to-a-differentiable-program">
+<h2>From a CUDA-Q kernel to a differentiable program<a class="headerlink" href="#from-a-cuda-q-kernel-to-a-differentiable-program" title="Link to this heading"></a></h2>
+<p><strong>In plain words.</strong> CUDA-Q runs a kernel with numbers in its arguments, so a simulator is
+handed gates with concrete angles: <code class="docutils literal notranslate"><span class="pre">ry(0.31)</span></code>, never <code class="docutils literal notranslate"><span class="pre">ry(theta[0])</span></code>. To take a gradient, cuqml
+has to know which argument each angle came from. It finds out once per kernel, and again when a
+fixed argument or a Python variable the kernel captured changes, in three moves:</p>
+<ol class="arabic simple">
+<li><p><strong>Read.</strong> It reads the kernel’s compiled form, CUDA-Q’s IR, for what follows the
+arguments’ values: angles computed by arithmetic, and anything that would make the circuit
+differ from row to row.</p></li>
+<li><p><strong>Record.</strong> It runs the kernel on two made-up vectors for the arguments a batch varies, the
+<em>probes</em>, beside the fixed ones’ values, and records the gates instead of simulating them.
+This is <strong>capture</strong>. Some kernels are recorded at a third probe, or a fourth, as below. A
+kernel handed to <code class="docutils literal notranslate"><span class="pre">get_state_batch</span></code> that measures is built a second time, at probes of its
+own, and recorded at each of them under <code class="docutils literal notranslate"><span class="pre">cudaq.get_state</span></code> as well, which hands over each
+measurement where it stands: that marks where the kernel collapses, and one that the
+values of its fixed arguments or of what it captured switch off is not handed over. CUDA-Q’s
+check of whether a kernel measures reads that kernel alone, so the kernels it calls are read
+for a measurement from their own IR, and where one holds one the kernel is recorded under
+<code class="docutils literal notranslate"><span class="pre">cudaq.get_state</span></code> at both probes too, by the first call that reads whether it measures;
+<code class="docutils literal notranslate"><span class="pre">sample_batch</span></code>, which defers every measurement, never does. It measures where a measurement
+is recorded, and one that a captured value, a fixed argument, or an argument the calling
+kernel passes the same for every row, switches off is none; one that follows a row is
+refused, as any branch on an argument is.</p></li>
+<li><p><strong>Match.</strong> An angle equal to <code class="docutils literal notranslate"><span class="pre">probe[i]</span></code> in both recordings is argument <code class="docutils literal notranslate"><span class="pre">i</span></code>. One that is the
+same in both is a constant. The rest is read from the IR: arithmetic, or written angles
+lined up with the ones CUDA-Q handed over. In a kernel that calls another it is an argument
+that <code class="docutils literal notranslate"><span class="pre">cudaq.adjoint</span></code> or a gate written <code class="docutils literal notranslate"><span class="pre">.adj</span></code> negated.</p></li>
+</ol>
+<p>The result is a <em>program</em>: the gate list and, for each angle, where it comes from. It is kept,
+so later calls skip all three moves while the kernel’s fixed arguments and the Python
+variables it captured hold the same values.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>              <span class="n">probe</span> <span class="n">A</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.31</span><span class="p">,</span> <span class="mf">0.77</span><span class="p">]</span>            <span class="n">probe</span> <span class="n">B</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.88</span><span class="p">,</span> <span class="mf">0.18</span><span class="p">]</span>
+
+ <span class="n">kernel</span>       <span class="n">ry</span><span class="p">(</span><span class="n">theta</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">q</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>     <span class="n">rz</span><span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">theta</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">q</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>     <span class="n">rx</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">q</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+
+ <span class="n">recorded</span> <span class="n">A</span>   <span class="n">ry</span><span class="p">(</span><span class="mf">0.31</span><span class="p">)</span>               <span class="n">rz</span><span class="p">(</span><span class="mf">1.54</span><span class="p">)</span>                     <span class="n">rx</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
+ <span class="n">recorded</span> <span class="n">B</span>   <span class="n">ry</span><span class="p">(</span><span class="mf">0.88</span><span class="p">)</span>               <span class="n">rz</span><span class="p">(</span><span class="mf">0.36</span><span class="p">)</span>                     <span class="n">rx</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
+                 <span class="o">|</span>                      <span class="o">|</span>                            <span class="o">|</span>
+              <span class="n">probe</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">in</span> <span class="n">both</span>       <span class="n">neither</span> <span class="n">probe</span><span class="s1">'s value:       the same in both</span>
+                                     <span class="n">arithmetic</span><span class="p">,</span> <span class="n">read</span> <span class="kn">from</span><span class="w"> </span><span class="nn">the</span> <span class="n">IR</span>
+                 <span class="n">v</span>                      <span class="n">v</span>                            <span class="n">v</span>
+ <span class="n">program</span>      <span class="n">angle</span> <span class="o">=</span> <span class="n">theta</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>       <span class="n">angle</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">theta</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>       <span class="n">angle</span> <span class="o">=</span> <span class="mf">0.5</span>
+</pre></div>
+</div>
+<p><strong>In detail.</strong></p>
+<ul class="simple">
+<li><p><strong>Capture is cheap.</strong> The kernel is run as CUDA-Q would run it, with the bridge recording
+the gate queue instead of simulating it: no state, no launch, no GPU work. A program is kept
+for each kernel at each argument width, device, precision and target, and at each value of
+its fixed arguments and captured variables; and, for <code class="docutils literal notranslate"><span class="pre">get_state_batch</span></code> of a kernel that
+measures, a second one cut where <code class="docutils literal notranslate"><span class="pre">cudaq.get_state</span></code> collapses it.</p></li>
+<li><p><strong>Captured variables are read at every call, and fixed arguments checked.</strong> CUDA-Q binds
+the Python variables a kernel captured afresh each time it runs the kernel, so a batched call
+of such a kernel asks CUDA-Q’s resolver what it would bind now, through the kernels this one
+calls as well. A fixed argument goes through CUDA-Q’s own conversion, as <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code>
+would take it, before anything is captured; a tensor for one is refused. The same values
+find the program again; other values mean another capture, and the last 32 programs set
+aside that way are kept for a call that binds their values again.</p></li>
+<li><p><strong>Several arguments</strong> are laid side by side into one block, a slice per <code class="docutils literal notranslate"><span class="pre">list[float]</span></code> and a
+number per <code class="docutils literal notranslate"><span class="pre">float</span></code>. Past that boundary the engine sees one block. A fixed argument takes no
+column: capture is handed its value where the kernel takes it, and the IR has it written in
+where it is a <code class="docutils literal notranslate"><span class="pre">bool</span></code> or an <code class="docutils literal notranslate"><span class="pre">int</span></code>, and its length where it is a list. A list’s elements, a
+<code class="docutils literal notranslate"><span class="pre">cudaq.pauli_word</span></code> and a <code class="docutils literal notranslate"><span class="pre">complex</span></code> are not written in.</p></li>
+<li><p><strong>Why the IR is read as well.</strong> Two probes are two points: they cannot tell an argument from
+arithmetic that equals it at both, or a constant from arithmetic that holds still between
+them. So the IR is read before capture, with the arguments’ lengths, the numbers the kernel
+captured from Python and the <code class="docutils literal notranslate"><span class="pre">bool</span></code>s and <code class="docutils literal notranslate"><span class="pre">int</span></code>s it is handed as fixed arguments written in,
+and CUDA-Q’s own passes folding and unrolling what they decide. Where an angle is to be
+lifted, every loop CUDA-Q can count is unrolled, however long, and an angle carried round a
+loop is followed however deep its arithmetic runs.</p></li>
+<li><p><strong>Where CUDA-Q hands over other gates than the kernel writes.</strong> Two <code class="docutils literal notranslate"><span class="pre">rx</span></code>, <code class="docutils literal notranslate"><span class="pre">ry</span></code>, <code class="docutils literal notranslate"><span class="pre">rz</span></code> or <code class="docutils literal notranslate"><span class="pre">r1</span></code>
+under the same controls that meet on a qubit arrive as one, in the later one’s place, unless
+the later angle is read from a list argument at its gate; they meet across gates they commute
+with, and across two <code class="docutils literal notranslate"><span class="pre">h</span></code> or two <code class="docutils literal notranslate"><span class="pre">x</span></code> in a row, which do not arrive. A rotation at a constant
+written in the kernel that is the identity does not arrive, nor do a rotation and its adjoint
+at one angle standing last. An <code class="docutils literal notranslate"><span class="pre">exp_pauli</span></code> arrives as the gates it is made of. So where an
+angle is read from the IR the two are lined up qubit by qubit. On each qubit a rotation acts
+on, or a gate that takes an angle, what is handed over has to be what is written there, in
+order, each operation with its name and its qubits, save that rotations of one gate that
+stand together — nothing else written between them acts on the qubit or a control, a
+measurement apart, which marks no place in what is handed over — arrive as one or more of
+that gate’s rotations in their place; anything else is refused. A qubit that holds neither is
+not read: its gates are built as they are handed over. Each delivered angle is a run of them,
+every one summed in, in float64 from the last written to the first, as CUDA-Q sums them, the
+terms computed as the C library CUDA-Q’s kernel calls computes them. At fp64 the sum has to
+be the delivered angle to the last bit at both probes, and a run of two or more is refused
+where a term goes through a function other than <code class="docutils literal notranslate"><span class="pre">+</span></code>, <code class="docutils literal notranslate"><span class="pre">-</span></code>, <code class="docutils literal notranslate"><span class="pre">*</span></code>, <code class="docutils literal notranslate"><span class="pre">/</span></code>, <code class="docutils literal notranslate"><span class="pre">sqrt</span></code>, a sign, a
+magnitude, the larger or the smaller of two and a rounding to single precision: the program
+computes it in torch, which differs from that library in the last bit at some rows, and the
+sum would carry that bit into its rounding. At fp32, where the delivered angles are rounded to single precision, the sum has to
+be the angle to one part in a million. Before any of this, a kernel is refused where the
+rotations of one gate on one qubit hold a constant, or any number standing together, that
+come to whole turns or to nothing — every row of a run of constants summed at once, each a
+float64 vector sum, from the last to the first — or a rotation and its adjoint at one angle
+with nothing but rotations of their gate between them: CUDA-Q drops those, or sums them in,
+and the probes need not tell which. One way to cut the rotations into runs is the pairing.
+Stretches of one gate’s rotations with nothing but what commutes with them between them on
+the qubit are cut together, since CUDA-Q may hand a rotation over across that: a term the
+probes leave on either side of it is two ways, and one way that crosses it is a merge across
+a gate. Two are refused, since two probes cannot say which it is; none is refused too:
+CUDA-Q did something that is not followed, or an angle has no value at the probes. Under
+<code class="docutils literal notranslate"><span class="pre">explicit_measurements</span></code> capture ends where CUDA-Q draws, so a kernel whose angles are read
+from the IR, or as negated, is recorded twice more without the flag, to its end.</p></li>
+<li><p><strong>Where every angle reads as an argument or a constant.</strong> Nothing is lined up, and the angles
+are run as read. CUDA-Q can still have summed into an argument’s rotation constants that come
+to nothing, or a rotation and its adjoint: the angle it hands over is then the argument’s
+value to the last bit at both probes, and another number at other rows. It sums only
+rotations of one gate on one qubit under the same controls — a line — so a line it hands over
+one for one had nothing summed into it, and nothing is taken of what it merges across.
+<code class="docutils literal notranslate"><span class="pre">_ir.dependence</span></code>, the IR walk every first call makes, says whether one rotation gate is
+written both at an argument’s angle and at a number — written in the kernel or captured, in a
+kernel called with no argument’s value (looked up in the IR CUDA-Q keeps, not reduced), at a
+called kernel’s argument that some call hands a number, or out of storage the kernel puts a
+number in beside an argument’s value — or plain and <code class="docutils literal notranslate"><span class="pre">.adj</span></code> at an argument’s angle, a call
+that undoes a kernel counting as <code class="docutils literal notranslate"><span class="pre">.adj</span></code>. Only then is what the kernel writes read
+(<code class="docutils literal notranslate"><span class="pre">_ir.written</span></code>), on from what <code class="docutils literal notranslate"><span class="pre">_ir.dependence</span></code> reduced: each kernel it calls in place of the
+call, on the qubits it is handed, undone or controlled as the call is; its scopes; a branch a
+number decides; a loop CUDA-Q can count — its count compared with a bound and stepped by a
+number, in its step or at the end of its body, whatever else it carries round from pass to pass —
+as many times as it runs, its body read once for all its passes where nothing in it moves with
+the count but the column of an argument it picks, that column a function of the count; an
+<code class="docutils literal notranslate"><span class="pre">exp_pauli</span></code> as the rotations it is made of; and nothing lifted into torch. Qubits are numbered as
+CUDA-Q numbers them, measured: the registers the kernel allocates at its top level first, in
+order, where each has a size written in its IR, and any other qubit — one a kernel it calls
+allocates, or one allocated in a loop or a branch — when CUDA-Q reaches it, after them. Only the
+first are numbered here; where a top-level register is sized at run time, CUDA-Q numbers every
+qubit as it reaches it, and only those before the first other one are. A <code class="docutils literal notranslate"><span class="pre">cudaq.control</span></code> call’s
+controls go on the rotations of the kernel it calls, and on an <code class="docutils literal notranslate"><span class="pre">exp_pauli</span></code>’s <code class="docutils literal notranslate"><span class="pre">rz</span></code> alone, as NVQIR
+applies it. On each line that holds a rotation at an argument’s angle, bare or negated, or one at
+an angle not read beside one CUDA-Q handed over that reads as an argument, the rotations written
+are counted against those CUDA-Q handed over. Fewer handed over is the sign that it summed or
+dropped some, and the kernel is refused by name where the line holds constants that come to whole
+turns or nothing — any row of them in order, whatever stands between, summed as CUDA-Q sums them
+— a rotation and its adjoint, or a rotation at a number not read to the bit. Where the two are as
+many, the count says nothing was summed only if the line read is CUDA-Q’s; so each rotation
+CUDA-Q handed over there must be the one written there, in order, at both probes — a constant to
+the bit, or within <code class="docutils literal notranslate"><span class="pre">_SAME</span></code> (1e-12) where the C library computes it from numbers, an argument’s
+rotation at its value, one negated at minus it — or the kernel is refused for that, as read
+otherwise than CUDA-Q runs it. That holds where the two differ: where the reading leaves out just
+the constants CUDA-Q sums to nothing into an argument’s rotation — as it can where it decides a
+called kernel’s branch, loop count or qubit by a parameter CUDA-Q folds at the call otherwise,
+two booleans put in order or integer arithmetic past 64 bits — the two agree, and the kernel is
+answered wrong (known-limits.md). A qubit with no number has its rotations counted, gate by gate,
+against those CUDA-Q handed over on qubits numbered none here: fewer there is refused, since on
+which qubit is not told, and as many is held in order the same way. A line that cannot be counted
+— a loop CUDA-Q cannot count, a branch on what is not known before the kernel runs or on what is
+not evaluated here, a call of what is no kernel — or where more are handed over than are read, is
+refused for that. A value the kernel captured from Python is read as CUDA-Q binds it at the call:
+a number, a Pauli word, a list’s length and elements, a tuple’s or a dataclass’s numbers; a
+branch on one is decided as CUDA-Q decides it, through the operations it emits — <code class="docutils literal notranslate"><span class="pre">%</span></code> as an
+unsigned remainder, <code class="docutils literal notranslate"><span class="pre">//</span></code> as a floor division, <code class="docutils literal notranslate"><span class="pre">and</span></code> and <code class="docutils literal notranslate"><span class="pre">or</span></code> and a variable assigned on either
+side as values a branch yields, a float’s truth as IEEE’s unordered <code class="docutils literal notranslate"><span class="pre">!=</span></code>, <code class="docutils literal notranslate"><span class="pre">int()</span></code> of a float and
+<code class="docutils literal notranslate"><span class="pre">**</span></code> of integers where they land inside their type — and a number the kernel stores in a branch
+not decided is not known after it. A loop that changes a value carried beside its count or steps
+the count in its body, a float’s truth, <code class="docutils literal notranslate"><span class="pre">int()</span></code>, <code class="docutils literal notranslate"><span class="pre">**</span></code> and a word from a list are read only where
+the reading computes no number otherwise than CUDA-Q — two booleans put in order, which CUDA-Q
+takes as signed one-bit integers, an integer past its type, which CUDA-Q wraps; where it computes
+one, the kernel is read again without them, so that none of them is decided by it.</p></li>
+<li><p><strong>An angle undone by <code class="docutils literal notranslate"><span class="pre">cudaq.adjoint</span></code>.</strong> The IR of a kernel that calls another does not hold
+the called kernel’s gates, so it has no arithmetic to read for them. Where neither kernel
+computes an angle from an argument, an angle that is minus <code class="docutils literal notranslate"><span class="pre">probe[i]</span></code> in both recordings is
+argument <code class="docutils literal notranslate"><span class="pre">i</span></code> negated. The kernel is then recorded at a third probe, where every angle has to
+be what the first two made of it: an argument, one negated, or the constant. Anything else is
+refused by name; and where <code class="docutils literal notranslate"><span class="pre">_ir.dependence</span></code> found a rotation that can meet an argument’s to
+nothing, the kernel is held as above, line by line, to what CUDA-Q handed over.</p></li>
+<li><p><strong>An angle that holds still.</strong> Where a kernel computes no angle from its arguments and takes
+more than one argument value, an angle that is the same in both recordings may be a constant,
+or a sum CUDA-Q made of two arguments that happens to be one number at both probes. A kernel
+with such an angle is recorded at a third probe, which tells the two apart.</p></li>
+<li><p><strong>One circuit for every row.</strong> A <code class="docutils literal notranslate"><span class="pre">list[float]</span></code> or <code class="docutils literal notranslate"><span class="pre">float</span></code> value that reaches a branch
+condition, a loop bound, a qubit index or a register’s size would mean a circuit per row,
+where a batch runs one. The kernel is refused, naming which it reached;
+<a class="reference internal" href="api.html#kernel-arguments"><span class="std std-ref">api.md</span></a> says what to write instead. A fixed argument’s value may
+reach any of them: it is one value for the whole batch, and the circuit is captured at it.</p></li>
+<li><p><strong>A list is read inside its length.</strong> CUDA-Q does not check an index: a kernel that reads
+outside a list it is handed reads whatever lies in memory there, and so does capture, where
+that is mostly a number that holds still between the probes and reads as a constant. So the
+walk of the IR that refuses those also holds each element the kernel’s own function reads
+of a <code class="docutils literal notranslate"><span class="pre">list[float]</span></code> argument, a fixed list or a list it captured — of a list of lists, the
+outer one — to its length at this call, where the read runs whenever the kernel does: at a
+number, or, in a loop CUDA-Q leaves whole whose start, bound and step are numbers, at the
+first and last values of the loop’s count, where the index is that count times a number
+plus a number. No loop is unrolled for it. A read outside the list is refused by name;
+<a class="reference internal" href="known-limits.html"><span class="std std-doc">known-limits.md</span></a> lists the reads it does not judge.</p></li>
+<li><p><strong>Arithmetic becomes one torch function</strong> of the argument block, run on the whole batch in
+float64, as CUDA-Q runs a kernel’s arithmetic, a level at a time: <code class="docutils literal notranslate"><span class="pre">rz(2.0</span> <span class="pre">*</span> <span class="pre">gammas[l],</span> <span class="pre">q)</span></code>
+at every gate of every layer is one multiply, not one per gate or per sample. Where the
+kernel rounds to single precision — <code class="docutils literal notranslate"><span class="pre">np.float32</span></code> of a value compiles to a cast from f64 to
+f32, and CUDA-Q then runs arithmetic on such values in single precision — the function
+rounds too, at the same places: IEEE’s single-precision <code class="docutils literal notranslate"><span class="pre">+</span></code>, <code class="docutils literal notranslate"><span class="pre">-</span></code>, <code class="docutils literal notranslate"><span class="pre">*</span></code>, <code class="docutils literal notranslate"><span class="pre">/</span></code> and <code class="docutils literal notranslate"><span class="pre">sqrt</span></code> are
+the float64 result rounded once more, so these come out to the bit. A single-precision
+<code class="docutils literal notranslate"><span class="pre">sinf</span></code> or <code class="docutils literal notranslate"><span class="pre">cosf</span></code> of the C library does not, nor does torch’s float64 <code class="docutils literal notranslate"><span class="pre">sin</span></code> rounded always
+meet the library’s, so at fp64 a rounding of such a function is refused by name. Before
+the function is trusted it must reproduce, at both probes, the angles the kernel actually
+emitted, and what has no translation into torch (<code class="docutils literal notranslate"><span class="pre">np.ceil</span></code>, <code class="docutils literal notranslate"><span class="pre">%</span></code>) is refused by name.</p></li>
+</ul>
+<p>The module docstrings of <code class="docutils literal notranslate"><span class="pre">cuqml/_torch.py</span></code> and <code class="docutils literal notranslate"><span class="pre">cuqml/_ir.py</span></code> give the full account.</p>
+</section>
+<section id="the-batch-a-tensor-dimension-not-a-loop">
+<h2>The batch: a tensor dimension, not a loop<a class="headerlink" href="#the-batch-a-tensor-dimension-not-a-loop" title="Link to this heading"></a></h2>
+<p><strong>In plain words.</strong> <code class="docutils literal notranslate"><span class="pre">n</span></code> qubits are described by <code class="docutils literal notranslate"><span class="pre">2**n</span></code> amplitudes, and a gate works across
+all of them. A model evaluates the same circuit at many argument vectors, one per data sample.
+Simulating them one after another pays every fixed cost once per sample. cuqml keeps all the
+states in one block of shape <code class="docutils literal notranslate"><span class="pre">(batch,</span> <span class="pre">2**n)</span></code> and applies each gate to the whole block at once:
+the batch is one more dimension of the data, not a loop around the simulator.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>                       <span class="n">amplitude</span> <span class="n">index</span>    <span class="mi">0</span>     <span class="mi">1</span>     <span class="mi">2</span>    <span class="o">...</span>   <span class="mi">2</span><span class="o">**</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span>
+
+   <span class="n">row</span> <span class="mi">0</span>      <span class="p">(</span><span class="n">sample</span> <span class="mi">0</span><span class="p">)</span>               <span class="p">[</span>  <span class="n">a</span>     <span class="n">a</span>     <span class="n">a</span>    <span class="o">...</span>      <span class="n">a</span>   <span class="p">]</span>
+   <span class="n">row</span> <span class="mi">1</span>      <span class="p">(</span><span class="n">sample</span> <span class="mi">1</span><span class="p">)</span>               <span class="p">[</span>  <span class="n">a</span>     <span class="n">a</span>     <span class="n">a</span>    <span class="o">...</span>      <span class="n">a</span>   <span class="p">]</span>     <span class="n">one</span> <span class="n">launch</span> <span class="n">applies</span>
+     <span class="p">:</span>                                                                        <span class="n">a</span> <span class="n">gate</span> <span class="n">to</span> <span class="n">every</span> <span class="n">row</span><span class="p">,</span>
+   <span class="n">row</span> <span class="n">B</span> <span class="o">-</span> <span class="mi">1</span>  <span class="p">(</span><span class="n">sample</span> <span class="n">B</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>           <span class="p">[</span>  <span class="n">a</span>     <span class="n">a</span>     <span class="n">a</span>    <span class="o">...</span>      <span class="n">a</span>   <span class="p">]</span>     <span class="n">each</span> <span class="n">at</span> <span class="n">its</span> <span class="n">own</span> <span class="n">angle</span>
+</pre></div>
+</div>
+<p>Launch overhead, parameter upload and allocator traffic are paid once for the batch rather
+than once per sample. The backward pass carries the same dimension, so one sweep returns a
+<code class="docutils literal notranslate"><span class="pre">(batch,</span> <span class="pre">n_params)</span></code> gradient with independent rows.</p>
+<p><strong>Under the hood.</strong></p>
+<ul class="simple">
+<li><p><strong>Layout.</strong> The block is two arrays, the real parts and the imaginary parts, each
+<code class="docutils literal notranslate"><span class="pre">(batch,</span> <span class="pre">2**n)</span></code>, rather than one array of interleaved complex numbers, so that a kernel
+reads each with coalesced accesses.</p></li>
+<li><p><strong>Grid.</strong> Every gate kernel carries the batch on the launch grid’s <code class="docutils literal notranslate"><span class="pre">y</span></code> dimension and the
+amplitudes on <code class="docutils literal notranslate"><span class="pre">x</span></code>, and each row reads its own angle. CUDA caps <code class="docutils literal notranslate"><span class="pre">gridDim.y</span></code> at 65,535, so a
+larger batch is launched in slices of that many rows; <code class="docutils literal notranslate"><span class="pre">verify/large_batch.py</span></code> checks the
+seams.</p></li>
+<li><p><strong>Memory bounds how many rows run at once; the kernels do not.</strong> Nothing spills to host
+memory. A batch whose states do not fit together runs in slices where the engine can slice
+it, as for a gradient or for shots, and is refused by name where it cannot:
+<code class="docutils literal notranslate"><span class="pre">get_state_batch</span></code> returns every row’s state, and no call can run a row that does not fit
+alone.</p></li>
+</ul>
+</section>
+<section id="the-kernels">
+<h2>The kernels<a class="headerlink" href="#the-kernels" title="Link to this heading"></a></h2>
+<p><strong>In plain words.</strong> A gate on one qubit touches the whole state: it pairs up the amplitudes
+whose indices differ only in that qubit’s bit, and mixes each pair with a 2×2 matrix. The
+pairs do not depend on each other, which is what a GPU is built for: they are shared out
+among thousands of threads that all run at the same time.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>   <span class="mi">3</span> <span class="n">qubits</span><span class="p">,</span> <span class="n">a</span> <span class="n">gate</span> <span class="n">on</span> <span class="n">qubit</span> <span class="mi">1</span>          <span class="n">index</span> <span class="n">bits</span> <span class="n">are</span>  <span class="n">q2</span> <span class="n">q1</span> <span class="n">q0</span>
+
+   <span class="n">index</span>     <span class="mi">000</span>   <span class="mi">001</span>   <span class="mi">010</span>   <span class="mi">011</span>   <span class="mi">100</span>   <span class="mi">101</span>   <span class="mi">110</span>   <span class="mi">111</span>
+
+   <span class="n">pair</span> <span class="mi">1</span>     <span class="n">o</span><span class="o">-----------</span><span class="n">o</span>                                     <span class="mi">000</span> <span class="o">&lt;-&gt;</span> <span class="mi">010</span>
+   <span class="n">pair</span> <span class="mi">2</span>           <span class="n">o</span><span class="o">-----------</span><span class="n">o</span>                               <span class="mi">001</span> <span class="o">&lt;-&gt;</span> <span class="mi">011</span>
+   <span class="n">pair</span> <span class="mi">3</span>                             <span class="n">o</span><span class="o">-----------</span><span class="n">o</span>             <span class="mi">100</span> <span class="o">&lt;-&gt;</span> <span class="mi">110</span>
+   <span class="n">pair</span> <span class="mi">4</span>                                   <span class="n">o</span><span class="o">-----------</span><span class="n">o</span>       <span class="mi">101</span> <span class="o">&lt;-&gt;</span> <span class="mi">111</span>
+
+   <span class="n">target</span> <span class="n">space</span>   <span class="n">the</span> <span class="n">amplitudes</span> <span class="n">one</span> <span class="n">gate</span> <span class="n">mixes</span> <span class="n">together</span>     <span class="mi">2</span><span class="o">**</span><span class="n">K</span> <span class="k">for</span> <span class="n">a</span> <span class="n">gate</span> <span class="n">on</span> <span class="n">K</span> <span class="n">qubits</span>
+   <span class="n">outer</span> <span class="n">space</span>    <span class="n">the</span> <span class="n">independent</span> <span class="n">groups</span> <span class="n">it</span> <span class="n">repeats</span> <span class="n">over</span>     <span class="mi">2</span><span class="o">**</span><span class="p">(</span><span class="n">n</span><span class="o">-</span><span class="n">K</span><span class="p">),</span> <span class="n">shared</span> <span class="n">out</span> <span class="n">among</span> <span class="n">threads</span>
+</pre></div>
+</div>
+<p>The time goes into moving amplitudes through memory, not into arithmetic. That leaves two
+ways to be faster: make fewer passes over the state, and make each pass read less of it.</p>
+<p><strong>Fewer passes: fusion.</strong> Before anything runs, the compiler merges gates by their structure.
+Nothing recognises a named ansatz.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>In the circuit</p></th>
+<th class="head"><p>Becomes</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Fixed single-qubit gates in a row</p></td>
+<td><p>one layer; gates on the same qubit are multiplied into one 2×2</p></td>
+</tr>
+<tr class="row-odd"><td><p>Rotations on different qubits</p></td>
+<td><p>one layer</p></td>
+</tr>
+<tr class="row-even"><td><p>A run of rotations on one wire</p></td>
+<td><p>one operation; standing alone it is one pass, each pair staying in registers for up to 32 gates</p></td>
+</tr>
+<tr class="row-odd"><td><p>CNOT, RZ, CNOT on a pair of qubits</p></td>
+<td><p>one RZZ</p></td>
+</tr>
+<tr class="row-even"><td><p>A run of RZZ, or a run of CPHASE</p></td>
+<td><p>one phase pass for up to 64 gates: diagonal gates commute, so their phases add</p></td>
+</tr>
+<tr class="row-odd"><td><p>Consecutive CNOTs</p></td>
+<td><p>layers of CNOTs that share no qubit; each CNOT is still a pass, over only the half of the state its control admits</p></td>
+</tr>
+<tr class="row-even"><td><p>H on every qubit at the start</p></td>
+<td><p>skipped in the forward run: the state starts as the uniform superposition</p></td>
+</tr>
+</tbody>
+</table>
+<p>At fp32 a layer of single-qubit gates is applied in a few passes rather than one per gate: one
+gate on each of 24 qubits takes 4 passes where gate by gate takes 24. At fp64 a layer is one
+pass per gate.</p>
+<p><strong>Less per pass: three primitives.</strong> Each exists because folding it into another would cost
+memory, not lines. The fused kernels above sit beside them: the same-wire run and the fp32
+layers.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Primitive</p></th>
+<th class="head"><p>Applies</p></th>
+<th class="head"><p>What it saves</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>A given matrix</p></td>
+<td><p>a fixed gate or a custom unitary, on up to 4 qubits, or on 1 or 2 under up to 4 controls: H, CZ, SWAP, CNOT, CCX</p></td>
+<td><p>under controls, only the groups the controls admit are read; the rest of the state is never touched</p></td>
+</tr>
+<tr class="row-odd"><td><p>A rotation from its angle</p></td>
+<td><p>RX, RY, RZ and a phase, each under up to 4 controls, at a different angle in every row; a controlled <code class="docutils literal notranslate"><span class="pre">u3</span></code> is three of them</p></td>
+<td><p>the 2×2 is built in registers from each row’s angle, so no matrix per row is stored or uploaded</p></td>
+</tr>
+<tr class="row-even"><td><p>A phase</p></td>
+<td><p>a layer of RZZ or CPHASE</p></td>
+<td><p>no mixing at all, so one pass adds up every gate’s phase for each amplitude</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Under the hood.</strong></p>
+<ul class="simple">
+<li><p><strong>Index spaces.</strong> The matrix primitive takes the target and outer spaces drawn above from
+CuTe layouts (<code class="docutils literal notranslate"><span class="pre">cuqml/cute/csrc/layout.cuh</span></code>), and the rotation primitive its outer space, a
+control pinning its bit as a constant offset. One templated kernel then serves any qubit
+positions and any register width.
+A thread owns one outer group: it loads the group’s amplitudes, applies the gate in
+registers and writes them back.</p></li>
+<li><p><strong>Layers at fp32.</strong> A low pass stages a block’s 4,096 contiguous amplitudes in shared
+memory and applies every gate on the low qubits there, with one write back. A high pass has
+each thread hold in registers the <code class="docutils literal notranslate"><span class="pre">2**K</span></code> amplitudes that up to four high qubits connect, and
+apply all of their gates before writing back. Neither has an fp64 build.</p></li>
+<li><p><strong>Sums.</strong> No sum is added across blocks into one address, where an atomic add would change
+the last digits from run to run: each block writes its own partial sum and the partials are
+added in a fixed order, the gradient kernels’ in double.</p></li>
+</ul>
+<p><strong>The observable</strong> is read the same way. Any Pauli string reduces to three integers — the bits
+carrying X or Y, the bits carrying Y or Z, and the number of Ys mod 4 — from which <code class="docutils literal notranslate"><span class="pre">P|j&gt;</span></code> is one
+XOR and a phase factor. So <code class="docutils literal notranslate"><span class="pre">&lt;P&gt;</span></code> is a single pass over the state whatever the string’s weight,
+the adjoint it seeds is another, and terms sharing the first integer share a pass, eight at a
+time in the forward, because they read the same amplitude pairs and differ only in register
+arithmetic. An all-Z string is
+that same kernel’s <code class="docutils literal notranslate"><span class="pre">flip</span> <span class="pre">=</span> <span class="pre">0</span></code> case, and the one exception is a lone X or Y in the forward
+pass, kept only because a fused kernel measured 1.25-2x faster there.</p>
+<p><strong>Tensor cores are deliberately unused.</strong> Applying a K-qubit gate has an arithmetic intensity
+of <code class="docutils literal notranslate"><span class="pre">0.5</span> <span class="pre">*</span> <span class="pre">2^K</span></code> FLOP per byte, far below this hardware’s balance point, so state-vector
+simulation is memory-bound however the arithmetic is done — MMA would raise a ceiling that is
+not the limit. This is also why the benchmark speedups narrow as <code class="docutils literal notranslate"><span class="pre">n</span></code> grows: what cuqml
+amortises is fixed per-execution overhead, and once the state is large enough that amplitude
+traffic dominates, both backends converge on the same bandwidth limit.</p>
+</section>
+<section id="the-gradient-one-adjoint-sweep-not-2-n-params-circuits">
+<span id="the-gradient-one-adjoint-sweep-not-2--n_params-circuits"></span><h2>The gradient: one adjoint sweep, not <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">n_params</span></code> circuits<a class="headerlink" href="#the-gradient-one-adjoint-sweep-not-2-n-params-circuits" title="Link to this heading"></a></h2>
+<p><strong>In plain words.</strong> Training needs the derivative of the loss in every angle. If you have
+reached for parameter shift, this is what replaces it. Parameter shift is exact, but it runs
+the whole circuit twice per parameter, so a 160-parameter ansatz costs 320 simulations for one
+gradient. <strong>Adjoint differentiation</strong> runs the circuit forward, then walks back through the
+gates once, and picks up every parameter’s derivative on the way: the cost follows the number
+of gates, not the number of parameters. It is the same exact gradient.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span> forward    |0...0&gt; --G1(θ1)--&gt; ψ1 --G2(θ2)--&gt; ψ2 --G3(θ3)--&gt; ψ3 --&gt; &lt;H&gt;
+
+ backward   λ3 is built from H applied to ψ3
+
+            gate 3:   dθ3 = Re&lt;λ3| dG3/dθ |ψ2&gt;     then  λ2 = G3† λ3
+            gate 2:   dθ2 = Re&lt;λ2| dG2/dθ |ψ1&gt;     then  λ1 = G2† λ2
+            gate 1:   dθ1 = Re&lt;λ1| dG1/dθ |0...0&gt;
+</pre></div>
+</div>
+<p>At each gate with a parameter the derivative is a single inner product, between the adjoint
+state <code class="docutils literal notranslate"><span class="pre">λ</span></code> and the gate’s derivative applied to the state just before that gate. <code class="docutils literal notranslate"><span class="pre">λ</span></code> is then
+carried back through the gate’s inverse. The result lands in <code class="docutils literal notranslate"><span class="pre">params.grad</span></code> as an ordinary torch
+tensor, so <code class="docutils literal notranslate"><span class="pre">torch.optim</span></code> steps on it and a classical layer can sit on either side of the
+circuit.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p></p></th>
+<th class="head"><p>Parameter shift</p></th>
+<th class="head"><p>Adjoint sweep, the default</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Work for one gradient</p></td>
+<td><p>2 circuit runs per angle, 4 for a controlled rotation</p></td>
+<td><p>a few passes over the gates, however many angles there are</p></td>
+</tr>
+<tr class="row-odd"><td><p>Cost grows with</p></td>
+<td><p>parameters × gates</p></td>
+<td><p>gates</p></td>
+</tr>
+<tr class="row-even"><td><p>In cuqml</p></td>
+<td><p>the shifted circuits become extra rows of the batch: one execution where they fit</p></td>
+<td><p>one sweep for the whole batch</p></td>
+</tr>
+</tbody>
+</table>
+<p>Both are available through <code class="docutils literal notranslate"><span class="pre">diff_method</span></code>, and <code class="docutils literal notranslate"><span class="pre">verify/gradients.py</span></code> checks each against
+CUDA-Q’s own gradient classes on every run, as well as against each other. On the state
+vector neither can be differentiated a second time: that is refused by name.</p>
+<p><strong>Under the hood.</strong></p>
+<ul class="simple">
+<li><p><strong>Inverses and derivatives come from the angle.</strong> A rotation’s inverse is the same
+rotation at a negated angle, and its derivative is generated in registers from the angle
+the gate already used. A diagonal layer’s derivative is the layer times a weight per gate,
+so every gate’s gradient is read off the layer’s output.</p></li>
+<li><p><strong>The states before the gates are kept or recomputed.</strong> The sweep needs <code class="docutils literal notranslate"><span class="pre">ψ2</span></code>, <code class="docutils literal notranslate"><span class="pre">ψ1</span></code> and so
+on again, in reverse. On <code class="docutils literal notranslate"><span class="pre">.backward()</span></code> the circuit is run again to lay them down, in one of
+the three ways below, which return the same gradient.</p></li>
+<li><p><strong>Memory is the ceiling.</strong> A gradient holds the final state, the adjoint and the stored
+states, each as split real and imaginary arrays, and the stored states dominate.</p></li>
+</ul>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Strategy</p></th>
+<th class="head"><p>Keeps</p></th>
+<th class="head"><p>Driven from</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mega</span></code></p></td>
+<td><p>the state before every gate, as one tape</p></td>
+<td><p>C++ drives the sweep, a launch per gate with no Python between them. fp32 only, and only circuits made of the gates it has kernels for</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">full</span></code></p></td>
+<td><p>the state before every compiled operation</p></td>
+<td><p>Python, a step per operation</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">checkpoint</span></code></p></td>
+<td><p>about <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">sqrt(ops)</span></code> states: one in every <code class="docutils literal notranslate"><span class="pre">sqrt(ops)</span></code>, and the segment being recomputed</p></td>
+<td><p>Python, for about one more forward pass. The fallback when the others do not fit</p></td>
+</tr>
+</tbody>
+</table>
+<p>A batch too large for memory is cut into slices first. For the rows run together, the
+strategies that fit outright are timed once per circuit, and the choice is kept for that batch
+size and precision; one that holds more memory has to be 10% faster to win. So the first
+gradient at a batch size is slower than the ones after it. Where none fits, <code class="docutils literal notranslate"><span class="pre">checkpoint</span></code> runs
+in smaller slices.</p>
+</section>
+<section id="the-tensor-network">
+<h2>The tensor network<a class="headerlink" href="#the-tensor-network" title="Link to this heading"></a></h2>
+<p><strong>In plain words.</strong> A state vector doubles with every qubit, so past some width it does not
+fit on any GPU. The <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code> target never builds it. Every gate is kept as a small
+array, a <em>tensor</em>, with an index for each qubit line entering and leaving it. An expectation
+value is the one number left when the tensors of the circuit, of its mirror image and of the
+observable are multiplied together and summed over the indices they share: a <em>contraction</em>.
+What that costs depends on how the tensors are connected, which a shallow circuit keeps small,
+not on the number of qubits alone.</p>
+<p>Most of the circuit drops out before any arithmetic. For each term of the observable, only
+the gates that can reach the term’s qubits matter, its <em>backward light cone</em>. Every other gate
+meets its own mirror image and cancels. Here 3 of 7 gates are contracted, however many qubits
+the circuit has:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>          layer 1     layer 2
+
+   q0  ─────a───────────────────
+   q1  ─────a───────────e───────          each letter is one two-qubit gate,
+   q2  ─────B───────────e───────          written on the two qubits it acts on
+   q3  ─────B───────────F─────── Z
+   q4  ─────C───────────F───────          B, C, F   kept: inside the light cone of Z on q3
+   q5  ─────C───────────g───────          a, d, e, g   dropped: each cancels against
+   q6  ─────d───────────g───────                       its mirror image
+   q7  ─────d───────────────────
+</pre></div>
+</div>
+<p><strong>In detail.</strong> ⟨H⟩ = Σ c_k ⟨0|U† P_k U|0⟩ is one network per Pauli term P_k, whose size is
+set by the circuit’s depth and the term’s support, not by n:</p>
+<ul class="simple">
+<li><p><strong>Batch.</strong> A parametric gate’s tensor carries the batch as an index, one matrix per row,
+built in torch with every gate of its kind at once; fixed gates carry none. The index runs
+through every contraction to a <code class="docutils literal notranslate"><span class="pre">(batch,)</span></code> value per term.</p></li>
+<li><p><strong>Diagonal gates.</strong> A gate diagonal on a qubit — a control, or a diagonal target — keeps
+that qubit’s index instead of starting a new one, so an index can join more than two
+tensors.</p></li>
+<li><p><strong>Plan.</strong> A contraction order per term, found once and kept: greedy, each step contracting
+the pair whose result shrinks the network most.</p></li>
+<li><p><strong>Contraction.</strong> Pairwise, each step one kernel, <code class="docutils literal notranslate"><span class="pre">cuqml/cute/csrc/contract.cu</span></code>, reading
+either tensor at any strides and either conjugated. A step with too few outputs to occupy
+the GPU — a gate’s gradient, most often — splits each element’s sum across threads. A step
+that is a large matrix product is tiled instead, through shared memory and CuTe layouts.
+Steps holding no row are contracted once per device and precision, and kept.</p></li>
+<li><p><strong>Replay.</strong> A call made again with the same terms, batch and precision is recorded as CUDA
+graphs and replayed after, every step on one of 32 streams, so that independent subtrees and
+terms run at once. A call not yet recorded launches each wave of independent steps
+together.</p></li>
+<li><p><strong>Gradient.</strong> A backward pass of its own: each step’s is the same one-kernel contraction,
+and each gate’s contributions are summed in a fixed order, so a gradient is the same bit
+for bit every time. A second derivative is taken step by step, each step’s backward a
+contraction autograd can differentiate again.</p></li>
+<li><p><strong>Shots.</strong> Drawn qubit by qubit from conditional marginals, without the <code class="docutils literal notranslate"><span class="pre">2**n</span></code> state: the
+chance the next qubit reads 1, given those drawn so far, is one contraction with a projector
+on each drawn qubit. Shots that agree so far are computed once.</p></li>
+</ul>
+<p>The module docstring of <code class="docutils literal notranslate"><span class="pre">cuqml/core/network.py</span></code> and the header of
+<code class="docutils literal notranslate"><span class="pre">cuqml/cute/csrc/contract.cu</span></code> give the full account.</p>
+<p><strong>Where it came from.</strong> The engine is this repo’s own. Measured against cuTensorNet stage by
+stage on the same networks, it took two of cuTensorNet’s techniques — one kernel per pairwise
+step, and the steps holding no row contracted once — and kept its own planner; the streams
+came from Einsum-Simulator (github.com/gilbert12tw/Einsum-Simulator), which splits a
+contraction tree across several. <code class="docutils literal notranslate"><span class="pre">benchmarks/cutensornet_sweep.py</span></code> measures the result against
+cuTensorNet itself.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="known-limits.html" class="btn btn-neutral float-left" title="Known limits" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="cuqml-beside-cudaq.html" class="btn btn-neutral float-right" title="CuQML beside CUDA-Q" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

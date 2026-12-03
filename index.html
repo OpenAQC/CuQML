@@ -1,0 +1,385 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CuQML &mdash; CuQML 0.1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/cuqml.css?v=c55c981b" />
+
+  
+    <link rel="canonical" href="https://openaqc.github.io/CuQML/index.html" />
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=01f34227"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Install: why each step is there" href="install.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="#" class="icon icon-home">
+            CuQML
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">User guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="install.html">Install: why each step is there</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="known-limits.html">Known limits</a></li>
+<li class="toctree-l1"><a class="reference internal" href="how-it-works.html">How cuqml works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cuqml-beside-cudaq.html">CuQML beside CUDA-Q</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Benchmarks</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Benchmarks</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="development.html">Developing cuqml</a></li>
+<li class="toctree-l1"><a class="reference internal" href="procedure.html">Verifying and benchmarking cuqml</a></li>
+<li class="toctree-l1"><a class="reference internal" href="status.html">Status</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="#">CuQML</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="#" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">CuQML</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/index.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="cuqml">
+<h1>CuQML<a class="headerlink" href="#cuqml" title="Link to this heading"></a></h1>
+<p><strong>CuQML is a GPU-accelerated quantum simulation engine for CUDA-Q, supporting batched execution
+and PyTorch autograd for quantum machine learning</strong>. Circuits stay ordinary
+CUDA-Q kernels; cuqml adds the two things CUDA-Q does not give a torch model — a batch
+axis over data samples, and gradients that flow into a torch tensor.</p>
+<p>Documentation: <a class="reference external" href="https://openaqc.github.io/CuQML/">https://openaqc.github.io/CuQML/</a></p>
+<section id="install">
+<h2>Install<a class="headerlink" href="#install" title="Link to this heading"></a></h2>
+<p>You need an NVIDIA GPU with an R580 or newer driver, which CUDA 13.0 requires.</p>
+<section id="with-pip">
+<h3>With pip<a class="headerlink" href="#with-pip" title="Link to this heading"></a></h3>
+<p>You can install CuQML using pip:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>cuqml
+</pre></div>
+</div>
+<p>If you want to install the latest development version, you can use:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>git+https://github.com/OpenAQC/CuQML.git
+</pre></div>
+</div>
+<p>Either way, on a machine with CUDA-Q 0.16 (cu13), install torch and the toolchain the GPU
+kernels compile with <strong>first</strong>, then CuQML, then import it once:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># 1. torch for CUDA 13.0, and the compiler and headers the kernels build with</span>
+pip<span class="w"> </span>install<span class="w"> </span>--index-url<span class="w"> </span>https://download.pytorch.org/whl/cu130<span class="w"> </span><span class="nv">torch</span><span class="o">==</span><span class="m">2</span>.12.0+cu130
+pip<span class="w"> </span>install<span class="w"> </span>cuda-cccl<span class="o">==</span><span class="m">1</span>.1.1<span class="w"> </span>nvidia-cutlass<span class="o">==</span><span class="m">4</span>.2.0.0<span class="w"> </span>nvidia-cuda-nvcc<span class="o">==</span><span class="m">13</span>.0.88<span class="w"> </span><span class="se">\</span>
+<span class="w">            </span>nvidia-nvvm<span class="o">==</span><span class="m">13</span>.0.88<span class="w"> </span>nvidia-cuda-crt<span class="o">==</span><span class="m">13</span>.0.88
+apt-get<span class="w"> </span>install<span class="w"> </span>g++<span class="w"> </span>ninja-build<span class="w"> </span>python3-dev
+<span class="c1"># 2. CuQML, from PyPI or from GitHub as above</span>
+pip<span class="w"> </span>install<span class="w"> </span>cuqml
+<span class="c1"># 3. builds cuqml and cuqml-tensornet, and registers them with CUDA-Q</span>
+python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import cuqml"</span>
+</pre></div>
+</div>
+<p>The order matters: cuqml asks for torch, so with none installed yet, <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">cuqml</span></code>
+takes the newest torch from PyPI rather than the cu130 build these pins were verified with.
+Those are the versions everything here was verified on, alongside CUDA-Q 0.16.0 (cu13),
+g++ 13.3 and ninja 1.11. To work on cuqml itself, clone this repository and run
+<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span> <span class="pre">.</span></code> in it instead.</p>
+</section>
+<section id="with-this-repository-s-docker-image">
+<span id="with-this-repositorys-docker-image"></span><h3>With this repository’s Docker image<a class="headerlink" href="#with-this-repository-s-docker-image" title="Link to this heading"></a></h3>
+<p>This route and the next need the NVIDIA Container Toolkit, for <code class="docutils literal notranslate"><span class="pre">--gpus</span> <span class="pre">all</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/OpenAQC/CuQML.git
+<span class="nb">cd</span><span class="w"> </span>CuQML
+docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>cuqml<span class="w"> </span>.
+docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>-it<span class="w"> </span>--gpus<span class="w"> </span>all<span class="w"> </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">"</span>:/work<span class="w"> </span>-w<span class="w"> </span>/work<span class="w"> </span>cuqml<span class="w">   </span><span class="c1"># the entrypoint is bash -l</span>
+pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>.
+python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import cuqml"</span><span class="w">   </span><span class="c1"># builds cuqml and cuqml-tensornet, and registers them with CUDA-Q</span>
+</pre></div>
+</div>
+<p>The last two lines run inside the container. <code class="docutils literal notranslate"><span class="pre">--rm</span></code> removes the container when you leave it,
+and the install with it, so run them again in each new one.</p>
+</section>
+<section id="in-a-cuda-container-of-your-own">
+<h3>In a CUDA container of your own<a class="headerlink" href="#in-a-cuda-container-of-your-own" title="Link to this heading"></a></h3>
+<p>On <code class="docutils literal notranslate"><span class="pre">nvcr.io/nvidia/cuda:13.0.3-devel-ubuntu24.04</span></code>, CUDA-Q comes from pip as well:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/OpenAQC/CuQML.git
+<span class="nb">cd</span><span class="w"> </span>CuQML
+docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>-it<span class="w"> </span>--gpus<span class="w"> </span>all<span class="w"> </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">"</span>:/work<span class="w"> </span>-w<span class="w"> </span>/work<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>nvcr.io/nvidia/cuda:13.0.3-devel-ubuntu24.04<span class="w"> </span>bash<span class="w">   </span><span class="c1"># the lines below run inside it</span>
+apt-get<span class="w"> </span>update<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>python3<span class="w"> </span>python3-dev<span class="w"> </span>python3-pip<span class="w"> </span>g++<span class="w"> </span>ninja-build
+pip<span class="w"> </span>install<span class="w"> </span>--break-system-packages<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--index-url<span class="w"> </span>https://download.pytorch.org/whl/cu130<span class="w"> </span><span class="nv">torch</span><span class="o">==</span><span class="m">2</span>.12.0+cu130
+pip<span class="w"> </span>install<span class="w"> </span>--break-system-packages<span class="w"> </span><span class="nv">cudaq</span><span class="o">==</span><span class="m">0</span>.16.0<span class="w"> </span>nvidia-cutlass<span class="o">==</span><span class="m">4</span>.2.0.0
+pip<span class="w"> </span>install<span class="w"> </span>--break-system-packages<span class="w"> </span>-e<span class="w"> </span>.
+python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import cuqml"</span>
+</pre></div>
+</div>
+</section>
+<section id="what-the-first-import-does">
+<h3>What the first import does<a class="headerlink" href="#what-the-first-import-does" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">cuqml</span></code> builds cuqml’s two CUDA-Q targets, <code class="docutils literal notranslate"><span class="pre">cuqml</span></code> and <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code>, and
+registers them with CUDA-Q: until it has, neither target can be selected. It builds their four
+plugins the first time and again whenever CUDA-Q or cuqml changes, in a few seconds, or about
+half a minute the first time where CUDA-Q came from pip and its headers are fetched, and says
+so whenever it builds. Where CUDA-Q’s folder is root-owned, as in CUDA-Q’s image, it installs
+them with password-free sudo, and it never asks for a password. Where CUDA-Q came from pip, it
+needs network access once, to fetch CUDA-Q’s NVQIR headers from GitHub. The GPU kernels still
+compile at the first call, from a toolchain the build finds itself (<code class="docutils literal notranslate"><span class="pre">nvcc</span></code>, the CCCL and CuTe
+headers, <code class="docutils literal notranslate"><span class="pre">libcudart</span></code>), so the first kernel call, such as the Quick start’s below, is slow.
+None of these routes needs an environment variable. Why each route is set up as it is, and
+what to do when a step fails:
+<a class="reference internal" href="install.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">docs/install.md</span></code></span></a>.</p>
+</section>
+</section>
+<section id="quick-start">
+<h2>Quick start<a class="headerlink" href="#quick-start" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">cuqml</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">cudaq</span><span class="o">,</span><span class="w"> </span><span class="nn">torch</span>
+
+<span class="n">cudaq</span><span class="o">.</span><span class="n">set_target</span><span class="p">(</span><span class="s2">"cuqml"</span><span class="p">)</span>
+
+<span class="nd">@cudaq</span><span class="o">.</span><span class="n">kernel</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">ansatz</span><span class="p">(</span><span class="n">theta</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]):</span>
+    <span class="n">q</span> <span class="o">=</span> <span class="n">cudaq</span><span class="o">.</span><span class="n">qvector</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">):</span>
+        <span class="n">h</span><span class="p">(</span><span class="n">q</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+        <span class="n">ry</span><span class="p">(</span><span class="n">theta</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">q</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+        <span class="n">x</span><span class="o">.</span><span class="n">ctrl</span><span class="p">(</span><span class="n">q</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">q</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">])</span>
+
+<span class="n">hamiltonian</span> <span class="o">=</span> <span class="n">cudaq</span><span class="o">.</span><span class="n">spin</span><span class="o">.</span><span class="n">z</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">*</span> <span class="n">cudaq</span><span class="o">.</span><span class="n">spin</span><span class="o">.</span><span class="n">z</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="n">cudaq</span><span class="o">.</span><span class="n">spin</span><span class="o">.</span><span class="n">x</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>   <span class="c1"># any CUDA-Q spin operator</span>
+<span class="n">params</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">,</span> <span class="n">requires_grad</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="c1"># expectation values -&gt; a scalar loss</span>
+<span class="n">cuqml</span><span class="o">.</span><span class="n">observe_batch</span><span class="p">(</span><span class="n">ansatz</span><span class="p">,</span> <span class="n">hamiltonian</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
+
+<span class="c1"># or the state itself -&gt; a classical layer</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">32</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">cuda</span><span class="p">()</span>                <span class="c1"># 16 amplitudes, as real and imaginary parts</span>
+<span class="n">psi</span> <span class="o">=</span> <span class="n">cuqml</span><span class="o">.</span><span class="n">get_state_batch</span><span class="p">(</span><span class="n">ansatz</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span>          <span class="c1"># (64, 16) complex, differentiable</span>
+<span class="n">model</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">view_as_real</span><span class="p">(</span><span class="n">psi</span><span class="p">)</span><span class="o">.</span><span class="n">flatten</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
+
+<span class="c1"># or measurement outcomes, one state per row</span>
+<span class="n">out</span> <span class="o">=</span> <span class="n">cuqml</span><span class="o">.</span><span class="n">sample_batch</span><span class="p">(</span><span class="n">ansatz</span><span class="p">,</span> <span class="n">params</span><span class="o">.</span><span class="n">detach</span><span class="p">())</span>    <span class="c1"># (64, 1000) int64 bitstrings, no gradient</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">params.grad</span></code> is filled by <strong>one adjoint sweep for the whole batch</strong>, not by
+<code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">n_params</span> <span class="pre">*</span> <span class="pre">batch</span></code> circuit evaluations. Import cuqml before cudaq, as here:
+<a class="reference internal" href="api.html#import-order"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">docs/api.md</span></code> › Import order</span></a>
+says why.</p>
+</section>
+<section id="what-cuqml-adds">
+<h2>What cuqml adds<a class="headerlink" href="#what-cuqml-adds" title="Link to this heading"></a></h2>
+<p>A batch axis over data samples, gradients that arrive as torch tensors, measurement outcomes
+and a differentiable state for a whole batch, and the kernel as an <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> — around a
+CUDA-Q kernel that stays unchanged. They are listed row by row in
+<a class="reference internal" href="api.html#what-cuqml-adds"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">docs/api.md</span></code> › What cuqml adds</span></a>.</p>
+</section>
+<section id="the-whole-public-surface">
+<h2>The whole public surface<a class="headerlink" href="#the-whole-public-surface" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">observe_batch</span></code>, <code class="docutils literal notranslate"><span class="pre">get_state_batch</span></code>, <code class="docutils literal notranslate"><span class="pre">sample_batch</span></code> and <code class="docutils literal notranslate"><span class="pre">TorchLayer</span></code>: that is all
+<code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">cuqml</span></code> brings. Their arguments, what they return and what they refuse are in
+<a class="reference internal" href="api.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">docs/api.md</span></code></span></a>, beside CUDA-Q’s own
+calls on the <code class="docutils literal notranslate"><span class="pre">cuqml</span></code> and <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code> targets.</p>
+<section id="observe-batch">
+<span id="observe_batch"></span><h3><code class="docutils literal notranslate"><span class="pre">observe_batch</span></code><a class="headerlink" href="#observe-batch" title="Link to this heading"></a></h3>
+<p>Expectation values of a spin operator, one per row, as a tensor that is differentiable in the
+kernel’s arguments. The gradient arrives as an ordinary tensor, so the optimiser is torch’s
+own and the whole batch trains from one sweep:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">params</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">32</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">,</span> <span class="n">requires_grad</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">opt</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">Adam</span><span class="p">([</span><span class="n">params</span><span class="p">],</span> <span class="n">lr</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">30</span><span class="p">):</span>
+    <span class="n">loss</span> <span class="o">=</span> <span class="n">cuqml</span><span class="o">.</span><span class="n">observe_batch</span><span class="p">(</span><span class="n">ansatz</span><span class="p">,</span> <span class="n">hamiltonian</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+    <span class="n">opt</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">();</span> <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">();</span> <span class="n">opt</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>Its arguments, <code class="docutils literal notranslate"><span class="pre">shots_count</span></code>, <code class="docutils literal notranslate"><span class="pre">diff_method</span></code> and what it refuses:
+<a class="reference internal" href="api.html#observe-batch"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">docs/api.md</span></code> › <code class="docutils literal notranslate"><span class="pre">observe_batch</span></code></span></a>.</p>
+</section>
+<section id="get-state-batch">
+<span id="get_state_batch"></span><h3><code class="docutils literal notranslate"><span class="pre">get_state_batch</span></code><a class="headerlink" href="#get-state-batch" title="Link to this heading"></a></h3>
+<p>The circuit’s state on the GPU, one per row and differentiable, so a loss or a classical layer
+reads it with no host round-trip:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">psi</span> <span class="o">=</span> <span class="n">cuqml</span><span class="o">.</span><span class="n">get_state_batch</span><span class="p">(</span><span class="n">ansatz</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span>          <span class="c1"># (32, 16) complex, one state per row</span>
+<span class="n">amps</span> <span class="o">=</span> <span class="n">psi</span><span class="o">.</span><span class="n">amplitudes</span><span class="p">([</span><span class="s2">"0000"</span><span class="p">,</span> <span class="s2">"1111"</span><span class="p">])</span>              <span class="c1"># (32, 2) complex, still differentiable</span>
+<span class="n">amps</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>                   <span class="c1"># gradients reach params</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">psi</span></code> is a tensor itself, so a loss on the whole state, such as <code class="docutils literal notranslate"><span class="pre">psi.abs()</span> <span class="pre">**</span> <span class="pre">2</span></code>, takes its
+gradient the same way. On <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code> it is a state whose amplitudes are contracted when
+they are asked for:
+<a class="reference internal" href="api.html#get-state-batch"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">docs/api.md</span></code> › <code class="docutils literal notranslate"><span class="pre">get_state_batch</span></code></span></a>.</p>
+</section>
+<section id="sample-batch">
+<span id="sample_batch"></span><h3><code class="docutils literal notranslate"><span class="pre">sample_batch</span></code><a class="headerlink" href="#sample-batch" title="Link to this heading"></a></h3>
+<p>Measurement outcomes, <code class="docutils literal notranslate"><span class="pre">shots_count</span></code> of them per row, as an int64 tensor with no gradient:
+<a class="reference internal" href="api.html#sample-batch"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">docs/api.md</span></code> › <code class="docutils literal notranslate"><span class="pre">sample_batch</span></code></span></a>.</p>
+</section>
+<section id="result-accessors">
+<h3>Result accessors<a class="headerlink" href="#result-accessors" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">most_probable</span></code>, <code class="docutils literal notranslate"><span class="pre">count</span></code>, <code class="docutils literal notranslate"><span class="pre">expectation</span></code> and <code class="docutils literal notranslate"><span class="pre">get_marginal_counts</span></code> on a <code class="docutils literal notranslate"><span class="pre">sample_batch</span></code> result,
+and <code class="docutils literal notranslate"><span class="pre">amplitude</span></code>, <code class="docutils literal notranslate"><span class="pre">amplitudes</span></code> and <code class="docutils literal notranslate"><span class="pre">to_numpy</span></code> on a <code class="docutils literal notranslate"><span class="pre">get_state_batch</span></code> one (<code class="docutils literal notranslate"><span class="pre">to_numpy</span></code> on <code class="docutils literal notranslate"><span class="pre">cuqml</span></code>
+only), each answering per row:
+<a class="reference internal" href="api.html#result-accessors"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">docs/api.md</span></code> › Result accessors</span></a>.</p>
+</section>
+<section id="torchlayer">
+<h3><code class="docutils literal notranslate"><span class="pre">TorchLayer</span></code><a class="headerlink" href="#torchlayer" title="Link to this heading"></a></h3>
+<p>The same engine as an <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code>, for building a hybrid model:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># block is an ordinary CUDA-Q kernel whose theta is 4 data angles then 2x4 weights</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span>
+    <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span>
+    <span class="n">cuqml</span><span class="o">.</span><span class="n">TorchLayer</span><span class="p">(</span><span class="n">block</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="p">[</span><span class="n">cudaq</span><span class="o">.</span><span class="n">spin</span><span class="o">.</span><span class="n">z</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">)]),</span>
+    <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span>
+<span class="p">)</span><span class="o">.</span><span class="n">cuda</span><span class="p">()</span>
+
+<span class="n">model</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>      <span class="c1"># reaches both Linears and the layer's own weights</span>
+</pre></div>
+</div>
+<p>Its arguments, its three kinds of output and what it refuses:
+<a class="reference internal" href="api.html#torchlayer"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">docs/api.md</span></code> › <code class="docutils literal notranslate"><span class="pre">TorchLayer</span></code></span></a>.</p>
+</section>
+<section id="what-comes-from-cuda-q-unchanged">
+<h3>What comes from CUDA-Q unchanged<a class="headerlink" href="#what-comes-from-cuda-q-unchanged" title="Link to this heading"></a></h3>
+<p>On <code class="docutils literal notranslate"><span class="pre">cuqml</span></code>, <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code>, <code class="docutils literal notranslate"><span class="pre">sample</span></code>, <code class="docutils literal notranslate"><span class="pre">get_state</span></code> and <code class="docutils literal notranslate"><span class="pre">run</span></code> keep working and return CUDA-Q’s
+own types; on <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code>, <code class="docutils literal notranslate"><span class="pre">observe</span></code> and <code class="docutils literal notranslate"><span class="pre">sample</span></code> do. State initialisation and noise are
+refused on both:
+<a class="reference internal" href="api.html#cuda-q-s-own-calls-on-the-cuqml-targets"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">docs/api.md</span></code></span></a>.</p>
+</section>
+</section>
+<section id="the-tensor-network-target">
+<h2>The tensor-network target<a class="headerlink" href="#the-tensor-network-target" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">cudaq.set_target(&quot;cuqml-tensornet&quot;)</span></code>, for circuits too wide for a state vector:
+<a class="reference internal" href="api.html#the-tensor-network-target"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">docs/api.md</span></code> › The tensor-network target</span></a>.</p>
+</section>
+<section id="benchmarks">
+<h2>Benchmarks<a class="headerlink" href="#benchmarks" title="Link to this heading"></a></h2>
+<p>Seven sweeps measure where cuqml is faster than CUDA-Q’s own simulators, and in one sweep than
+cuTensorNet itself, and where it is not.
+The summary, every table and how to read them are in
+<a class="reference internal" href="benchmarks.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">benchmarks/README.md</span></code></span></a>.</p>
+</section>
+<section id="where-to-read-more">
+<h2>Where to read more<a class="headerlink" href="#where-to-read-more" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>You want to</p></th>
+<th class="head"><p>Read</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>know why each install step is there, or fix one that fails</p></td>
+<td><p><a class="reference internal" href="install.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">docs/install.md</span></code></span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>use cuqml in your own code, yourself or with a coding agent</p></td>
+<td><p><a class="reference external" href="https://github.com/OpenAQC/CuQML/blob/main/skills/cuqml-guide/SKILL.md"><code class="docutils literal notranslate"><span class="pre">skills/cuqml-guide/SKILL.md</span></code></a>, a guide written as a coding-agent skill, to set up and start</p></td>
+</tr>
+<tr class="row-even"><td><p>look up a call: what it takes, what it returns, what it refuses</p></td>
+<td><p><a class="reference internal" href="api.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">docs/api.md</span></code></span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>know what cuqml does not do</p></td>
+<td><p><a class="reference internal" href="known-limits.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">docs/known-limits.md</span></code></span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>understand how the engine works</p></td>
+<td><p><a class="reference internal" href="how-it-works.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">docs/how-it-works.md</span></code></span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>see the benchmarks</p></td>
+<td><p><a class="reference internal" href="benchmarks.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">benchmarks/README.md</span></code></span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>see each call run beside CUDA-Q’s</p></td>
+<td><p><a class="reference internal" href="cuqml-beside-cudaq.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">docs/cuqml-beside-cudaq.md</span></code></span></a>, generated from one run</p></td>
+</tr>
+<tr class="row-odd"><td><p>change cuqml</p></td>
+<td><p><a class="reference external" href="https://github.com/OpenAQC/CuQML/blob/main/CLAUDE.md"><code class="docutils literal notranslate"><span class="pre">CLAUDE.md</span></code></a>/<a class="reference external" href="https://github.com/OpenAQC/CuQML/blob/main/AGENTS.md"><code class="docutils literal notranslate"><span class="pre">AGENTS.md</span></code></a>, the rules (one text under two names), then <a class="reference internal" href="development.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">docs/development.md</span></code></span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>verify a change or run a benchmark</p></td>
+<td><p><a class="reference internal" href="procedure.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">docs/procedure.md</span></code></span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>know where development stands, before contributing</p></td>
+<td><p><a class="reference internal" href="status.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">docs/status.md</span></code></span></a></p></td>
+</tr>
+</tbody>
+</table>
+<hr class="docutils" />
+<p><strong>License:</strong> Apache License 2.0, in <a class="reference external" href="https://github.com/OpenAQC/CuQML/blob/main/LICENSE"><code class="docutils literal notranslate"><span class="pre">LICENSE</span></code></a>.</p>
+<p><strong>Disclaimer:</strong> This project is driven by the research community, including NCHC and NTU, and
+is not an official NVIDIA product.</p>
+<div class="toctree-wrapper compound">
+</div>
+<div class="toctree-wrapper compound">
+</div>
+<div class="toctree-wrapper compound">
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="install.html" class="btn btn-neutral float-right" title="Install: why each step is there" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

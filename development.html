@@ -1,0 +1,364 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Developing cuqml &mdash; CuQML 0.1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/cuqml.css?v=c55c981b" />
+
+  
+    <link rel="canonical" href="https://openaqc.github.io/CuQML/development.html" />
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=01f34227"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Verifying and benchmarking cuqml" href="procedure.html" />
+    <link rel="prev" title="Benchmarks" href="benchmarks.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            CuQML
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">User guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="install.html">Install: why each step is there</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="known-limits.html">Known limits</a></li>
+<li class="toctree-l1"><a class="reference internal" href="how-it-works.html">How cuqml works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cuqml-beside-cudaq.html">CuQML beside CUDA-Q</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Benchmarks</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Benchmarks</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Developing cuqml</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#before-you-start">1. Before you start</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#code-map">2. Code map</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#making-a-change">3. Making a change</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#decisions">4. Decisions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#verify-and-review">5. Verify and review</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#handoff">6. Handoff</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="procedure.html">Verifying and benchmarking cuqml</a></li>
+<li class="toctree-l1"><a class="reference internal" href="status.html">Status</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">CuQML</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Developing cuqml</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/development.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="developing-cuqml">
+<h1>Developing cuqml<a class="headerlink" href="#developing-cuqml" title="Link to this heading"></a></h1>
+<blockquote>
+<div><p><strong>Mostly read-only.</strong> This file is not edited in passing. A change to it is agreed with
+the repository’s authors first.</p>
+</div></blockquote>
+<p>For anyone, person or agent, who is about to change this repository. This file says what is
+expected of a change and when. How to verify and how to benchmark is in
+<a class="reference internal" href="procedure.html"><span class="std std-doc">procedure.md</span></a>.</p>
+<p><a class="reference external" href="https://github.com/OpenAQC/CuQML/blob/main/CLAUDE.md"><code class="docutils literal notranslate"><span class="pre">CLAUDE.md</span></code></a>/<a class="reference external" href="https://github.com/OpenAQC/CuQML/blob/main/AGENTS.md"><code class="docutils literal notranslate"><span class="pre">AGENTS.md</span></code></a> are one text under two names, and
+equal. They hold the design methodology: the project’s spirit, its position beside CUDA-Q
+and its strategy. This file is how that methodology is applied to a change. It follows them
+and replaces nothing: where it and <code class="docutils literal notranslate"><span class="pre">CLAUDE.md</span></code>/<code class="docutils literal notranslate"><span class="pre">AGENTS.md</span></code> differ, they govern.</p>
+<section id="before-you-start">
+<span id="1-before-you-start"></span><h2>1. Before you start<a class="headerlink" href="#before-you-start" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Read <a class="reference external" href="https://github.com/OpenAQC/CuQML/blob/main/CLAUDE.md"><code class="docutils literal notranslate"><span class="pre">CLAUDE.md</span></code></a>/<a class="reference external" href="https://github.com/OpenAQC/CuQML/blob/main/AGENTS.md"><code class="docutils literal notranslate"><span class="pre">AGENTS.md</span></code></a>: one text under two names.</p></li>
+<li><p>Read <a class="reference internal" href="status.html"><span class="std std-doc">status.md</span></a>: the baseline to branch from, what is implemented and what is
+verified, and what is open.</p></li>
+<li><p>Read <a class="reference internal" href="known-limits.html"><span class="std std-doc">known-limits.md</span></a>, so that a known limit is neither reported as a
+defect nor built by accident.</p></li>
+<li><p>Work on a new branch on top of the baseline that <code class="docutils literal notranslate"><span class="pre">status.md</span></code> names. The default branch is
+behind it.</p></li>
+</ul>
+</section>
+<section id="code-map">
+<span id="2-code-map"></span><h2>2. Code map<a class="headerlink" href="#code-map" title="Link to this heading"></a></h2>
+<p>Where each responsibility lives. The last column is where the repository describes it; this
+table restates none of it.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Part</p></th>
+<th class="head"><p>Responsibility</p></th>
+<th class="head"><p>Described in</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cuqml/__init__.py</span></code></p></td>
+<td><p>The four public names, and the import-order guard</p></td>
+<td><p><a class="reference internal" href="api.html"><span class="std std-doc">api.md</span></a> › <em>The whole public surface</em> and <em>Import order</em></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cuqml/_torch.py</span></code></p></td>
+<td><p>The four public calls: checks the arguments, captures a kernel into a program, runs it on the engine the target names</p></td>
+<td><p><a class="reference internal" href="how-it-works.html"><span class="std std-doc">how-it-works.md</span></a> › <em>From a CUDA-Q kernel to a differentiable program</em></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cuqml/_ir.py</span></code></p></td>
+<td><p>Reads a kernel’s IR: what follows an argument’s value, and angle arithmetic lifted into torch</p></td>
+<td><p>the same section</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cuqml/_bridge.py</span></code></p></td>
+<td><p>The Python side of the two CUDA-Q targets: takes the gates the plugin buffers, owns the state</p></td>
+<td><p>its module docstring</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cuqml/cute/nvqir_cuqml.cpp</span></code></p></td>
+<td><p>The NVQIR plugin CUDA-Q loads. Holds no state: buffers gates and calls <code class="docutils literal notranslate"><span class="pre">_bridge</span></code></p></td>
+<td><p>its header comment</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cuqml/cute/nvqir.py</span></code>, <code class="docutils literal notranslate"><span class="pre">cuqml.yml</span></code>, <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet.yml</span></code></p></td>
+<td><p>The target build and the two target files: at <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">cuqml</span></code>, builds the four plugins where they are stale and installs them with the target files into CUDA-Q’s tree</p></td>
+<td><p>its module docstring</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cuqml/core/circuit.py</span></code>, <code class="docutils literal notranslate"><span class="pre">gates.py</span></code>, <code class="docutils literal notranslate"><span class="pre">state.py</span></code></p></td>
+<td><p>The circuit builder, the gate matrices, the batched state vector</p></td>
+<td><p>their module docstrings</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cuqml/core/compiler.py</span></code></p></td>
+<td><p>Fuses and schedules a circuit into kernel operations, and applies them: the state vector’s forward pass</p></td>
+<td><p><a class="reference internal" href="how-it-works.html"><span class="std std-doc">how-it-works.md</span></a> › <em>The kernels</em></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cuqml/core/autograd.py</span></code></p></td>
+<td><p>State vector: expectation values, the adjoint sweep, parameter shift</p></td>
+<td><p><a class="reference internal" href="how-it-works.html"><span class="std std-doc">how-it-works.md</span></a> › <em>The gradient</em></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cuqml/core/network.py</span></code></p></td>
+<td><p>The tensor-network engine behind <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code></p></td>
+<td><p><a class="reference internal" href="how-it-works.html"><span class="std std-doc">how-it-works.md</span></a> › <em>The tensor network</em></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cuqml/core/memory.py</span></code></p></td>
+<td><p>What a call needs of GPU memory, and whether it fits</p></td>
+<td><p>its module docstring</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cuqml/core/sampling.py</span></code></p></td>
+<td><p>Drawing shots from a state</p></td>
+<td><p>its module docstring</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cuqml/core/kernels/</span></code></p></td>
+<td><p>Dispatch from an operation’s name to its kernel</p></td>
+<td><p>its module docstrings</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cuqml/cute/ops.py</span></code></p></td>
+<td><p>Finds the toolchain, builds and loads the kernels, wraps each one</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">README.md</span></code> › <em>Install</em></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cuqml/cute/csrc/</span></code></p></td>
+<td><p>The CUDA kernels</p></td>
+<td><p><a class="reference internal" href="how-it-works.html"><span class="std std-doc">how-it-works.md</span></a> › <em>The kernels</em></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">verify/</span></code></p></td>
+<td><p>The checks</p></td>
+<td><p><a class="reference internal" href="procedure.html"><span class="std std-doc">procedure.md</span></a>, part A</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">benchmarks/</span></code></p></td>
+<td><p>The sweeps, their CSV files and figures</p></td>
+<td><p><a class="reference internal" href="procedure.html"><span class="std std-doc">procedure.md</span></a>, part B</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">docs/</span></code></p></td>
+<td><p>The API reference, how the engine works and these records; the generated page and, under <code class="docutils literal notranslate"><span class="pre">docs/src/</span></code>, what generates it; and <code class="docutils literal notranslate"><span class="pre">conf.py</span></code>, <code class="docutils literal notranslate"><span class="pre">index.md</span></code> and <code class="docutils literal notranslate"><span class="pre">benchmarks.md</span></code>, the documentation site <code class="docutils literal notranslate"><span class="pre">.github/workflows/docs.yml</span></code> builds and publishes</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">docs/src/CONTRACT.md</span></code>, <code class="docutils literal notranslate"><span class="pre">docs/conf.py</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">skills/cuqml-guide/</span></code></p></td>
+<td><p>The guide to using cuqml</p></td>
+<td><p>its <code class="docutils literal notranslate"><span class="pre">SKILL.md</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>Dependencies point one way. <code class="docutils literal notranslate"><span class="pre">_torch.py</span></code> uses <code class="docutils literal notranslate"><span class="pre">_ir.py</span></code>, <code class="docutils literal notranslate"><span class="pre">_bridge.py</span></code>, <code class="docutils literal notranslate"><span class="pre">core/</span></code> and
+<code class="docutils literal notranslate"><span class="pre">cute/ops.py</span></code>; <code class="docutils literal notranslate"><span class="pre">_bridge.py</span></code> uses <code class="docutils literal notranslate"><span class="pre">core/</span></code> and <code class="docutils literal notranslate"><span class="pre">cute/ops.py</span></code>; <code class="docutils literal notranslate"><span class="pre">core/</span></code> uses <code class="docutils literal notranslate"><span class="pre">cute/ops.py</span></code>. No
+Python module under <code class="docutils literal notranslate"><span class="pre">core/</span></code> or <code class="docutils literal notranslate"><span class="pre">cute/</span></code> imports <code class="docutils literal notranslate"><span class="pre">_torch.py</span></code> or <code class="docutils literal notranslate"><span class="pre">_bridge.py</span></code>. The plugin,
+<code class="docutils literal notranslate"><span class="pre">cute/nvqir_cuqml.cpp</span></code>, reaches Python only through <code class="docutils literal notranslate"><span class="pre">_bridge.py</span></code>.</p>
+<p>Three contracts cross a boundary, and a change on one side of one has to be made on the other:</p>
+<ul class="simple">
+<li><p><strong>Plugin to bridge.</strong> <code class="docutils literal notranslate"><span class="pre">nvqir_cuqml.cpp</span></code> calls functions of <code class="docutils literal notranslate"><span class="pre">_bridge.py</span></code> by name, with plain
+Python types in and out. Both files describe it at their top.</p></li>
+<li><p><strong>Surface to engine.</strong> <code class="docutils literal notranslate"><span class="pre">_torch.py</span></code> hands each engine the circuit of a captured program, a
+<code class="docutils literal notranslate"><span class="pre">CompiledCircuit</span></code> or a <code class="docutils literal notranslate"><span class="pre">Network</span></code>; <code class="docutils literal notranslate"><span class="pre">_Program</span></code> in that file says what a program holds
+beside it.</p></li>
+<li><p><strong>Wrappers to kernels.</strong> A kernel source that binds symbols does so through a <code class="docutils literal notranslate"><span class="pre">register_*</span></code>
+hook, called from the one module definition in <code class="docutils literal notranslate"><span class="pre">csrc/cute_kernels.cu</span></code>. <code class="docutils literal notranslate"><span class="pre">ops.py</span></code> fails the
+build if a source defines a hook that is not called there. A source with no hook is not
+checked: the primitives are bound by <code class="docutils literal notranslate"><span class="pre">csrc/bindings.cu</span></code>.</p></li>
+</ul>
+</section>
+<section id="making-a-change">
+<span id="3-making-a-change"></span><h2>3. Making a change<a class="headerlink" href="#making-a-change" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Put it where it belongs.</strong> The engine goes under <code class="docutils literal notranslate"><span class="pre">cuqml/</span></code>, kernels under <code class="docutils literal notranslate"><span class="pre">cuqml/cute/</span></code>,
+checks under <code class="docutils literal notranslate"><span class="pre">verify/</span></code>, measurements under <code class="docutils literal notranslate"><span class="pre">benchmarks/</span></code>. A new folder is never added
+quietly: whoever proposes one, agent or human, restates the rule
+(<code class="docutils literal notranslate"><span class="pre">CLAUDE.md</span></code>/<code class="docutils literal notranslate"><span class="pre">AGENTS.md</span></code> §1), says why the existing shape cannot hold the work, and adds it
+only after the human confirms (section 4).</p></li>
+<li><p><strong>An addition leaves everything that exists as it was.</strong> A new backend, target, precision,
+API or option changes nothing for code that does not use it: every existing call takes the
+same arguments, returns the same results, refuses the same things and runs no slower
+(<code class="docutils literal notranslate"><span class="pre">CLAUDE.md</span></code>/<code class="docutils literal notranslate"><span class="pre">AGENTS.md</span></code> §7). This is shown, not assumed. The whole <code class="docutils literal notranslate"><span class="pre">verify/</span></code> set passes on
+the commit, not only the script written for the change. Where the change touches a path
+that existing calls run through, such as capture, the compiler, a shared kernel or memory
+sizing, the sweeps that cover that path are measured again as <a class="reference internal" href="procedure.html"><span class="std std-doc">procedure.md</span></a>
+part B says. A change that helps its own case and slows or alters another is not finished.
+Where existing behaviour does have to change, that is the human’s decision, taken before
+the work (section 4).</p></li>
+<li><p><strong>New work arrives with new checks.</strong> Add a new file under <code class="docutils literal notranslate"><span class="pre">verify/</span></code>, or new checks to the
+script that already covers that surface, written as <a class="reference internal" href="procedure.html"><span class="std std-doc">procedure.md</span></a> part A
+says. New work without a check is not finished. New checks are aligned against more of
+CUDA-Q’s and PyTorch’s official APIs, so the verified surface grows with the code instead of
+lagging behind it.</p></li>
+<li><p><strong>No check is deleted</strong> (<code class="docutils literal notranslate"><span class="pre">CLAUDE.md</span></code>/<code class="docutils literal notranslate"><span class="pre">AGENTS.md</span></code> §6). A removed check is a result that
+quietly stops being verified, and nothing in the repo will say so. One believed wrong is
+fixed in place, with the reason beside it.</p></li>
+<li><p><strong>A claim about speed brings a sweep</strong>, measured as <a class="reference internal" href="procedure.html"><span class="std std-doc">procedure.md</span></a> part B says.</p></li>
+<li><p><strong>A clean-up is proposed, not waited for.</strong> Nothing triggers one on its own, so raise it:
+an agent proposes a clean-up from time to time, after a run of merges or when a directory
+has visibly accumulated, rather than waiting to be asked.
+Where files overlap in what they do, propose collapsing them into one. Each removal and
+each collapse is the human’s decision (section 4). Afterwards the whole of
+<a class="reference internal" href="procedure.html"><span class="std std-doc">procedure.md</span></a> part A is run again, and the result is held to the bar of any
+addition: every check passes and the generic case costs no performance
+(<code class="docutils literal notranslate"><span class="pre">CLAUDE.md</span></code>/<code class="docutils literal notranslate"><span class="pre">AGENTS.md</span></code> §9).</p></li>
+<li><p><strong>A change to what a public call accepts, returns or refuses</strong> updates that call’s section
+of <a class="reference internal" href="api.html"><span class="std std-doc">api.md</span></a> in the same change, and <a class="reference internal" href="known-limits.html"><span class="std std-doc">known-limits.md</span></a> if a limit
+appears or goes. A change to how the engine works updates
+<a class="reference internal" href="how-it-works.html"><span class="std std-doc">how-it-works.md</span></a>.</p></li>
+<li><p><strong>Before renaming or removing a heading of <code class="docutils literal notranslate"><span class="pre">README.md</span></code>,</strong> look in <code class="docutils literal notranslate"><span class="pre">docs/src/template.md</span></code>: the
+generated page cites README headings by name, and at its next run the generator refuses one
+that is missing.</p></li>
+<li><p><strong>The generated page is not edited by hand.</strong> <code class="docutils literal notranslate"><span class="pre">docs/cuqml-beside-cudaq.md</span></code> is regenerated as
+<code class="docutils literal notranslate"><span class="pre">docs/src/CONTRACT.md</span></code> says.</p></li>
+<li><p><strong>Neither <code class="docutils literal notranslate"><span class="pre">CLAUDE.md</span></code>/<code class="docutils literal notranslate"><span class="pre">AGENTS.md</span></code> nor this file is edited in passing.</strong> A change to the
+rules is the human’s, made to both files so that they stay identical. A change to this file
+is agreed with the repository’s authors first.</p></li>
+</ul>
+</section>
+<section id="decisions">
+<span id="4-decisions"></span><h2>4. Decisions<a class="headerlink" href="#decisions" title="Link to this heading"></a></h2>
+<p>Some choices are the human’s to make, not an agent’s. <code class="docutils literal notranslate"><span class="pre">CLAUDE.md</span></code>/<code class="docutils literal notranslate"><span class="pre">AGENTS.md</span></code> §10 lists them:
+changing
+scope, choosing between designs, adding to the public surface, adding a top-level folder,
+building what no actual need calls for, removing or deprecating a capability, and anything
+destructive or irreversible. Add to that list any exception to verification: skipping a
+script, or changing a bar.</p>
+<ul class="simple">
+<li><p><strong>Ask before the work that depends on the answer.</strong> Say what needs deciding, what you found,
+the options with what each costs, and which you recommend. Carry on with whatever does not
+depend on it.</p></li>
+<li><p><strong>Record the answer where the next developer will find it:</strong> in the commit message of the
+change it governs, and in <a class="reference internal" href="status.html"><span class="std std-doc">status.md</span></a> when it changes the state or the open items.</p></li>
+<li><p><strong>A proposal stays marked as a proposal until it is answered.</strong> No answer is not a yes.</p></li>
+</ul>
+</section>
+<section id="verify-and-review">
+<span id="5-verify-and-review"></span><h2>5. Verify and review<a class="headerlink" href="#verify-and-review" title="Link to this heading"></a></h2>
+<p>Three words are kept apart:</p>
+<ul class="simple">
+<li><p><strong>Implemented:</strong> the change is made.</p></li>
+<li><p><strong>Verified:</strong> the checks were run on that commit, and the result is recorded in
+<a class="reference internal" href="status.html"><span class="std std-doc">status.md</span></a>.</p></li>
+<li><p><strong>Accepted:</strong> the human has approved it.</p></li>
+</ul>
+<p>A commit message that says the checks pass is a claim. It becomes a record when the run is in
+<code class="docutils literal notranslate"><span class="pre">status.md</span></code>.</p>
+<ul class="simple">
+<li><p><strong>The author of a change does not verify it.</strong> Hand verification to a freshly started agent,
+or to another person, that is given <a class="reference internal" href="procedure.html"><span class="std std-doc">procedure.md</span></a> and the commit and nothing
+else: not the conversation, and not the author’s reasoning. Its context is then its own. It
+runs part A in full and writes the report.</p></li>
+<li><p><strong>Someone other than the author reviews the change with its checks</strong> against what was asked:
+cases left out, and checks that only repeat what the code assumes.</p></li>
+<li><p><strong>A bar is never loosened and a check never removed to get a pass.</strong></p></li>
+</ul>
+</section>
+<section id="handoff">
+<span id="6-handoff"></span><h2>6. Handoff<a class="headerlink" href="#handoff" title="Link to this heading"></a></h2>
+<p>Before you stop, whether a session is ending, the work is being handed over or it has landed,
+bring <a class="reference internal" href="status.html"><span class="std std-doc">status.md</span></a> up to date:</p>
+<ul class="simple">
+<li><p>the baseline, if it moved;</p></li>
+<li><p>what changed, under its branch;</p></li>
+<li><p>the verification run, as a row of its table, or a plain statement that none was made;</p></li>
+<li><p>the open items: add what you found or left unfinished, remove what you closed;</p></li>
+<li><p>the next action.</p></li>
+</ul>
+<p>Whatever the next developer needs in order to continue belongs in that file, not only in a
+conversation.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="benchmarks.html" class="btn btn-neutral float-left" title="Benchmarks" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="procedure.html" class="btn btn-neutral float-right" title="Verifying and benchmarking cuqml" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

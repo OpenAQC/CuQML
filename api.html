@@ -1,0 +1,1581 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>API &mdash; CuQML 0.1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/cuqml.css?v=c55c981b" />
+
+  
+    <link rel="canonical" href="https://openaqc.github.io/CuQML/api.html" />
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=01f34227"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Known limits" href="known-limits.html" />
+    <link rel="prev" title="Install: why each step is there" href="install.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            CuQML
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">User guide</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="install.html">Install: why each step is there</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">API</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#two-ways-to-call-and-what-each-returns">Two ways to call, and what each returns</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#targets-and-precision">Targets and precision</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#import-order">Import order</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#precision">Precision</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-tensor-network-target">The tensor-network target</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#what-cuqml-adds">What cuqml adds</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#kernel-arguments">Kernel arguments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#the-whole-public-surface">The whole public surface</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#observe-batch"><code class="docutils literal notranslate"><span class="pre">observe_batch</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#get-state-batch"><code class="docutils literal notranslate"><span class="pre">get_state_batch</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sample-batch"><code class="docutils literal notranslate"><span class="pre">sample_batch</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#result-accessors">Result accessors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#torchlayer"><code class="docutils literal notranslate"><span class="pre">TorchLayer</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#cuda-q-s-own-calls-on-the-cuqml-targets">CUDA-Q’s own calls on the cuqml targets</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#what-comes-from-cuda-q-unchanged">What comes from CUDA-Q unchanged</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#seeding">Seeding</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#custom-operations">Custom operations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#noise">Noise</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#refusals-at-a-glance">Refusals at a glance</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="known-limits.html">Known limits</a></li>
+<li class="toctree-l1"><a class="reference internal" href="how-it-works.html">How cuqml works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cuqml-beside-cudaq.html">CuQML beside CUDA-Q</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Benchmarks</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Benchmarks</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="development.html">Developing cuqml</a></li>
+<li class="toctree-l1"><a class="reference internal" href="procedure.html">Verifying and benchmarking cuqml</a></li>
+<li class="toctree-l1"><a class="reference internal" href="status.html">Status</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">CuQML</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">API</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/api.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="api">
+<h1>API<a class="headerlink" href="#api" title="Link to this heading"></a></h1>
+<p>Everything that can be called on the <code class="docutils literal notranslate"><span class="pre">cuqml</span></code> and <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code> targets: what each call
+takes, what it returns and what it refuses. How the engine does it is in
+<a class="reference internal" href="how-it-works.html"><span class="std std-doc">how-it-works.md</span></a>; what it does not do at all is in
+<a class="reference internal" href="known-limits.html"><span class="std std-doc">known-limits.md</span></a>.</p>
+<section id="two-ways-to-call-and-what-each-returns">
+<h2>Two ways to call, and what each returns<a class="headerlink" href="#two-ways-to-call-and-what-each-returns" title="Link to this heading"></a></h2>
+<p>Two families of calls run on these targets, and they return different kinds of things.</p>
+<ul class="simple">
+<li><p><strong>cuqml’s batched calls</strong> — <code class="docutils literal notranslate"><span class="pre">cuqml.observe_batch</span></code>, <code class="docutils literal notranslate"><span class="pre">cuqml.get_state_batch</span></code>,
+<code class="docutils literal notranslate"><span class="pre">cuqml.sample_batch</span></code> and <code class="docutils literal notranslate"><span class="pre">cuqml.TorchLayer</span></code> — take torch tensors on the GPU for a kernel’s
+<code class="docutils literal notranslate"><span class="pre">list[float]</span></code> and <code class="docutils literal notranslate"><span class="pre">float</span></code> arguments, with a batch axis where you give one, and one plain
+value for an argument of another type, and return <strong>torch tensors on the GPU</strong>.
+Expectation values, states and amplitudes are differentiable: <code class="docutils literal notranslate"><span class="pre">.backward()</span></code> fills the
+gradient of the tensors that went in. On <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code>, <code class="docutils literal notranslate"><span class="pre">get_state_batch</span></code> returns a
+state object in place of a tensor; the amplitudes it gives are tensors.</p></li>
+<li><p><strong>CUDA-Q’s own calls</strong> — <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code>, <code class="docutils literal notranslate"><span class="pre">cudaq.sample</span></code>, <code class="docutils literal notranslate"><span class="pre">cudaq.get_state</span></code> and <code class="docutils literal notranslate"><span class="pre">cudaq.run</span></code>,
+with <code class="docutils literal notranslate"><span class="pre">cudaq.gradients</span></code> and <code class="docutils literal notranslate"><span class="pre">cudaq.optimizers</span></code> — take one set of arguments and return
+<strong>CUDA-Q’s own objects</strong>, as on any other CUDA-Q target. Selecting a cuqml target changes
+which simulator runs the kernel, not what a CUDA-Q call takes or returns. What these targets
+cannot run is refused, and listed <a class="reference internal" href="#cuda-q-s-own-calls-on-the-cuqml-targets">below</a>.</p></li>
+</ul>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Quantity</p></th>
+<th class="head"><p>cuqml call</p></th>
+<th class="head"><p>It returns</p></th>
+<th class="head"><p>CUDA-Q call</p></th>
+<th class="head"><p>It returns</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Expectation value</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cuqml.observe_batch(kernel,</span> <span class="pre">h,</span> <span class="pre">*args)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">torch.Tensor</span></code>, <code class="docutils literal notranslate"><span class="pre">(batch,)</span></code> real, differentiable</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cudaq.observe(kernel,</span> <span class="pre">h,</span> <span class="pre">*args)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cudaq.ObserveResult</span></code>; its <code class="docutils literal notranslate"><span class="pre">.expectation()</span></code> is a <code class="docutils literal notranslate"><span class="pre">float</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Gradient</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">.backward()</span></code>, then <code class="docutils literal notranslate"><span class="pre">.grad</span></code> on the argument</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">torch.Tensor</span></code>, the argument’s shape</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cudaq.gradients.ParameterShift().compute(...)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">list[float]</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>State</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cuqml.get_state_batch(kernel,</span> <span class="pre">*args)</span></code></p></td>
+<td><p>on <code class="docutils literal notranslate"><span class="pre">cuqml</span></code>, <code class="docutils literal notranslate"><span class="pre">BatchState</span></code>: a <code class="docutils literal notranslate"><span class="pre">torch.Tensor</span></code>, <code class="docutils literal notranslate"><span class="pre">(batch,</span> <span class="pre">2**n)</span></code> complex, differentiable. On <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code>, <code class="docutils literal notranslate"><span class="pre">BatchNetworkState</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cudaq.get_state(kernel,</span> <span class="pre">*args)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cudaq.State</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>One amplitude</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">psi.amplitude(basis)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">torch.Tensor</span></code>, <code class="docutils literal notranslate"><span class="pre">(batch,)</span></code> complex, differentiable</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">state.amplitude(basis)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">complex</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Shots</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cuqml.sample_batch(kernel,</span> <span class="pre">*args)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">BatchSampleResult</span></code>: a <code class="docutils literal notranslate"><span class="pre">torch.Tensor</span></code>, <code class="docutils literal notranslate"><span class="pre">(batch,</span> <span class="pre">shots_count)</span></code> int64, with no gradient</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cudaq.sample(kernel,</span> <span class="pre">*args)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cudaq.SampleResult</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>A layer of a model</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cuqml.TorchLayer(kernel,</span> <span class="pre">...)</span></code></p></td>
+<td><p>an <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code>; its output is a <code class="docutils literal notranslate"><span class="pre">torch.Tensor</span></code>, <code class="docutils literal notranslate"><span class="pre">(*,</span> <span class="pre">n_out)</span></code>, differentiable</p></td>
+<td><p>none</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>Optimiser</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">torch.optim</span></code></p></td>
+<td><p>torch’s own</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cudaq.optimizers</span></code></p></td>
+<td><p>CUDA-Q’s own</p></td>
+</tr>
+<tr class="row-odd"><td><p>A return value per shot</p></td>
+<td><p>none</p></td>
+<td><p></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cudaq.run(kernel,</span> <span class="pre">*args)</span></code></p></td>
+<td><p>a list, one value per shot</p></td>
+</tr>
+</tbody>
+</table>
+<p>The shapes are for arguments that carry a batch axis. Without one, the batch axis is absent
+from the result as well.</p>
+</section>
+<section id="targets-and-precision">
+<h2>Targets and precision<a class="headerlink" href="#targets-and-precision" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">cudaq.set_target(...)</span></code></p></th>
+<th class="head"><p>Engine</p></th>
+<th class="head"><p>Precision</p></th>
+<th class="head"><p>Tensors you pass</p></th>
+<th class="head"><p>Amplitudes</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;cuqml&quot;</span></code></p></td>
+<td><p>state vector</p></td>
+<td><p>fp32</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">torch.float32</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">complex64</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;cuqml&quot;,</span> <span class="pre">option=&quot;fp64&quot;</span></code></p></td>
+<td><p>state vector</p></td>
+<td><p>fp64</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">torch.float64</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">complex128</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;cuqml-tensornet&quot;</span></code></p></td>
+<td><p>tensor network</p></td>
+<td><p>fp32</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">torch.float32</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">complex64</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;cuqml-tensornet&quot;,</span> <span class="pre">option=&quot;fp64&quot;</span></code></p></td>
+<td><p>tensor network</p></td>
+<td><p>fp64</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">torch.float64</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">complex128</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>The target and its precision are read at every call, not when a kernel is first seen or a
+layer is made. A batched call under any other target is refused with a <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code>.</p>
+<section id="import-order">
+<h3>Import order<a class="headerlink" href="#import-order" title="Link to this heading"></a></h3>
+<p>Import cuqml <strong>before</strong> cudaq: CUDA-Q embeds LLVM and so does triton, which torch loads
+lazily, with <code class="docutils literal notranslate"><span class="pre">torch._dynamo</span></code> — constructing an optimiser is enough, and so is
+<code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> or <code class="docutils literal notranslate"><span class="pre">torch.use_deterministic_algorithms</span></code>. Importing cuqml first loads it
+while that is still safe; in the other order that import raises an <code class="docutils literal notranslate"><span class="pre">ImportError</span></code> saying
+so, where it would abort the process. Importing cuqml first also builds the two targets,
+where they are missing or stale, before CUDA-Q reads its targets, which it does once, at
+<code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">cudaq</span></code>; with cudaq first, such a build still runs and the import raises an
+<code class="docutils literal notranslate"><span class="pre">ImportError</span></code>, as does every later import of cuqml in that process, since that process
+cannot use the targets. Nothing else about the order matters.</p>
+</section>
+<section id="precision">
+<h3>Precision<a class="headerlink" href="#precision" title="Link to this heading"></a></h3>
+<p>cuqml runs at the precision its target is set to, as the <code class="docutils literal notranslate"><span class="pre">nvidia</span></code> target does: <strong>fp32</strong> by
+default, <strong>fp64</strong> with <code class="docutils literal notranslate"><span class="pre">option=&quot;fp64&quot;</span></code>. Each is that precision end to end — the state, the
+kernels, and the amplitudes it publishes.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">cudaq</span><span class="o">.</span><span class="n">set_target</span><span class="p">(</span><span class="s2">"cuqml"</span><span class="p">)</span>                  <span class="c1"># fp32: complex64 amplitudes, float32 arguments</span>
+<span class="n">cudaq</span><span class="o">.</span><span class="n">set_target</span><span class="p">(</span><span class="s2">"cuqml"</span><span class="p">,</span> <span class="n">option</span><span class="o">=</span><span class="s2">"fp64"</span><span class="p">)</span>   <span class="c1"># fp64: complex128 amplitudes, float64 arguments</span>
+</pre></div>
+</div>
+<p>Measured against <code class="docutils literal notranslate"><span class="pre">qpp-cpu</span></code> on the same circuits, fp32 agrees to 1.1e-07 and fp64 to
+1.2e-15 — values, amplitudes and gradients alike, in <code class="docutils literal notranslate"><span class="pre">verify/fp64.py</span></code> — and at 18 qubits
+fp64 agrees with <code class="docutils literal notranslate"><span class="pre">nvidia</span></code>’s own fp64 to 1.1e-15.</p>
+<p>At fp32, single precision is the storage type, not the arithmetic everywhere: gate
+matrices and captured constants are built exactly in double and rounded once, at the point
+of use, and every reduction sums its per-block partials in double. A circuit whose
+constants were themselves fp32 would cap the result below what the state can carry.</p>
+<p>The torch surface takes arguments at the target’s precision — float32 at fp32, float64 at
+fp64 — and refuses the other by name rather than widening or narrowing it, because numbers
+computed at one precision under another’s label is the one outcome worse than refusing. A
+<code class="docutils literal notranslate"><span class="pre">TorchLayer</span></code>’s weights start float32, as an <code class="docutils literal notranslate"><span class="pre">nn.Linear</span></code>’s do, and <code class="docutils literal notranslate"><span class="pre">.double()</span></code> moves the
+layer to fp64 with the rest of the model.</p>
+<p>Two fp32 kernels have no fp64 build: the large-n layer kernels, which apply a whole layer
+in a few passes over the state, and the fused backward sweep. At fp64 those circuits take
+the per-gate paths instead — the same results, in more passes over a state twice the size.</p>
+</section>
+<section id="the-tensor-network-target">
+<h3>The tensor-network target<a class="headerlink" href="#the-tensor-network-target" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">cudaq.set_target(&quot;cuqml-tensornet&quot;)</span></code> runs the same calls — <code class="docutils literal notranslate"><span class="pre">observe_batch</span></code>, <code class="docutils literal notranslate"><span class="pre">sample_batch</span></code>,
+<code class="docutils literal notranslate"><span class="pre">TorchLayer</span></code>, <code class="docutils literal notranslate"><span class="pre">get_state_batch</span></code>’s amplitudes, and <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code> and <code class="docutils literal notranslate"><span class="pre">cudaq.sample</span></code> — by
+exact tensor-network contraction, for circuits a state vector cannot hold: wide, and shallow
+or of low treewidth, so that their contractions stay small. It sits beside <code class="docutils literal notranslate"><span class="pre">cuqml</span></code> as
+CUDA-Q’s <code class="docutils literal notranslate"><span class="pre">tensornet</span></code> sits beside <code class="docutils literal notranslate"><span class="pre">nvidia</span></code>, and is chosen only by name, never inferred from a
+qubit count. <code class="docutils literal notranslate"><span class="pre">option=&quot;fp64&quot;</span></code> selects fp64; without it the precision is fp32, as on <code class="docutils literal notranslate"><span class="pre">cuqml</span></code> —
+where CUDA-Q’s <code class="docutils literal notranslate"><span class="pre">tensornet</span></code> defaults to fp64, so a comparison names both sides’ precision.</p>
+<p>What it adds to CUDA-Q’s <code class="docutils literal notranslate"><span class="pre">tensornet</span></code> is what <code class="docutils literal notranslate"><span class="pre">cuqml</span></code> adds to <code class="docutils literal notranslate"><span class="pre">nvidia</span></code>: a batch axis, and a
+gradient in a torch tensor, by either <code class="docutils literal notranslate"><span class="pre">diff_method</span></code> — reverse mode as one backward pass
+through the contractions, parameter shift as one contraction of the shifted rows.
+<code class="docutils literal notranslate"><span class="pre">tensornet</span></code> contracts one ⟨H⟩ at one point well, but there a batch is a call per row, and a
+gradient <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">n_params</span></code> more calls by parameter shift. For one ⟨H⟩ at one point it stays the
+right tool, as it does for circuits whose contractions grow large;
+<a class="reference internal" href="benchmarks.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">benchmarks/README.md</span></code></span></a> measures where each wins.</p>
+<p>Exact contraction only — no MPS or other approximation — on one GPU, without noise. What it
+cannot do is refused by name:</p>
+<ul class="simple">
+<li><p><strong>No whole state.</strong> The state is <code class="docutils literal notranslate"><span class="pre">2**n</span></code> amplitudes, which is what this target exists to
+avoid. <code class="docutils literal notranslate"><span class="pre">get_state_batch</span></code> returns one whose amplitudes are contracted when asked for, as
+<code class="docutils literal notranslate"><span class="pre">cudaq.get_state</span></code> does on <code class="docutils literal notranslate"><span class="pre">tensornet</span></code>, and refuses what needs them all; <code class="docutils literal notranslate"><span class="pre">cudaq.get_state</span></code>
+itself, and <code class="docutils literal notranslate"><span class="pre">TorchLayer</span></code> without observables or amplitudes, are refused, pointing at
+<code class="docutils literal notranslate"><span class="pre">cuqml</span></code>.</p></li>
+<li><p><strong>No collapse.</strong> <code class="docutils literal notranslate"><span class="pre">cudaq.sample</span></code> draws a kernel’s measurements as shots, which needs no
+state. A measurement that must collapse the state where it stands, as <code class="docutils literal notranslate"><span class="pre">cudaq.run</span></code> makes,
+is refused, and so is a <code class="docutils literal notranslate"><span class="pre">reset</span></code>.</p></li>
+<li><p><strong>63 measured qubits in <code class="docutils literal notranslate"><span class="pre">sample_batch</span></code>,</strong> which packs an outcome into one int64 as it
+does on <code class="docutils literal notranslate"><span class="pre">cuqml</span></code>. <code class="docutils literal notranslate"><span class="pre">cudaq.sample</span></code> returns strings and reaches any width.</p></li>
+<li><p><strong>What does not fit.</strong> Before a contraction runs, what it will hold at the call’s batch
+is checked against free GPU memory, and what cannot fit is refused, saying what it needed.
+It is not sliced to fit, as CUDA-Q’s <code class="docutils literal notranslate"><span class="pre">tensornet</span></code> would slice it.</p></li>
+</ul>
+<p><strong>Not built.</strong> Slicing; terms whose light cones overlap sharing work; a plan better than the
+greedy one; and shots drawn a block of qubits at a time. Each is a measurement for when a
+workload needs it.</p>
+</section>
+</section>
+<section id="what-cuqml-adds">
+<h2>What cuqml adds<a class="headerlink" href="#what-cuqml-adds" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>what it adds</p></th>
+<th class="head"><p>API</p></th>
+<th class="head"><p>your CUDA-Q kernel</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>a batch axis over data samples</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">observe_batch</span></code>, <code class="docutils literal notranslate"><span class="pre">get_state_batch</span></code>, each argument shaped <code class="docutils literal notranslate"><span class="pre">(batch,</span> <span class="pre">n)</span></code> or shared as <code class="docutils literal notranslate"><span class="pre">(n,)</span></code>; an argument of another type one value for every row</p></td>
+<td><p>unchanged — its arguments are passed as <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code> takes them, in its own order. The batch is a tensor dimension, so one launch per gate covers every sample</p></td>
+</tr>
+<tr class="row-odd"><td><p>gradients as a torch tensor</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">.backward()</span></code>, then <code class="docutils literal notranslate"><span class="pre">params.grad</span></code>; <code class="docutils literal notranslate"><span class="pre">diff_method=</span></code> picks the method</p></td>
+<td><p>unchanged — one adjoint sweep for the whole batch replaces <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">n_params</span> <span class="pre">*</span> <span class="pre">batch</span></code> circuit evaluations, and <code class="docutils literal notranslate"><span class="pre">torch.optim</span></code> steps on the result</p></td>
+</tr>
+<tr class="row-even"><td><p>measurement outcomes over a batch</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sample_batch</span></code> → <code class="docutils literal notranslate"><span class="pre">(batch,</span> <span class="pre">shots_count)</span></code> int64</p></td>
+<td><p>unchanged — one state per parameter row, every shot drawn from it, so a batch costs one execution — or as few as hold it — rather than <code class="docutils literal notranslate"><span class="pre">batch</span></code> of them</p></td>
+</tr>
+<tr class="row-odd"><td><p>a differentiable state vector, on the GPU</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_state_batch</span></code> → <code class="docutils literal notranslate"><span class="pre">(batch,</span> <span class="pre">2**n)</span></code> complex</p></td>
+<td><p>unchanged — the autograd edge survives, so a classical layer consumes the amplitudes with no host round-trip</p></td>
+</tr>
+<tr class="row-even"><td><p>CUDA-Q’s accessors, answering per row</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">most_probable</span></code>, <code class="docutils literal notranslate"><span class="pre">count</span></code>, <code class="docutils literal notranslate"><span class="pre">expectation</span></code>, <code class="docutils literal notranslate"><span class="pre">get_marginal_counts</span></code> on a <code class="docutils literal notranslate"><span class="pre">sample_batch</span></code> result; <code class="docutils literal notranslate"><span class="pre">amplitude</span></code>, <code class="docutils literal notranslate"><span class="pre">amplitudes</span></code>, <code class="docutils literal notranslate"><span class="pre">to_numpy</span></code> on a <code class="docutils literal notranslate"><span class="pre">get_state_batch</span></code> one</p></td>
+<td><p>unchanged — a row is one experiment, so each answers once per row. Shapes and the three places they diverge from CUDA-Q are in <a class="reference internal" href="#result-accessors">Result accessors</a></p></td>
+</tr>
+<tr class="row-odd"><td><p>the kernel as an <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TorchLayer</span></code>, with <code class="docutils literal notranslate"><span class="pre">n_qubits</span></code> reporting the captured width</p></td>
+<td><p>unchanged — the layer owns the weights and appends them to whatever it is handed, so a circuit drops into <code class="docutils literal notranslate"><span class="pre">nn.Sequential</span></code> between two <code class="docutils literal notranslate"><span class="pre">nn.Linear</span></code>s</p></td>
+</tr>
+<tr class="row-even"><td><p>gate fusion by structure</p></td>
+<td><p>none — automatic</p></td>
+<td><p>unchanged — single-qubit gates on different qubits become one layer, a run of rotations on one wire one operation, a run of RZZ or of CPHASE one phase pass. Nothing recognises a named ansatz</p></td>
+</tr>
+<tr class="row-odd"><td><p>circuits too wide for a state vector</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cudaq.set_target(&quot;cuqml-tensornet&quot;)</span></code></p></td>
+<td><p>unchanged — the same calls, by exact tensor-network contraction, for wide circuits whose contractions stay small. What differs is in <a class="reference internal" href="#the-tensor-network-target">The tensor-network target</a></p></td>
+</tr>
+<tr class="row-even"><td><p>everything else, from CUDA-Q</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cudaq.sample</span></code>, <code class="docutils literal notranslate"><span class="pre">observe</span></code>, <code class="docutils literal notranslate"><span class="pre">get_state</span></code>, <code class="docutils literal notranslate"><span class="pre">run</span></code>, <code class="docutils literal notranslate"><span class="pre">cudaq.gradients</span></code>, <code class="docutils literal notranslate"><span class="pre">cudaq.optimizers</span></code>, <code class="docutils literal notranslate"><span class="pre">cudaq.register_operation</span></code>, <code class="docutils literal notranslate"><span class="pre">cudaq.set_random_seed</span></code></p></td>
+<td><p>unchanged — on the <code class="docutils literal notranslate"><span class="pre">cuqml</span></code> target they behave as on any other, with one exception: <code class="docutils literal notranslate"><span class="pre">cudaq.State.from_data</span></code> raises, since state initialisation is not supported. A custom unitary is a dispatch case, not a new kernel: it takes the same dense primitive every given matrix takes, controlled or not</p></td>
+</tr>
+<tr class="row-odd"><td><p>fp32 or fp64, said out loud</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cudaq.set_target(&quot;cuqml&quot;)</span></code> for fp32, <code class="docutils literal notranslate"><span class="pre">option=&quot;fp64&quot;</span></code> for fp64, as the <code class="docutils literal notranslate"><span class="pre">nvidia</span></code> target takes it</p></td>
+<td><p>unchanged — but arguments or <code class="docutils literal notranslate"><span class="pre">TorchLayer</span></code> weights at the other precision, a gate with no kernel, a size that cannot fit, a non-unitary custom operation, or a <code class="docutils literal notranslate"><span class="pre">noise_model=</span></code> raises naming what it needed, rather than degrading quietly</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="kernel-arguments">
+<h2>Kernel arguments<a class="headerlink" href="#kernel-arguments" title="Link to this heading"></a></h2>
+<p>What a batched call takes for each argument of the kernel:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>The kernel declares</p></th>
+<th class="head"><p>You pass</p></th>
+<th class="head"><p>Shapes</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">list[float]</span></code></p></td>
+<td><p>a <code class="docutils literal notranslate"><span class="pre">torch.Tensor</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(n,)</span></code>, shared by every row, or <code class="docutils literal notranslate"><span class="pre">(batch,</span> <span class="pre">n)</span></code>, one row each</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">float</span></code></p></td>
+<td><p>a number or a <code class="docutils literal notranslate"><span class="pre">torch.Tensor</span></code></p></td>
+<td><p>a number or <code class="docutils literal notranslate"><span class="pre">()</span></code>, shared by every row, or <code class="docutils literal notranslate"><span class="pre">(batch,)</span></code>, one per row</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">int</span></code>, <code class="docutils literal notranslate"><span class="pre">bool</span></code>, <code class="docutils literal notranslate"><span class="pre">list[int]</span></code>, <code class="docutils literal notranslate"><span class="pre">list[bool]</span></code>, <code class="docutils literal notranslate"><span class="pre">cudaq.pauli_word</span></code>, <code class="docutils literal notranslate"><span class="pre">list[cudaq.pauli_word]</span></code>, <code class="docutils literal notranslate"><span class="pre">complex</span></code>, <code class="docutils literal notranslate"><span class="pre">list[complex]</span></code></p></td>
+<td><p>one plain value, as <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code> takes it</p></td>
+<td><p>a fixed argument: one value for every row, the circuit captured at it, with no gradient</p></td>
+</tr>
+<tr class="row-odd"><td><p>any other type: a NumPy scalar such as <code class="docutils literal notranslate"><span class="pre">np.int32</span></code>, a dataclass or a tuple, <code class="docutils literal notranslate"><span class="pre">list[list[...]]</span></code>, <code class="docutils literal notranslate"><span class="pre">cudaq.State</span></code>, a kernel</p></td>
+<td><p>nothing</p></td>
+<td><p>refused, naming the argument: capture the value from Python instead</p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p>The arguments go in the kernel’s own order, as <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code> takes them, and there are as
+many as the kernel declares.</p></li>
+<li><p>At least one <code class="docutils literal notranslate"><span class="pre">list[float]</span></code> or <code class="docutils literal notranslate"><span class="pre">float</span></code> argument is a tensor. Every tensor is on one CUDA
+device and at one dtype, the target’s: <code class="docutils literal notranslate"><span class="pre">float32</span></code> at fp32, <code class="docutils literal notranslate"><span class="pre">float64</span></code> at fp64. No tensor is
+moved or cast for the caller, and no array or list is converted for a <code class="docutils literal notranslate"><span class="pre">list[float]</span></code>; a
+plain number given for a <code class="docutils literal notranslate"><span class="pre">float</span></code> takes the tensors’ dtype and device. A fixed argument takes
+what <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code> takes for its type, converted as CUDA-Q converts it — a <code class="docutils literal notranslate"><span class="pre">str</span></code> for a
+<code class="docutils literal notranslate"><span class="pre">cudaq.pauli_word</span></code>, a NumPy array or a tuple for a <code class="docutils literal notranslate"><span class="pre">list[int]</span></code>, an <code class="docutils literal notranslate"><span class="pre">np.int64</span></code> for an <code class="docutils literal notranslate"><span class="pre">int</span></code>
+— and no tensor.</p></li>
+<li><p>Arguments that carry a batch axis agree on its size.</p></li>
+</ul>
+<p>A kernel called through <code class="docutils literal notranslate"><span class="pre">observe_batch</span></code>, <code class="docutils literal notranslate"><span class="pre">get_state_batch</span></code> or <code class="docutils literal notranslate"><span class="pre">sample_batch</span></code> takes any
+number of <code class="docutils literal notranslate"><span class="pre">list[float]</span></code> and <code class="docutils literal notranslate"><span class="pre">float</span></code> arguments, and of fixed arguments, passed in its own order
+the way <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code> passes them — <code class="docutils literal notranslate"><span class="pre">observe_batch(kernel,</span> <span class="pre">h,</span> <span class="pre">x,</span> <span class="pre">w)</span></code> for
+<code class="docutils literal notranslate"><span class="pre">kernel(x:</span> <span class="pre">list[float],</span> <span class="pre">w:</span> <span class="pre">list[float])</span></code>, <code class="docutils literal notranslate"><span class="pre">observe_batch(kernel,</span> <span class="pre">h,</span> <span class="pre">2,</span> <span class="pre">theta)</span></code> for
+<code class="docutils literal notranslate"><span class="pre">kernel(layers:</span> <span class="pre">int,</span> <span class="pre">theta:</span> <span class="pre">list[float])</span></code>; <code class="docutils literal notranslate"><span class="pre">TorchLayer</span></code>’s takes exactly one <code class="docutils literal notranslate"><span class="pre">list[float]</span></code>,
+beside fixed arguments given as <code class="docutils literal notranslate"><span class="pre">args=</span></code>, as <a class="reference internal" href="#torchlayer">below</a>. An argument without a batch
+axis is shared by every row, so weights sit beside per-sample data without being copied. An
+angle may be computed from them — <code class="docutils literal notranslate"><span class="pre">rz(2.0</span> <span class="pre">*</span> <span class="pre">gamma,</span> <span class="pre">q)</span></code>, <code class="docutils literal notranslate"><span class="pre">ry(np.sin(w[i])</span> <span class="pre">*</span> <span class="pre">x[i],</span> <span class="pre">q)</span></code> — and is
+then run in torch over the whole batch, differentiable. An angle the kernel rounds to single
+precision — <code class="docutils literal notranslate"><span class="pre">np.float32</span></code> of a value, and arithmetic CUDA-Q then runs in single precision — is
+rounded where CUDA-Q rounds it, at either precision, and its gradient passes the rounding as the
+identity. At fp64, a rounding of a value computed through a function other than <code class="docutils literal notranslate"><span class="pre">+</span></code>, <code class="docutils literal notranslate"><span class="pre">-</span></code>, <code class="docutils literal notranslate"><span class="pre">*</span></code>,
+<code class="docutils literal notranslate"><span class="pre">/</span></code>, <code class="docutils literal notranslate"><span class="pre">sqrt</span></code>, a sign, a magnitude, the larger or the smaller of two —
+<code class="docutils literal notranslate"><span class="pre">np.cos(np.float32(b))</span></code>, <code class="docutils literal notranslate"><span class="pre">np.float32(np.sin(b))</span></code> — raises: the C library CUDA-Q’s kernel
+calls computes that function otherwise than torch, and the rounding would carry the
+difference into a whole single-precision step. What has no translation, or no derivative to
+take (<code class="docutils literal notranslate"><span class="pre">np.ceil</span></code>, <code class="docutils literal notranslate"><span class="pre">%</span></code>), raises naming the gate. So does a kernel whose circuit itself follows
+the value of a <code class="docutils literal notranslate"><span class="pre">list[float]</span></code> or <code class="docutils literal notranslate"><span class="pre">float</span></code> argument — a branch on one, a loop one bounds, a qubit
+one picks — naming which: a batch is one circuit for every row. A fixed argument may do each
+of these, since its one value holds for the whole batch. See
+<a class="reference internal" href="how-it-works.html#from-a-cuda-q-kernel-to-a-differentiable-program"><span class="std std-ref">From a CUDA-Q kernel to a differentiable program</span></a>.</p>
+<p>A loop beside a computed angle runs any number of turns, as long as CUDA-Q can count them when
+it compiles the kernel: a <code class="docutils literal notranslate"><span class="pre">for</span></code> over a <code class="docutils literal notranslate"><span class="pre">range</span></code> or over an argument, or a <code class="docutils literal notranslate"><span class="pre">while</span></code> on an integer
+counter, bounded by a number written in the kernel, an integer captured from Python, an <code class="docutils literal notranslate"><span class="pre">int</span></code>
+argument or an argument’s length, a list argument’s included. An angle may be carried from one
+turn to the next.</p>
+<p>A kernel may call other kernels, and undo one with <code class="docutils literal notranslate"><span class="pre">cudaq.adjoint</span></code>, as long as no angle in it
+or in them is computed from an argument. With <code class="docutils literal notranslate"><span class="pre">a</span></code> and <code class="docutils literal notranslate"><span class="pre">b</span></code> each a <code class="docutils literal notranslate"><span class="pre">list[float]</span></code>, <code class="docutils literal notranslate"><span class="pre">encode(q,</span> <span class="pre">a)</span></code>
+followed by <code class="docutils literal notranslate"><span class="pre">cudaq.adjoint(encode,</span> <span class="pre">q,</span> <span class="pre">b)</span></code> is the overlap circuit a fidelity or a quantum kernel
+is written as, and its undone angles are read as the arguments negated, differentiable like any
+other. With <code class="docutils literal notranslate"><span class="pre">float</span></code> arguments the rotations of the two meet, and the kernel is refused, as is
+an <code class="docutils literal notranslate"><span class="pre">exp_pauli</span></code> at an argument’s angle beside a call. A kernel that computes an angle calls no
+other kernel.</p>
+<p>CUDA-Q does not always hand a simulator the gates a kernel writes. Rotations of one gate that
+meet on a qubit arrive as one, at the sum of their angles, unless the later angle is an element
+of a <code class="docutils literal notranslate"><span class="pre">list[float]</span></code> read at its gate; they meet across gates they commute with, and across two
+<code class="docutils literal notranslate"><span class="pre">h</span></code> or two <code class="docutils literal notranslate"><span class="pre">x</span></code> in a row, which do not arrive; an <code class="docutils literal notranslate"><span class="pre">exp_pauli</span></code> arrives as the gates it is made of;
+a rotation at a constant written in the kernel that is the identity does not arrive. Where an
+angle of such a kernel has to be read from its IR, cuqml lines what the kernel writes up with
+what it is handed, qubit by qubit, and the kernel is batched like any other. On each qubit a
+rotation acts on, or a gate that takes an angle, what is handed over has to be what is written
+there, in order, each operation with its name and its qubits, save that rotations of one gate
+that stand together — nothing else written between them acts on the qubit or one of its
+controls — arrive as one or more of that gate’s rotations in their place. Each angle handed
+over is then a run of them, every one summed in, in float64 from the last written to the
+first: the sum CUDA-Q makes, which at fp64 has to be the angle it handed over, to the last bit,
+at both probes. The kernel is refused by name where what is handed over on such a qubit is not
+what is written there; where the rotations of one gate on one qubit hold what CUDA-Q may hand
+over otherwise and the probes need not tell — constants that cancel or come to whole turns,
+however many stand together, which CUDA-Q drops or sums in, or a rotation and its adjoint at
+one angle with nothing but rotations of their gate between them; where the probes leave two
+ways to cut the rotations into runs, a term on either side of a gate the rotations commute with
+among them; where the one way crosses such a gate; and at fp64 where a run of two rotations or
+more has a term computed through a function other than <code class="docutils literal notranslate"><span class="pre">+</span></code>, <code class="docutils literal notranslate"><span class="pre">-</span></code>, <code class="docutils literal notranslate"><span class="pre">*</span></code>, <code class="docutils literal notranslate"><span class="pre">/</span></code>, <code class="docutils literal notranslate"><span class="pre">sqrt</span></code>, a sign, a
+magnitude, the larger or the smaller of two and a rounding to single precision, which torch
+computes otherwise than the C library CUDA-Q’s kernel calls. A rotation and its adjoint with a gate between them that CUDA-Q hands
+over as written, as in a change of basis, are answered one for one.</p>
+<p>Where every angle of a kernel reads as an argument, an argument negated or a constant at
+capture’s probes, nothing is lined up: the angles are run as read. CUDA-Q can still have summed
+into an argument’s rotation constants that come to nothing, or a rotation and its adjoint, and
+then the angle it hands over is the argument’s value to the last bit at the probes and another
+number at other rows. It sums only rotations of one gate on one qubit under the same controls —
+a line — so on each line that holds a rotation at an argument’s angle, bare or negated, cuqml
+counts the rotations written there against those CUDA-Q hands over, and assumes nothing of what
+it merges across. Where CUDA-Q hands over fewer, the kernel is refused by name if the line holds
+constants that come to whole turns or to nothing — a row of any length, in order on the line
+whatever stands between them, summed as CUDA-Q sums them — or a rotation and its adjoint at one
+angle, or a rotation at a number it does not read to the bit, such as one a called kernel
+returns or the sine of a number, which the C library computes; else it is answered, since what CUDA-Q summed there leaves no argument’s value standing
+for another number. Where the two are as many, nothing was summed into one — so long as the line
+read is CUDA-Q’s. That rests on three things: qubits numbered as CUDA-Q numbers them, measured —
+the registers the kernel allocates at its top level first, in order, where each has a size
+written in it, and any other qubit, one a kernel it calls allocates or one allocated in a loop or
+a branch, when CUDA-Q reaches it; a called kernel’s rotations under the controls <code class="docutils literal notranslate"><span class="pre">cudaq.control</span></code>
+puts on the call; and an <code class="docutils literal notranslate"><span class="pre">exp_pauli</span></code> as NVQIR makes it, the call’s controls on its <code class="docutils literal notranslate"><span class="pre">rz</span></code> alone.
+So on a line where the two are as many, each rotation CUDA-Q handed over has to be the one
+written there, in order, at both probes — a constant to the bit, or within 1e-12 where the C
+library computes it from numbers, a rotation at an argument’s angle at that argument’s value, one
+negated at minus it — and a line read otherwise than CUDA-Q runs it is refused by name wherever
+what CUDA-Q handed over there is not what the kernel writes there. Where the reading leaves out
+just the constants CUDA-Q sums to nothing into an argument’s rotation, the two agree: a called
+kernel’s branch, loop count or qubit decided by an <code class="docutils literal notranslate"><span class="pre">int</span></code> or <code class="docutils literal notranslate"><span class="pre">bool</span></code> parameter that CUDA-Q folds at
+the call otherwise than cuqml reads it — two booleans put in order, integer arithmetic past 64 bits
+— is answered wrong so, as <a class="reference internal" href="known-limits.html"><span class="std std-doc">known-limits.md</span></a> says. A qubit cuqml gives no number —
+one a called kernel, a loop or a branch allocates, or one the kernel allocates at its top level
+after such a qubit beside a register sized at run time, where CUDA-Q numbers each as it reaches it
+— has its rotations counted with the others of its gate on such qubits, against those CUDA-Q hands
+over on qubits cuqml numbers none of: where CUDA-Q hands over fewer there, on which qubit it summed
+is not told, and the kernel is refused by name; where as many, each is held to the one written, in
+order, the same way. A line is held where it has a rotation at an argument’s angle, or one at an
+angle not read beside one CUDA-Q handed over there that reads as an argument at the probes. What is
+written is read through the kernels it calls, on the qubits each is handed, undone by
+<code class="docutils literal notranslate"><span class="pre">cudaq.adjoint</span></code> or controlled by <code class="docutils literal notranslate"><span class="pre">cudaq.control</span></code>; its scopes; a branch CUDA-Q decides before the
+kernel runs — on a value it captured, through <code class="docutils literal notranslate"><span class="pre">%</span></code> (an unsigned remainder to CUDA-Q), <code class="docutils literal notranslate"><span class="pre">//</span></code>, <code class="docutils literal notranslate"><span class="pre">and</span></code>,
+<code class="docutils literal notranslate"><span class="pre">or</span></code>, a variable assigned on either side, a float’s truth, <code class="docutils literal notranslate"><span class="pre">int()</span></code> of a float and <code class="docutils literal notranslate"><span class="pre">**</span></code> of integers
+where they land inside their type — and the values such a branch yields; a loop CUDA-Q counts — a
+<code class="docutils literal notranslate"><span class="pre">for</span></code>, or a <code class="docutils literal notranslate"><span class="pre">while</span></code> that steps its count at the end of its body, whatever else it carries round —
+as many times as it runs; a number stored and read back; and the rotations an <code class="docutils literal notranslate"><span class="pre">exp_pauli</span></code> is made
+of, by a word written, captured or taken from a captured list — values captured from Python, and
+fixed arguments, as CUDA-Q binds them. A loop that changes a value carried beside its count, or
+steps the count in its body, a float’s truth, <code class="docutils literal notranslate"><span class="pre">int()</span></code>, <code class="docutils literal notranslate"><span class="pre">**</span></code> and a word from a list are read only in
+a kernel where cuqml computes no number otherwise than CUDA-Q. A line whose rotations cannot be
+counted — in a loop CUDA-Q cannot count, in a branch on what is not known before the kernel runs or
+on what cuqml does not evaluate, behind a number stored in such a branch, beside a call of what is
+no kernel — is refused for that, by name, as is one where CUDA-Q hands over more rotations than are
+read, and every rotation of a gate is counted together where one is on a qubit picked by what is
+not read. A kernel is read for this only where one rotation gate is written both at an argument’s
+angle and at a number — written in it, captured or a fixed argument’s, in a kernel it calls with no
+argument’s value, or at a called kernel’s argument that some call hands a number — or plain and
+<code class="docutils literal notranslate"><span class="pre">.adj</span></code> at an argument’s angle; a kernel that calls others with nothing but its arguments’ values is
+not read. A kernel that calls another and has an angle read as an argument negated is held the same
+way. Under <code class="docutils literal notranslate"><span class="pre">explicit_measurements=True</span></code>, where capture stops at CUDA-Q’s draw, such a kernel is
+captured to its end once more, at the first probe; at the second it is held as far as CUDA-Q drew.
+See <a class="reference internal" href="known-limits.html"><span class="std std-doc">known-limits.md</span></a>, which lists the kernels CUDA-Q answers that this refuses.</p>
+<p>A Python variable the kernel captured — a number, a list, a kernel it calls — is not an
+argument, and is read again at every call, as <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code> reads it. Rebind it, or change a
+captured list in place, and the next call runs the kernel as it now stands, captured again for
+the new values; an angle computed from a captured <code class="docutils literal notranslate"><span class="pre">bool</span></code>, <code class="docutils literal notranslate"><span class="pre">int</span></code> or <code class="docutils literal notranslate"><span class="pre">float</span></code> uses the number as
+it stands at that call. Kernels defined in a loop all read the loop variable as it stands when
+they are called, as in CUDA-Q; a factory function gives each its own value. Reading the
+captures costs every call of such a kernel: tens of microseconds for a few numbers, and time
+that grows with its length for a captured list, nearly all of it CUDA-Q’s own binding. A
+kernel that captures nothing pays none of it, and a long list is cheaper passed as a
+<code class="docutils literal notranslate"><span class="pre">list[float]</span></code> argument.</p>
+<p>A fixed argument — an <code class="docutils literal notranslate"><span class="pre">int</span></code>, <code class="docutils literal notranslate"><span class="pre">bool</span></code>, <code class="docutils literal notranslate"><span class="pre">list[int]</span></code>, <code class="docutils literal notranslate"><span class="pre">list[bool]</span></code>, <code class="docutils literal notranslate"><span class="pre">cudaq.pauli_word</span></code>,
+<code class="docutils literal notranslate"><span class="pre">list[cudaq.pauli_word]</span></code>, <code class="docutils literal notranslate"><span class="pre">complex</span></code> or <code class="docutils literal notranslate"><span class="pre">list[complex]</span></code> the kernel declares — is one value for every
+row, which may shape the circuit: bound a loop, size a register, pick a qubit, switch a branch,
+name an <code class="docutils literal notranslate"><span class="pre">exp_pauli</span></code>’s word. It is converted and checked as <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code> converts it, and the
+circuit is captured at that value and kept for it, found again as a captured variable’s is: a value
+seen again among the last 32 set aside is no new capture. It takes no gradient: it is no column of
+the block an angle is read from. Where an angle is read from the kernel’s IR, a <code class="docutils literal notranslate"><span class="pre">bool</span></code> or an <code class="docutils literal notranslate"><span class="pre">int</span></code>
+among them is written in, and so is a list’s length, and a <code class="docutils literal notranslate"><span class="pre">cudaq.pauli_word</span></code>’s word is read from
+its value; a list’s elements and a <code class="docutils literal notranslate"><span class="pre">complex</span></code> are not, and arithmetic on them is refused by name, as
+on a captured value of the same kind. A value per row is no fixed argument: a tensor for one is
+refused, and the remedy is a call per value with the rows that share it. Converting the values and
+finding the program by them costs every call of such a kernel, as reading captures does: tens of
+microseconds for a few numbers, and time that grows with its length for a list. A value not among
+those kept costs a capture.</p>
+<p><strong>Refused in a kernel</strong></p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>In the kernel</p></th>
+<th class="head"><p>Raised</p></th>
+<th class="head"><p>Write instead</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>A branch, a loop bound, a qubit index or a register size that follows the value of a <code class="docutils literal notranslate"><span class="pre">list[float]</span></code> or <code class="docutils literal notranslate"><span class="pre">float</span></code> argument</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ValueError</span></code></p></td>
+<td><p>a kernel per case, the batch split between them — or, where the whole batch takes one case, a fixed argument that decides it; or one circuit whose gate takes an angle, computed in torch, that turns it off</p></td>
+</tr>
+<tr class="row-odd"><td><p>An element read outside a list — a <code class="docutils literal notranslate"><span class="pre">list[float]</span></code> argument, a fixed list such as a <code class="docutils literal notranslate"><span class="pre">list[int]</span></code> or a <code class="docutils literal notranslate"><span class="pre">list[bool]</span></code>, a list captured from Python, the outer list of a captured list of lists — past its end, or before its start: at <code class="docutils literal notranslate"><span class="pre">theta[-3]</span></code>, since CUDA-Q counts from the end at a literal <code class="docutils literal notranslate"><span class="pre">-1</span></code> alone, at an <code class="docutils literal notranslate"><span class="pre">int</span></code> of -1, or at a <code class="docutils literal notranslate"><span class="pre">bool</span></code> index that is <code class="docutils literal notranslate"><span class="pre">True</span></code>, which CUDA-Q takes as -1. Judged in the kernel’s own body, where the read runs whenever the kernel does: at an index that is a number once CUDA-Q’s passes have run, as it is in a loop of fewer than 50 passes, which they unroll; and in a loop of 50 or more passes whose start, bound and step are numbers, at the loop’s count times a number plus a number. CUDA-Q does not check the index, and hands the simulator whatever lies there; <a class="reference internal" href="known-limits.html"><span class="std std-doc">known-limits.md</span></a> lists the reads that are not judged</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">IndexError</span></code>, naming the element and the list’s length</p></td>
+<td><p>a list as long as the kernel reads; an index of 0 or more</p></td>
+</tr>
+<tr class="row-even"><td><p>Angle arithmetic with no translation into torch or no derivative (<code class="docutils literal notranslate"><span class="pre">np.ceil</span></code>, <code class="docutils literal notranslate"><span class="pre">%</span></code>), an angle computed inside a called kernel or in a kernel that calls another, or one computed from a captured Python variable that is not a <code class="docutils literal notranslate"><span class="pre">bool</span></code>, an <code class="docutils literal notranslate"><span class="pre">int</span></code> or a <code class="docutils literal notranslate"><span class="pre">float</span></code> — a list, a NumPy array, <code class="docutils literal notranslate"><span class="pre">np.float32</span></code> — or from a fixed argument that is not a <code class="docutils literal notranslate"><span class="pre">bool</span></code> or an <code class="docutils literal notranslate"><span class="pre">int</span></code>: an element of a list argument, a <code class="docutils literal notranslate"><span class="pre">complex</span></code>; at fp64, an angle rounded to single precision from a value computed through a function other than <code class="docutils literal notranslate"><span class="pre">+</span></code>, <code class="docutils literal notranslate"><span class="pre">-</span></code>, <code class="docutils literal notranslate"><span class="pre">*</span></code>, <code class="docutils literal notranslate"><span class="pre">/</span></code>, <code class="docutils literal notranslate"><span class="pre">sqrt</span></code>, a sign, a magnitude, the larger or the smaller of two, as <code class="docutils literal notranslate"><span class="pre">np.cos(np.float32(b))</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ValueError</span></code></p></td>
+<td><p>compute the angle in torch and pass it in; the rounding of a function is answered at fp32</p></td>
+</tr>
+<tr class="row-odd"><td><p>Beside a computed angle, or angles that are lined up as above: a loop CUDA-Q cannot count when it compiles the kernel — one a <code class="docutils literal notranslate"><span class="pre">break</span></code> leaves, a <code class="docutils literal notranslate"><span class="pre">while</span></code> that tests something other than an integer counter, a bound that is a float, the length of a captured list or an element of a list argument</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ValueError</span></code></p></td>
+<td><p>a <code class="docutils literal notranslate"><span class="pre">for</span></code> over a <code class="docutils literal notranslate"><span class="pre">range</span></code>, bounded by an integer</p></td>
+</tr>
+<tr class="row-even"><td><p>Beside a computed angle: a branch that a fixed argument or a captured value takes, or any <code class="docutils literal notranslate"><span class="pre">if</span></code>/<code class="docutils literal notranslate"><span class="pre">else</span></code> on one; a branch on a fixed or captured value that is not written into the IR, as an element of a list or a <code class="docutils literal notranslate"><span class="pre">complex</span></code> is not, taken or not; a branch on a loop’s counter or an argument’s length that is taken</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ValueError</span></code></p></td>
+<td><p>a kernel per case; or compute the angle in torch and pass it in</p></td>
+</tr>
+<tr class="row-odd"><td><p>In a kernel that calls another: an angle that reaches the simulator as neither an argument, an argument negated nor a constant — rotations of one gate that meet on a qubit, an <code class="docutils literal notranslate"><span class="pre">exp_pauli</span></code> at an argument’s angle</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ValueError</span></code></p></td>
+<td><p>write the called kernel’s gates into the kernel itself</p></td>
+</tr>
+<tr class="row-even"><td><p>Where written angles are lined up with other gates than the kernel writes: on a qubit a rotation, or a gate that takes an angle, acts on, what CUDA-Q hands over other than what is written there, in order — a gate left out, as two <code class="docutils literal notranslate"><span class="pre">h</span></code> or two <code class="docutils literal notranslate"><span class="pre">x</span></code> in a row are, or rotations of one gate handed over as one across another gate written between them on the qubit or a control: the qubit the target of a controlled <code class="docutils literal notranslate"><span class="pre">x</span></code> or of an <code class="docutils literal notranslate"><span class="pre">rx</span></code> under controls, a control on an <code class="docutils literal notranslate"><span class="pre">rz</span></code>’s qubit, a rotation under other controls; among the rotations of one gate on one qubit under the same controls, a constant one, or any number written together, that come to a whole number of the gate’s turns — 4π for <code class="docutils literal notranslate"><span class="pre">rx</span></code>, <code class="docutils literal notranslate"><span class="pre">ry</span></code> and <code class="docutils literal notranslate"><span class="pre">rz</span></code>, 2π for <code class="docutils literal notranslate"><span class="pre">r1</span></code>, to within 1e-12 — or to nothing, as <code class="docutils literal notranslate"><span class="pre">ry(4.0</span> <span class="pre">*</span> <span class="pre">np.pi,</span> <span class="pre">q)</span></code> or <code class="docutils literal notranslate"><span class="pre">rx(0.1,</span> <span class="pre">q)</span></code>, <code class="docutils literal notranslate"><span class="pre">rx(0.2,</span> <span class="pre">q)</span></code>, <code class="docutils literal notranslate"><span class="pre">rx(-0.3,</span> <span class="pre">q)</span></code> do, a number the kernel captured among them; a rotation and its adjoint at one angle, <code class="docutils literal notranslate"><span class="pre">rx(a,</span> <span class="pre">q)</span></code> and <code class="docutils literal notranslate"><span class="pre">rx.adj(a,</span> <span class="pre">q)</span></code> or <code class="docutils literal notranslate"><span class="pre">rx(-a,</span> <span class="pre">q)</span></code>, with nothing but rotations of that gate between them; rotations that meet, with another of that gate after them on the qubit, where capture’s probes leave two ways to line them up — a term that is nothing at both written last before a gate they commute with among them; a rotation handed over as a run of written ones on both sides of such a gate; at fp64, a rotation handed over as the sum of two or more written ones, one of them computed through a function other than <code class="docutils literal notranslate"><span class="pre">+</span></code>, <code class="docutils literal notranslate"><span class="pre">-</span></code>, <code class="docutils literal notranslate"><span class="pre">*</span></code>, <code class="docutils literal notranslate"><span class="pre">/</span></code>, <code class="docutils literal notranslate"><span class="pre">sqrt</span></code>, a sign, a magnitude, the larger or the smaller of two and a rounding to single precision, as <code class="docutils literal notranslate"><span class="pre">rx(k</span> <span class="pre">*</span> <span class="pre">np.arctan(c),</span> <span class="pre">q)</span></code> beside <code class="docutils literal notranslate"><span class="pre">rx(b,</span> <span class="pre">q)</span></code>; or an angle that has no value at one of the probes, such as <code class="docutils literal notranslate"><span class="pre">np.arccos(a)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ValueError</span></code></p></td>
+<td><p>leave out gates that cancel, constants that cancel or come to whole turns, and the rotation and its adjoint; write the rotations CUDA-Q merges as one, at the sum of their angles, on one side of what stands between them; compute the angle in torch and pass it in</p></td>
+</tr>
+<tr class="row-odd"><td><p>There too: a gate on a qubit picked by an element of a captured list or of a list argument, or of a register sized by a captured list’s length; an <code class="docutils literal notranslate"><span class="pre">exp_pauli</span></code> by a word that is neither written in the kernel nor one captured <code class="docutils literal notranslate"><span class="pre">cudaq.pauli_word</span></code> nor one handed as an argument, such as a word of a <code class="docutils literal notranslate"><span class="pre">list[cudaq.pauli_word]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ValueError</span></code></p></td>
+<td><p>write the index, the size or the word in the kernel; or pass the word as a <code class="docutils literal notranslate"><span class="pre">cudaq.pauli_word</span></code> argument</p></td>
+</tr>
+<tr class="row-even"><td><p>Where every angle reads as an argument, one negated or a constant: on a line — one gate’s rotations on one qubit under the same controls — that holds a rotation at an argument’s angle, CUDA-Q hands over fewer rotations than are written, and the line holds constants that come to a whole number of turns or to nothing, a row of any length in order on the line, as <code class="docutils literal notranslate"><span class="pre">rx(c,</span> <span class="pre">q)</span></code>, <code class="docutils literal notranslate"><span class="pre">h(p)</span></code>, <code class="docutils literal notranslate"><span class="pre">rx(-c,</span> <span class="pre">q)</span></code>, <code class="docutils literal notranslate"><span class="pre">rx(b,</span> <span class="pre">q)</span></code> do, or a rotation and its adjoint at one angle, or a rotation at a number that is not read to the bit, such as one a called kernel returns — read through calls, scopes, branches CUDA-Q decides before the kernel runs and counted loops; or CUDA-Q hands over as many, and one of them is not the rotation written there, in order, at capture’s probes; or fewer on qubits cuqml gives no number, such as an ancilla a called kernel allocates; or the line’s rotations cannot be counted — in a loop CUDA-Q cannot count, in a branch on what is not known before the kernel runs or on what cuqml does not evaluate, beside a call of what is no kernel — or CUDA-Q hands over more of them than are read</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ValueError</span></code></p></td>
+<td><p>leave out constants that cancel or come to whole turns, and the rotation and its adjoint; write the number in the kernel, or pass it in; a <code class="docutils literal notranslate"><span class="pre">for</span></code> over a <code class="docutils literal notranslate"><span class="pre">range</span></code>, bounded by an integer; allocate every qubit at the kernel’s top level, in registers of sizes written there, and hand it to the kernels that use it</p></td>
+</tr>
+<tr class="row-odd"><td><p>On <code class="docutils literal notranslate"><span class="pre">cuqml</span></code>: <code class="docutils literal notranslate"><span class="pre">rx</span></code>, <code class="docutils literal notranslate"><span class="pre">ry</span></code>, <code class="docutils literal notranslate"><span class="pre">rz</span></code>, <code class="docutils literal notranslate"><span class="pre">r1</span></code> or <code class="docutils literal notranslate"><span class="pre">u3</span></code> under five or more controls, whose angle comes from an argument</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code> (<code class="docutils literal notranslate"><span class="pre">UnsupportedGate</span></code>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>A gate the target has no kernel for</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code> (<code class="docutils literal notranslate"><span class="pre">UnsupportedGate</span></code>)</p></td>
+<td><p>a gate it has; <code class="docutils literal notranslate"><span class="pre">verify/gate_support.py</span></code> prints which</p></td>
+</tr>
+<tr class="row-odd"><td><p>A custom operation whose matrix is not unitary</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ValueError</span></code></p></td>
+<td><p>a unitary matrix</p></td>
+</tr>
+<tr class="row-even"><td><p>A register started from amplitudes</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code>, in the target’s own words</p></td>
+<td><p>gates, their angles computed in torch</p></td>
+</tr>
+<tr class="row-odd"><td><p>A branch on a measurement result</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code>; from <code class="docutils literal notranslate"><span class="pre">observe_batch</span></code>, and from <code class="docutils literal notranslate"><span class="pre">TorchLayer</span></code> with observables, <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code>’s own refusal as a <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code> where it has one</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cudaq.run</span></code> on <code class="docutils literal notranslate"><span class="pre">cuqml</span></code> for shots; for values and gradients, control the later gate on the qubit</p></td>
+</tr>
+<tr class="row-even"><td><p>An argument of a type no batched call takes yet: a NumPy scalar such as <code class="docutils literal notranslate"><span class="pre">np.int32</span></code> or <code class="docutils literal notranslate"><span class="pre">np.float32</span></code>, a dataclass or a tuple, <code class="docutils literal notranslate"><span class="pre">list[list[...]]</span></code>, <code class="docutils literal notranslate"><span class="pre">cudaq.State</span></code>, a kernel</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TypeError</span></code></p></td>
+<td><p>capture the value from Python, which is read again at every call</p></td>
+</tr>
+<tr class="row-odd"><td><p>A <code class="docutils literal notranslate"><span class="pre">torch.Tensor</span></code> for a fixed argument, of any shape</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TypeError</span></code></p></td>
+<td><p>its value, <code class="docutils literal notranslate"><span class="pre">t.item()</span></code> or <code class="docutils literal notranslate"><span class="pre">t.tolist()</span></code>; for a value per row, a call per value with the rows that share it</p></td>
+</tr>
+<tr class="row-even"><td><p>A value CUDA-Q refuses for a fixed argument: one its own conversion refuses, such as <code class="docutils literal notranslate"><span class="pre">True</span></code> for an <code class="docutils literal notranslate"><span class="pre">int</span></code>, <code class="docutils literal notranslate"><span class="pre">1</span></code> for a <code class="docutils literal notranslate"><span class="pre">bool</span></code> or a list for an <code class="docutils literal notranslate"><span class="pre">int</span></code>, which <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code> broadcasts where it comes first; or one it lets through and <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code> then fails on, such as an <code class="docutils literal notranslate"><span class="pre">int</span></code>, or a <code class="docutils literal notranslate"><span class="pre">list[int]</span></code>’s element, past a signed 64-bit integer (<code class="docutils literal notranslate"><span class="pre">std::bad_cast</span></code>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code>, with CUDA-Q’s words, or as CUDA-Q raises it where its conversion lets the value through; an <code class="docutils literal notranslate"><span class="pre">int</span></code> past 64 bits is named with the range its <code class="docutils literal notranslate"><span class="pre">int</span></code> holds</p></td>
+<td><p>a value of the type the kernel declares, an <code class="docutils literal notranslate"><span class="pre">int</span></code> from -2<strong>63 to 2</strong>63 - 1</p></td>
+</tr>
+<tr class="row-odd"><td><p>A kernel whose arguments are all fixed</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TypeError</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code>, <code class="docutils literal notranslate"><span class="pre">cudaq.get_state</span></code> or <code class="docutils literal notranslate"><span class="pre">cudaq.sample</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Fixed values that leave the kernel no gate, such as a loop bound of 0</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ValueError</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code>, <code class="docutils literal notranslate"><span class="pre">cudaq.get_state</span></code> or <code class="docutils literal notranslate"><span class="pre">cudaq.sample</span></code> at those values</p></td>
+</tr>
+<tr class="row-odd"><td><p>A kernel from which no gate is captured, usually because its source cannot be recovered</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ValueError</span></code></p></td>
+<td><p>define the kernel in a <code class="docutils literal notranslate"><span class="pre">.py</span></code> file</p></td>
+</tr>
+</tbody>
+</table>
+<p>A few more refusals guard the capture itself, such as a kernel whose lifted arithmetic does not
+reproduce what it emitted, or a CUDA-Q older than 0.16. Each names itself when it is met.</p>
+</section>
+<section id="the-whole-public-surface">
+<h2>The whole public surface<a class="headerlink" href="#the-whole-public-surface" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">observe_batch</span></code>, <code class="docutils literal notranslate"><span class="pre">get_state_batch</span></code>, <code class="docutils literal notranslate"><span class="pre">sample_batch</span></code> and <code class="docutils literal notranslate"><span class="pre">TorchLayer</span></code>. That is all
+<code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">cuqml</span></code> brings. The three functions take a CUDA-Q kernel and its arguments as
+torch tensors — a <code class="docutils literal notranslate"><span class="pre">list[float]</span></code> as <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> or <code class="docutils literal notranslate"><span class="pre">(batch,</span> <span class="pre">n)</span></code>, a <code class="docutils literal notranslate"><span class="pre">float</span></code> as <code class="docutils literal notranslate"><span class="pre">()</span></code>, <code class="docutils literal notranslate"><span class="pre">(batch,)</span></code> or
+a number — and any other argument as one plain value, and what comes back follows whether
+any argument has a batch axis:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p></p></th>
+<th class="head"><p>no batch axis</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">(batch,</span> <span class="pre">...)</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">observe_batch(kernel,</span> <span class="pre">hamiltonian,</span> <span class="pre">*args,</span> <span class="pre">shots_count=0,</span> <span class="pre">diff_method=&quot;adjoint&quot;)</span></code></p></td>
+<td><p>scalar</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(batch,)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">get_state_batch(kernel,</span> <span class="pre">*args)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(2**n,)</span></code> complex</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(batch,</span> <span class="pre">2**n)</span></code> complex</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sample_batch(kernel,</span> <span class="pre">*args,</span> <span class="pre">shots_count=1000,</span> <span class="pre">explicit_measurements=False)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(shots_count,)</span></code> int64</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(batch,</span> <span class="pre">shots_count)</span></code> int64</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">shots_count</span></code> and the flags are keyword-only, as in <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code> and <code class="docutils literal notranslate"><span class="pre">cudaq.sample</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">TorchLayer(kernel,</span> <span class="pre">weight_shape,</span> <span class="pre">observables=None,</span> <span class="pre">*,</span> <span class="pre">amplitudes=None,</span> <span class="pre">init=None,</span> <span class="pre">diff_method=&quot;adjoint&quot;,</span> <span class="pre">args=())</span></code> is an <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> rather than a function, so it sits outside
+that table: like <code class="docutils literal notranslate"><span class="pre">nn.Linear</span></code> it takes <code class="docutils literal notranslate"><span class="pre">(*,</span> <span class="pre">n_inputs)</span></code> and returns <code class="docutils literal notranslate"><span class="pre">(*,</span> <span class="pre">n_out)</span></code>.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">_batch</span></code> suffix is what tells the three apart from <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code>, <code class="docutils literal notranslate"><span class="pre">cudaq.get_state</span></code>
+and <code class="docutils literal notranslate"><span class="pre">cudaq.sample</span></code>, which take one parameter vector and return a plain number, a state, or
+a count dictionary — none of them with a batch axis.</p>
+<section id="observe-batch">
+<span id="observe_batch"></span><h3><code class="docutils literal notranslate"><span class="pre">observe_batch</span></code><a class="headerlink" href="#observe-batch" title="Link to this heading"></a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">cuqml</span><span class="o">.</span><span class="n">observe_batch</span><span class="p">(</span><span class="n">kernel</span><span class="p">,</span> <span class="n">hamiltonian</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="n">shots_count</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">diff_method</span><span class="o">=</span><span class="s2">"adjoint"</span><span class="p">)</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Argument</p></th>
+<th class="head"><p>Takes</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">kernel</span></code></p></td>
+<td><p>a <code class="docutils literal notranslate"><span class="pre">&#64;cudaq.kernel</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hamiltonian</span></code></p></td>
+<td><p>one CUDA-Q spin operator; its terms are summed into one value per row. A list or tuple of operators is refused</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">*args</span></code></p></td>
+<td><p>the kernel’s arguments, as under <a class="reference internal" href="#kernel-arguments">Kernel arguments</a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">shots_count</span></code></p></td>
+<td><p>keyword-only <code class="docutils literal notranslate"><span class="pre">int</span></code>. Zero or negative, the exact expectation; 0 is the default. Positive, an estimate from that many measurements of each term, which carries no gradient</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">diff_method</span></code></p></td>
+<td><p>keyword-only: <code class="docutils literal notranslate"><span class="pre">&quot;adjoint&quot;</span></code>, the default, or <code class="docutils literal notranslate"><span class="pre">&quot;parameter-shift&quot;</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Returns</strong> a real <code class="docutils literal notranslate"><span class="pre">torch.Tensor</span></code> on the GPU at the target’s precision: <code class="docutils literal notranslate"><span class="pre">(batch,)</span></code>, or
+0-dimensional when no argument has a batch axis. It is differentiable in every tensor argument
+that requires grad.</p>
+<p>Expectation values of a spin operator, differentiable in <code class="docutils literal notranslate"><span class="pre">params</span></code>. The gradient arrives as
+an ordinary tensor, so the optimiser is torch’s own and the whole batch trains from one
+sweep:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">params</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">32</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">,</span> <span class="n">requires_grad</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">opt</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">Adam</span><span class="p">([</span><span class="n">params</span><span class="p">],</span> <span class="n">lr</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">30</span><span class="p">):</span>
+    <span class="n">loss</span> <span class="o">=</span> <span class="n">cuqml</span><span class="o">.</span><span class="n">observe_batch</span><span class="p">(</span><span class="n">ansatz</span><span class="p">,</span> <span class="n">hamiltonian</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+    <span class="n">opt</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">();</span> <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">();</span> <span class="n">opt</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>That is the part with no CUDA-Q equivalent to be faster than: <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code> returns a
+plain float and <code class="docutils literal notranslate"><span class="pre">cudaq.gradients</span></code> a list of them, so no optimiser in torch can consume
+either.</p>
+<p><code class="docutils literal notranslate"><span class="pre">diff_method</span></code> selects how the gradient is taken, here per call and on <code class="docutils literal notranslate"><span class="pre">TorchLayer</span></code> once at
+construction — which gradient a model uses is a property of the model, so it has no
+business appearing in a training loop. Both values are exact and return the same number:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p></p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;adjoint&quot;</span></code> (default)</p></td>
+<td><p>one reverse sweep for the whole batch</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;parameter-shift&quot;</span></code></p></td>
+<td><p>the algorithm a device runs — 2 evaluations per parameter, 4 for a controlled rotation</p></td>
+</tr>
+</tbody>
+</table>
+<p>The shift dimension folds into the batch axis, so parameter shift is <strong>one</strong> execution of
+the circuit at batch <code class="docutils literal notranslate"><span class="pre">B·E</span></code> — on <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code>, one contraction — rather than the <code class="docutils literal notranslate"><span class="pre">B·E</span></code>
+separate executions <code class="docutils literal notranslate"><span class="pre">cudaq.gradients.ParameterShift</span></code> costs.</p>
+<p>It also differs from that class on a rotation under controls, deliberately: <code class="docutils literal notranslate"><span class="pre">crx</span></code>/<code class="docutils literal notranslate"><span class="pre">cry</span></code>/<code class="docutils literal notranslate"><span class="pre">crz</span></code>,
+<code class="docutils literal notranslate"><span class="pre">rx</span></code>/<code class="docutils literal notranslate"><span class="pre">ry</span></code>/<code class="docutils literal notranslate"><span class="pre">rz</span></code> under more controls, and the first angle of a controlled <code class="docutils literal notranslate"><span class="pre">u3</span></code>. The two-term
+shift rule needs a generator with exactly two distinct eigenvalues; a controlled rotation’s
+are <code class="docutils literal notranslate"><span class="pre">{0,</span> <span class="pre">±½}</span></code>, three of them, so the rule is wrong for it — measured 4.9e-02 off under one
+control. CuQML uses the four-term rule there instead, agreeing with
+<code class="docutils literal notranslate"><span class="pre">cudaq.gradients.CentralDifference</span></code> and with its own adjoint sweep to ~3e-07. <code class="docutils literal notranslate"><span class="pre">cphase</span></code> is
+<em>not</em> affected, nor <code class="docutils literal notranslate"><span class="pre">r1</span></code> under more controls, nor a controlled <code class="docutils literal notranslate"><span class="pre">u3</span></code>’s two phases: each
+generator has two distinct eigenvalues, 0 and 1, and the leftover is a global phase that
+cancels in <code class="docutils literal notranslate"><span class="pre">⟨ψ|H|ψ⟩</span></code>.</p>
+<p>A second derivative — <code class="docutils literal notranslate"><span class="pre">torch.autograd.functional.hessian</span></code>, a gradient penalty, anything
+that differentiates a gradient again — is taken by reverse mode on <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code>, the
+default there, whose backward pass is itself differentiable: of an expectation, and of
+the amplitudes a loss names. <code class="docutils literal notranslate"><span class="pre">verify/tensornet.py</span></code> checks its Hessians against second
+central differences of <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code> and <code class="docutils literal notranslate"><span class="pre">cudaq.get_state</span></code>. The state vector’s adjoint
+sweep, and parameter shift on either target, compute a gradient once, outside autograd’s
+graph. Asked to differentiate it again they refuse by name, with the remedy that fits the
+call, where torch’s Hessian helper would otherwise have returned zeros. From those two a
+first derivative taken with <code class="docutils literal notranslate"><span class="pre">create_graph=True</span></code> is the same bits as one taken without;
+kept, it holds the graph behind it — the state its forward saved too, where the loss is not
+linear in the call’s output — until it is dropped or detached, as any torch gradient does.</p>
+<p><code class="docutils literal notranslate"><span class="pre">shots_count</span></code> carries <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code>’s meaning, and its default is exact as <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code>’s
+is, 0 here and -1 there: any non-positive value
+is the exact expectation, a positive value an estimate from that many measurements of each
+term. Non-positive rather than zero because that is what CUDA-Q does — <code class="docutils literal notranslate"><span class="pre">0</span></code>, <code class="docutils literal notranslate"><span class="pre">-1</span></code> and <code class="docutils literal notranslate"><span class="pre">-5</span></code>
+all return the exact value. That is the opposite sense to <code class="docutils literal notranslate"><span class="pre">sample_batch</span></code>’s
+<code class="docutils literal notranslate"><span class="pre">shots_count=1000</span></code>, which is a real shot count with no exact mode — each matches the CUDA-Q
+call it sits beside. Every row draws independently, so R identical rows give R independent
+estimates from one execution of the circuit, where <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code> needs R calls. An
+estimate has no gradient, so asking for one on parameters that require grad is refused by
+name rather than answered with a tensor that fails to differentiate later.</p>
+<p><strong>Refused</strong></p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Asked for</p></th>
+<th class="head"><p>Raised</p></th>
+<th class="head"><p>Write instead</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>A list or tuple of operators</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TypeError</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TorchLayer(...,</span> <span class="pre">observables=[...])</span></code>, or one call per operator</p></td>
+</tr>
+<tr class="row-odd"><td><p>An operator with a complex coefficient</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ValueError</span></code></p></td>
+<td><p>a Hermitian operator</p></td>
+</tr>
+<tr class="row-even"><td><p>A <code class="docutils literal notranslate"><span class="pre">shots_count</span></code> that is not an integer</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ValueError</span></code></p></td>
+<td><p>an <code class="docutils literal notranslate"><span class="pre">int</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>A <code class="docutils literal notranslate"><span class="pre">diff_method</span></code> other than the two</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ValueError</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;adjoint&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;parameter-shift&quot;</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>A gradient of a shot estimate: <code class="docutils literal notranslate"><span class="pre">shots_count</span> <span class="pre">&gt;</span> <span class="pre">0</span></code> with an argument that requires grad</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">shots_count=0</span></code>, or <code class="docutils literal notranslate"><span class="pre">.detach()</span></code> the argument</p></td>
+</tr>
+<tr class="row-odd"><td><p>A kernel that measures</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code>, in <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code>’s own words</p></td>
+<td><p>a kernel without the measurement</p></td>
+</tr>
+<tr class="row-even"><td><p>A kernel that calls one that measures, where the measurement runs, which <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code>’s check does not see</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code></p></td>
+<td><p>a kernel without the measurement</p></td>
+</tr>
+<tr class="row-odd"><td><p>A kernel that resets a qubit part-way through</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code> on the <code class="docutils literal notranslate"><span class="pre">cuqml</span></code> target</p></td>
+</tr>
+<tr class="row-even"><td><p>A second derivative, on <code class="docutils literal notranslate"><span class="pre">cuqml</span></code> or by parameter shift</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code></p></td>
+<td><p>reverse mode on <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Forward-mode AD</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code></p></td>
+<td><p>reverse mode: <code class="docutils literal notranslate"><span class="pre">.backward()</span></code> or <code class="docutils literal notranslate"><span class="pre">torch.autograd.grad</span></code>. On <code class="docutils literal notranslate"><span class="pre">cuqml</span></code>, <code class="docutils literal notranslate"><span class="pre">diff_method=&quot;parameter-shift&quot;</span></code> where the tangent of a gradient is wanted</p></td>
+</tr>
+<tr class="row-even"><td><p>On <code class="docutils literal notranslate"><span class="pre">cuqml</span></code>, a row that does not fit in GPU memory; on <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code>, a batch whose contraction does not fit</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">torch.cuda.OutOfMemoryError</span></code></p></td>
+<td><p>what the message names</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="get-state-batch">
+<span id="get_state_batch"></span><h3><code class="docutils literal notranslate"><span class="pre">get_state_batch</span></code><a class="headerlink" href="#get-state-batch" title="Link to this heading"></a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">cuqml</span><span class="o">.</span><span class="n">get_state_batch</span><span class="p">(</span><span class="n">kernel</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">)</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Argument</p></th>
+<th class="head"><p>Takes</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">kernel</span></code></p></td>
+<td><p>a <code class="docutils literal notranslate"><span class="pre">&#64;cudaq.kernel</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">*args</span></code></p></td>
+<td><p>the kernel’s arguments, as under <a class="reference internal" href="#kernel-arguments">Kernel arguments</a></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Returns</strong>, by target:</p>
+<ul class="simple">
+<li><p>On <code class="docutils literal notranslate"><span class="pre">cuqml</span></code>, a <code class="docutils literal notranslate"><span class="pre">BatchState</span></code>: a <code class="docutils literal notranslate"><span class="pre">torch.Tensor</span></code> subclass on the GPU, <code class="docutils literal notranslate"><span class="pre">(batch,</span> <span class="pre">2**n)</span></code> complex, or
+<code class="docutils literal notranslate"><span class="pre">(2**n,)</span></code> when no argument has a batch axis; <code class="docutils literal notranslate"><span class="pre">complex64</span></code> at fp32 and <code class="docutils literal notranslate"><span class="pre">complex128</span></code> at fp64. It
+is differentiable, and carries <code class="docutils literal notranslate"><span class="pre">amplitude</span></code>, <code class="docutils literal notranslate"><span class="pre">amplitudes</span></code> and <code class="docutils literal notranslate"><span class="pre">to_numpy</span></code>.</p></li>
+<li><p>On <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code>, a <code class="docutils literal notranslate"><span class="pre">BatchNetworkState</span></code>, which is not a tensor and holds no amplitude.
+Its <code class="docutils literal notranslate"><span class="pre">amplitude</span></code> and <code class="docutils literal notranslate"><span class="pre">amplitudes</span></code> contract what they are asked for and return differentiable
+tensors; its <code class="docutils literal notranslate"><span class="pre">to_numpy</span></code> is refused.</p></li>
+</ul>
+<p>The circuit’s state vector, differentiable in <code class="docutils literal notranslate"><span class="pre">params</span></code>. It stays a GPU tensor with its
+autograd edge intact, so a classical layer consumes it without a host round-trip.
+Amplitudes match <code class="docutils literal notranslate"><span class="pre">cudaq.get_state</span></code> exactly — not merely up to a global phase.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">params</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">,</span> <span class="n">requires_grad</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">psi</span> <span class="o">=</span> <span class="n">cuqml</span><span class="o">.</span><span class="n">get_state_batch</span><span class="p">(</span><span class="n">ansatz</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span>   <span class="c1"># (64, 16) complex64, one state per row</span>
+
+<span class="n">probs</span> <span class="o">=</span> <span class="n">psi</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span> <span class="o">**</span> <span class="mi">2</span>                        <span class="c1"># (64, 16) Born-rule probabilities</span>
+<span class="n">probs</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>                              <span class="c1"># all 1.0 — every row a normalised state</span>
+
+<span class="n">probs</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>                 <span class="c1"># gradients reach params, no host round-trip</span>
+</pre></div>
+</div>
+<p>Every amplitude of every row is built in one execution — or as few as hold it — and none
+of it crosses to the host: the objective above is computed where the state already is.</p>
+<p>A kernel that measures, in it or in a kernel it calls, is run as <code class="docutils literal notranslate"><span class="pre">cudaq.get_state</span></code> runs it:
+each measured qubit is collapsed where the kernel measures it, a Born-rule draw per row, and
+the gates after it run on what is left. Every row is a state <code class="docutils literal notranslate"><span class="pre">cudaq.get_state</span></code> returns for
+that row, at the frequency it returns it, and R identical rows are R independent calls. A
+measurement that the values of the kernel’s fixed arguments, or of what it captured, switch
+off is not run, as <code class="docutils literal notranslate"><span class="pre">cudaq.get_state</span></code> does not run it. Such a state carries no gradient.</p>
+<p>On <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code> no amplitude is held — <code class="docutils literal notranslate"><span class="pre">2**n</span></code> of them are what that target exists to
+avoid — so <code class="docutils literal notranslate"><span class="pre">get_state_batch</span></code> returns a state whose amplitudes are contracted when they are
+asked for, as <code class="docutils literal notranslate"><span class="pre">cudaq.get_state</span></code> does on CUDA-Q’s <code class="docutils literal notranslate"><span class="pre">tensornet</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">cudaq</span><span class="o">.</span><span class="n">set_target</span><span class="p">(</span><span class="s2">"cuqml-tensornet"</span><span class="p">)</span>
+<span class="n">psi</span> <span class="o">=</span> <span class="n">cuqml</span><span class="o">.</span><span class="n">get_state_batch</span><span class="p">(</span><span class="n">wide</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span>            <span class="c1"># a 40-qubit kernel: nothing contracted yet</span>
+<span class="n">amps</span> <span class="o">=</span> <span class="n">psi</span><span class="o">.</span><span class="n">amplitudes</span><span class="p">([</span><span class="s2">"0"</span> <span class="o">*</span> <span class="mi">40</span><span class="p">,</span> <span class="s2">"1"</span> <span class="o">+</span> <span class="s2">"0"</span> <span class="o">*</span> <span class="mi">39</span><span class="p">])</span>    <span class="c1"># (batch, 2) complex, one contraction</span>
+<span class="n">amps</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>                   <span class="c1"># gradients reach params</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">amplitude</span></code> and <code class="docutils literal notranslate"><span class="pre">amplitudes</span></code> answer there as they do on the state vector — per row,
+least-significant-first, differentiable — and each call closes the circuit on the basis
+states it names, every row and every one of them in a single contraction. What needs the
+whole state is refused by name: <code class="docutils literal notranslate"><span class="pre">to_numpy()</span></code>, as <code class="docutils literal notranslate"><span class="pre">tensornet</span></code>’s <code class="docutils literal notranslate"><span class="pre">State.to_numpy</span></code> refuses it,
+and a torch function or a NumPy conversion applied to the state itself. So is a kernel that
+measures, in it or in a kernel it calls, there being no state there to collapse.</p>
+<p><strong>Refused</strong></p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Asked for</p></th>
+<th class="head"><p>Raised</p></th>
+<th class="head"><p>Write instead</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>A kernel that resets a qubit part-way through</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cudaq.get_state</span></code> on the <code class="docutils literal notranslate"><span class="pre">cuqml</span></code> target</p></td>
+</tr>
+<tr class="row-odd"><td><p>A kernel that measures, with an argument that requires grad: in it, as CUDA-Q’s check reads it as written, or in a kernel it calls, where the measurement runs</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">.detach()</span></code> the argument</p></td>
+</tr>
+<tr class="row-even"><td><p>On <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code>: a kernel that measures, in it, as CUDA-Q’s check reads it as written, or in a kernel it calls, where the measurement runs</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cudaq.set_target(&quot;cuqml&quot;)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>On <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code>: <code class="docutils literal notranslate"><span class="pre">to_numpy()</span></code>, a NumPy conversion, or a torch function applied to the state itself</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">amplitude</span></code> or <code class="docutils literal notranslate"><span class="pre">amplitudes</span></code>; or <code class="docutils literal notranslate"><span class="pre">cuqml</span></code> for the whole state</p></td>
+</tr>
+<tr class="row-even"><td><p>A basis state that is not bits, or not one bit per qubit</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TypeError</span></code> or <code class="docutils literal notranslate"><span class="pre">ValueError</span></code></p></td>
+<td><p>a string of <code class="docutils literal notranslate"><span class="pre">0</span></code> and <code class="docutils literal notranslate"><span class="pre">1</span></code>, or a sequence of 0 and 1, one per qubit</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">amplitudes</span></code> handed one string, or an empty sequence</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TypeError</span></code> or <code class="docutils literal notranslate"><span class="pre">ValueError</span></code></p></td>
+<td><p>a list of basis states</p></td>
+</tr>
+<tr class="row-even"><td><p>A second derivative of the state, on <code class="docutils literal notranslate"><span class="pre">cuqml</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code></p></td>
+<td><p>the amplitudes a loss names, on <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Forward-mode AD</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code></p></td>
+<td><p>reverse mode</p></td>
+</tr>
+<tr class="row-even"><td><p>States that do not fit in GPU memory at once</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">torch.cuda.OutOfMemoryError</span></code></p></td>
+<td><p>a smaller batch; fewer qubits where one row does not fit</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="sample-batch">
+<span id="sample_batch"></span><h3><code class="docutils literal notranslate"><span class="pre">sample_batch</span></code><a class="headerlink" href="#sample-batch" title="Link to this heading"></a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">cuqml</span><span class="o">.</span><span class="n">sample_batch</span><span class="p">(</span><span class="n">kernel</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="n">shots_count</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">explicit_measurements</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Argument</p></th>
+<th class="head"><p>Takes</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">kernel</span></code></p></td>
+<td><p>a <code class="docutils literal notranslate"><span class="pre">&#64;cudaq.kernel</span></code>; its <code class="docutils literal notranslate"><span class="pre">mz</span></code> calls name the qubits reported</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">*args</span></code></p></td>
+<td><p>the kernel’s arguments, as under <a class="reference internal" href="#kernel-arguments">Kernel arguments</a></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">shots_count</span></code></p></td>
+<td><p>keyword-only positive <code class="docutils literal notranslate"><span class="pre">int</span></code>; 1000 is the default</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">explicit_measurements</span></code></p></td>
+<td><p>keyword-only <code class="docutils literal notranslate"><span class="pre">bool</span></code>, with <code class="docutils literal notranslate"><span class="pre">cudaq.sample</span></code>’s meaning</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Returns</strong> a <code class="docutils literal notranslate"><span class="pre">BatchSampleResult</span></code>: a <code class="docutils literal notranslate"><span class="pre">torch.Tensor</span></code> subclass on the GPU, <code class="docutils literal notranslate"><span class="pre">(batch,</span> <span class="pre">shots_count)</span></code>
+int64, or <code class="docutils literal notranslate"><span class="pre">(shots_count,)</span></code> when no argument has a batch axis. Each entry is one shot’s
+bitstring packed into an integer. It carries <code class="docutils literal notranslate"><span class="pre">most_probable</span></code>, <code class="docutils literal notranslate"><span class="pre">count</span></code>, <code class="docutils literal notranslate"><span class="pre">expectation</span></code> and
+<code class="docutils literal notranslate"><span class="pre">get_marginal_counts</span></code>, and no gradient.</p>
+<p>Measurement outcomes, one state built per parameter row and every shot drawn from it.
+Unlike the two above it carries no autograd edge — an outcome is discrete — and parameters
+that require grad are refused by name rather than answered with one that cannot be
+differentiated. A batch whose states the GPU cannot hold at once runs in slices of as many
+rows as it can, and is refused by name only where not even one row fits: its states, or its
+shots beside them and the whole result.</p>
+<p><code class="docutils literal notranslate"><span class="pre">shots_count</span></code> defaults to 1000, as <code class="docutils literal notranslate"><span class="pre">cudaq.sample</span></code>’s does. Each outcome is the measured
+bitstring packed into an integer with the kernel’s <strong>lowest-indexed measured qubit in the
+most significant bit</strong>, which is the order CUDA-Q prints its keys in, whatever order the
+<code class="docutils literal notranslate"><span class="pre">mz</span></code> calls ran in:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">out</span> <span class="o">=</span> <span class="n">cuqml</span><span class="o">.</span><span class="n">sample_batch</span><span class="p">(</span><span class="n">kernel</span><span class="p">,</span> <span class="n">params</span><span class="o">.</span><span class="n">detach</span><span class="p">())</span>    <span class="c1"># (batch, shots_count), no gradient</span>
+<span class="n">values</span><span class="p">,</span> <span class="n">counts</span> <span class="o">=</span> <span class="n">out</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">return_counts</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>   <span class="c1"># row 0's histogram</span>
+<span class="p">[</span><span class="nb">format</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">v</span><span class="p">),</span> <span class="sa">f</span><span class="s2">"0</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">b"</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">values</span><span class="p">]</span>           <span class="c1"># cudaq.sample's exact keys, k = qubits measured</span>
+</pre></div>
+</div>
+<p>The kernel’s own <code class="docutils literal notranslate"><span class="pre">mz</span></code> decides how wide that is: <code class="docutils literal notranslate"><span class="pre">mz(q[0])</span></code> gives 1-bit outcomes, <code class="docutils literal notranslate"><span class="pre">mz(q)</span></code>
+gives <code class="docutils literal notranslate"><span class="pre">n</span></code>-bit ones, and a kernel with no <code class="docutils literal notranslate"><span class="pre">mz</span></code> measures every qubit, exactly as
+<code class="docutils literal notranslate"><span class="pre">cudaq.sample</span></code> does. A kernel that <code class="docutils literal notranslate"><span class="pre">reset</span></code>s a qubit part-way through gets <strong>one trajectory
+per row</strong>, all its shots drawn from the state that collapse produced — which is what
+<code class="docutils literal notranslate"><span class="pre">cudaq.sample</span></code> does, so R identical rows give R independent trajectories. <code class="docutils literal notranslate"><span class="pre">observe_batch</span></code>
+and <code class="docutils literal notranslate"><span class="pre">get_state_batch</span></code> refuse a <code class="docutils literal notranslate"><span class="pre">reset</span></code> kernel by name rather than return the uncollapsed
+answer.</p>
+<p><code class="docutils literal notranslate"><span class="pre">explicit_measurements=</span></code> is carried across from <code class="docutils literal notranslate"><span class="pre">cudaq.sample</span></code> with its meaning: under it an
+outcome is packed in the order the kernel’s <code class="docutils literal notranslate"><span class="pre">mz</span></code> calls <em>ran</em>, the first of them most
+significant, which is the key <code class="docutils literal notranslate"><span class="pre">cudaq.sample(...,</span> <span class="pre">explicit_measurements=True)</span></code> gives — after
+<code class="docutils literal notranslate"><span class="pre">mz(q[4]);</span> <span class="pre">mz(q[1])</span></code> qubit 4 leads, where by default qubit 1 does — and the accessors read
+that key. It is drawn where CUDA-Q draws it, before any later gate on a measured qubit. A
+kernel that ends by measuring in ascending order, <code class="docutils literal notranslate"><span class="pre">mz(q)</span></code>, is unchanged by it, and the
+tensor is the ordered per-shot sequence either way. What a batch cannot give is refused by
+name instead: a kernel that collapses part-way through, which needs a trajectory per shot;
+a kernel that measures a qubit again, or measures on after a gate on one it has measured,
+whose key CUDA-Q draws in parts; and a kernel whose measurements are drawn before any gate
+has run, which leaves no circuit to batch. A kernel with no <code class="docutils literal notranslate"><span class="pre">mz</span></code> is refused under the flag
+by <code class="docutils literal notranslate"><span class="pre">cudaq.sample</span></code> itself, and so here, in its words.</p>
+<p><strong>A kernel that measures is read the way CUDA-Q reads it — which is not one way.</strong>
+<code class="docutils literal notranslate"><span class="pre">cudaq.sample</span></code> treats <code class="docutils literal notranslate"><span class="pre">mz</span></code> as naming the qubits to report, and <code class="docutils literal notranslate"><span class="pre">sample_batch</span></code> follows.
+<code class="docutils literal notranslate"><span class="pre">cudaq.get_state</span></code> <em>executes</em> the kernel, so it hands back a post-measurement state, each
+qubit collapsed where the kernel measures it; so does <code class="docutils literal notranslate"><span class="pre">get_state_batch</span></code>, a Born-rule draw
+per row at each measurement — and parameters that require grad are refused by name, because
+a collapse has no gradient to carry. <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code> refuses a measured kernel outright, so
+<code class="docutils literal notranslate"><span class="pre">observe_batch</span></code> refuses it in the same words. Three readings of one <code class="docutils literal notranslate"><span class="pre">mz</span></code>, and matching each
+is what keeps a result comparable to the target beside it. <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code>’s check reads the
+kernel it is handed alone, though: a kernel whose called kernel measures passes it, and
+<code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code> answers it, collapsing the state call by call. <code class="docutils literal notranslate"><span class="pre">observe_batch</span></code> refuses such a
+kernel by name instead, where the measurement runs, whatever it changes: a called kernel’s
+<code class="docutils literal notranslate"><span class="pre">mz</span></code> of a qubit certain to read one outcome, of a fresh qubit it takes, or of a qubit in a
+product state with the ones observed is refused too, though <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code> answers each with
+one value. Where <code class="docutils literal notranslate"><span class="pre">cudaq.get_state</span></code> returns one state for such a kernel, its gradient and its
+state on <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code> are refused all the same. A called kernel’s measurement that a
+captured value, a fixed argument, or an argument the calling kernel passes the same for every
+row, switches off, both answer; one that follows a row is refused, as any branch on an argument
+is.</p>
+<p>A measurement under a branch is read as it is written by <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code>, which refuses the
+kernel whatever the branch’s value, and so by <code class="docutils literal notranslate"><span class="pre">observe_batch</span></code>. <code class="docutils literal notranslate"><span class="pre">cudaq.get_state</span></code> runs only the
+measurements the values leave, and so does <code class="docutils literal notranslate"><span class="pre">get_state_batch</span></code> on <code class="docutils literal notranslate"><span class="pre">cuqml</span></code>: where the values of a
+kernel’s fixed arguments, or of what it captured, switch every one of them off, a row is the
+state the kernel leaves, nothing collapsed. Such a kernel is still read as one that measures,
+as CUDA-Q’s check reads it, so its gradient, and its state on <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code>, are refused by
+name, in words that say which of the two can switch it off.</p>
+<p><strong>Refused</strong></p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Asked for</p></th>
+<th class="head"><p>Raised</p></th>
+<th class="head"><p>Write instead</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>An argument that requires grad</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">.detach()</span></code> the argument</p></td>
+</tr>
+<tr class="row-odd"><td><p>A <code class="docutils literal notranslate"><span class="pre">shots_count</span></code> that is not a positive integer</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ValueError</span></code></p></td>
+<td><p>a positive <code class="docutils literal notranslate"><span class="pre">int</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">explicit_measurements=True</span></code> on a kernel that collapses part-way through, measures a qubit again, measures on after a gate on a measured qubit, or is drawn before any gate has run</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cudaq.sample(...,</span> <span class="pre">explicit_measurements=True)</span></code> on the <code class="docutils literal notranslate"><span class="pre">cuqml</span></code> target</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">explicit_measurements=True</span></code> on a kernel that computes an angle from its arguments and that CUDA-Q hands the simulator in other gates than it writes, for what is written after the last measurement on a gate and qubit that CUDA-Q hands a rotation of before it — one written there, or the <code class="docutils literal notranslate"><span class="pre">rz</span></code> it makes of an <code class="docutils literal notranslate"><span class="pre">exp_pauli</span></code> whose word ends on the qubit: any of the refusals above of lined-up angles, such as <code class="docutils literal notranslate"><span class="pre">rx(c,</span> <span class="pre">q)</span></code> and <code class="docutils literal notranslate"><span class="pre">rx.adj(c,</span> <span class="pre">q)</span></code>, or a rotation whose angle has no value for arguments between 0.1 and 3.0, such as <code class="docutils literal notranslate"><span class="pre">rx(np.sqrt(a</span> <span class="pre">-</span> <span class="pre">5.0),</span> <span class="pre">q)</span></code>; and wherever it is written, an <code class="docutils literal notranslate"><span class="pre">exp_pauli</span></code> whose word is taken from a captured list or a list argument, or a rotation on a qubit that an element of a captured list or of a list argument picks</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ValueError</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cudaq.sample(...,</span> <span class="pre">explicit_measurements=True)</span></code> on the <code class="docutils literal notranslate"><span class="pre">cuqml</span></code> target; or leave out what is written after the last measurement, which CUDA-Q draws nothing from</p></td>
+</tr>
+<tr class="row-even"><td><p>On <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code>: a <code class="docutils literal notranslate"><span class="pre">reset</span></code> or a collapse part-way through</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cudaq.set_target(&quot;cuqml&quot;)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>On <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code>: more than 63 measured qubits</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ValueError</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cudaq.sample</span></code> on <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code>, which returns strings</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">explicit_measurements=True</span></code> on a kernel with no <code class="docutils literal notranslate"><span class="pre">mz</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code>, in <code class="docutils literal notranslate"><span class="pre">cudaq.sample</span></code>’s own words</p></td>
+<td><p>an <code class="docutils literal notranslate"><span class="pre">mz</span></code> in the kernel</p></td>
+</tr>
+<tr class="row-odd"><td><p>Forward-mode AD</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code></p></td>
+<td><p>the tensor’s primal</p></td>
+</tr>
+<tr class="row-even"><td><p>On <code class="docutils literal notranslate"><span class="pre">cuqml</span></code>, not even one row fits in GPU memory: its states, or its shots beside the whole result. On <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code>, the draw’s contraction does not fit</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">torch.cuda.OutOfMemoryError</span></code></p></td>
+<td><p>what the message names</p></td>
+</tr>
+<tr class="row-odd"><td><p>In an accessor: a <code class="docutils literal notranslate"><span class="pre">register_name</span></code> other than <code class="docutils literal notranslate"><span class="pre">'__global__'</span></code>, a bitstring of the wrong width, or an index outside the measured qubits</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ValueError</span></code></p></td>
+<td><p>the one register; a bitstring as wide as the qubits measured</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="result-accessors">
+<h3>Result accessors<a class="headerlink" href="#result-accessors" title="Link to this heading"></a></h3>
+<p>The last two results carry their CUDA-Q counterpart’s accessors, answering <strong>per row</strong>,
+since a row is one experiment:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">out</span> <span class="o">=</span> <span class="n">cuqml</span><span class="o">.</span><span class="n">sample_batch</span><span class="p">(</span><span class="n">kernel</span><span class="p">,</span> <span class="n">params</span><span class="o">.</span><span class="n">detach</span><span class="p">())</span>
+<span class="n">out</span><span class="o">.</span><span class="n">most_probable</span><span class="p">();</span> <span class="n">out</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s2">"0101"</span><span class="p">);</span> <span class="n">out</span><span class="o">.</span><span class="n">expectation</span><span class="p">();</span> <span class="n">out</span><span class="o">.</span><span class="n">get_marginal_counts</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
+
+<span class="n">psi</span> <span class="o">=</span> <span class="n">cuqml</span><span class="o">.</span><span class="n">get_state_batch</span><span class="p">(</span><span class="n">kernel</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span>
+<span class="n">psi</span><span class="o">.</span><span class="n">amplitude</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]);</span> <span class="n">psi</span><span class="o">.</span><span class="n">amplitudes</span><span class="p">([</span><span class="s2">"0101"</span><span class="p">,</span> <span class="s2">"1010"</span><span class="p">]);</span> <span class="n">psi</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>accessor</p></th>
+<th class="head"><p>on</p></th>
+<th class="head"><p>batched result</p></th>
+<th class="head"><p>1-D result</p></th>
+<th class="head"><p>the CUDA-Q call returns</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">most_probable(register_name)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sample_batch</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">list[str]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">str</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">str</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">count(bitstring,</span> <span class="pre">register_name)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sample_batch</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(batch,)</span></code> int64</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">int</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">int</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">expectation(register_name)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sample_batch</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(batch,)</span></code> float</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">float</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">float</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">get_marginal_counts(indices,</span> <span class="pre">*,</span> <span class="pre">register_name)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sample_batch</span></code></p></td>
+<td><p>the same type</p></td>
+<td><p>the same type</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SampleResult</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">amplitude(basis)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_state_batch</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(batch,)</span></code> complex</p></td>
+<td><p>0-dim tensor</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">complex</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">amplitudes([basis,</span> <span class="pre">...])</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_state_batch</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(batch,</span> <span class="pre">k)</span></code> complex</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(k,)</span></code> complex</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">list[complex]</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">to_numpy()</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_state_batch</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(batch,</span> <span class="pre">2**n)</span></code> ndarray</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(2**n,)</span></code> ndarray</p></td>
+<td><p>ndarray</p></td>
+</tr>
+</tbody>
+</table>
+<p>They are ordinary tensors otherwise: indexing, <code class="docutils literal notranslate"><span class="pre">unique</span></code>, <code class="docutils literal notranslate"><span class="pre">&#64;</span></code> and the rest behave and cost
+exactly what they did. <code class="docutils literal notranslate"><span class="pre">amplitude</span></code> is least-significant-first, as <code class="docutils literal notranslate"><span class="pre">cudaq.State.amplitude</span></code>
+is, and reads qubit 0 first, as a key <code class="docutils literal notranslate"><span class="pre">cudaq.sample</span></code> prints by default does — so the key of
+a kernel that measures every qubit is already the basis state to ask for. Under
+<code class="docutils literal notranslate"><span class="pre">explicit_measurements=True</span></code> a key reads the qubits in the order the <code class="docutils literal notranslate"><span class="pre">mz</span></code> calls ran, there
+and from <code class="docutils literal notranslate"><span class="pre">sample_batch</span></code> alike, so it is that basis state only where they ran in ascending
+order. It is the two integers that run opposite ways: an outcome packs the qubit its key
+reads first — qubit 0, by default — into its most significant bit and the state’s index
+holds qubit 0 in its least, so an outcome is not an index into the state. That is
+CUDA-Q’s convention in each place rather than one imposed here. <code class="docutils literal notranslate"><span class="pre">cudaq</span></code> has one measurement
+register on this target, so a <code class="docutils literal notranslate"><span class="pre">register_name</span></code> other than <code class="docutils literal notranslate"><span class="pre">'__global__'</span></code> is refused by name;
+note <code class="docutils literal notranslate"><span class="pre">get_marginal_counts</span></code> takes it keyword-only where the other three take it positionally.</p>
+<p>Three of them differ from the CUDA-Q call they mirror, each deliberately. <code class="docutils literal notranslate"><span class="pre">amplitude</span></code> and
+<code class="docutils literal notranslate"><span class="pre">amplitudes</span></code> return tensors where <code class="docutils literal notranslate"><span class="pre">cudaq.State</span></code>’s return a Python <code class="docutils literal notranslate"><span class="pre">complex</span></code> and a list of
+them — that is what keeps them differentiable, and it is why a single parameter vector
+gives a 0-dim tensor rather than collapsing to a <code class="docutils literal notranslate"><span class="pre">complex</span></code> the way <code class="docutils literal notranslate"><span class="pre">most_probable</span></code> and
+<code class="docutils literal notranslate"><span class="pre">count</span></code> collapse to <code class="docutils literal notranslate"><span class="pre">str</span></code> and <code class="docutils literal notranslate"><span class="pre">int</span></code>. <code class="docutils literal notranslate"><span class="pre">to_numpy</span></code> is the opposite case and the only accessor
+that <em>ends</em> the autograd edge, since NumPy has nowhere to keep one; reach for it when
+leaving torch. And <code class="docutils literal notranslate"><span class="pre">expectation</span></code> has no <code class="docutils literal notranslate"><span class="pre">expectation_z</span></code> beside it, because CUDA-Q
+deprecates that spelling in favour of this one.</p>
+<p>The accessors live on what the function returned, not on slices of it — so
+<code class="docutils literal notranslate"><span class="pre">out.count(&quot;01&quot;)[0]</span></code> rather than <code class="docutils literal notranslate"><span class="pre">out[0].count(&quot;01&quot;)</span></code>, since indexing yields a plain
+tensor. That is what keeps indexing, <code class="docutils literal notranslate"><span class="pre">unique</span></code> and <code class="docutils literal notranslate"><span class="pre">&#64;</span></code> costing exactly what they cost on
+any other tensor.</p>
+<p>On <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code> a <code class="docutils literal notranslate"><span class="pre">get_state_batch</span></code> result is no tensor: <code class="docutils literal notranslate"><span class="pre">amplitude</span></code> and <code class="docutils literal notranslate"><span class="pre">amplitudes</span></code>
+contract the basis states they name, with the shapes above, and <code class="docutils literal notranslate"><span class="pre">to_numpy</span></code> is refused, as
+CUDA-Q’s <code class="docutils literal notranslate"><span class="pre">tensornet</span></code> refuses it — see <a class="reference internal" href="#get-state-batch"><code class="docutils literal notranslate"><span class="pre">get_state_batch</span></code></a>.</p>
+</section>
+<section id="torchlayer">
+<h3><code class="docutils literal notranslate"><span class="pre">TorchLayer</span></code><a class="headerlink" href="#torchlayer" title="Link to this heading"></a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">layer</span> <span class="o">=</span> <span class="n">cuqml</span><span class="o">.</span><span class="n">TorchLayer</span><span class="p">(</span><span class="n">kernel</span><span class="p">,</span> <span class="n">weight_shape</span><span class="p">,</span> <span class="n">observables</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">amplitudes</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                         <span class="n">init</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">diff_method</span><span class="o">=</span><span class="s2">"adjoint"</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">())</span>
+<span class="n">out</span> <span class="o">=</span> <span class="n">layer</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Argument</p></th>
+<th class="head"><p>Takes</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">kernel</span></code></p></td>
+<td><p>a <code class="docutils literal notranslate"><span class="pre">&#64;cudaq.kernel</span></code> of exactly one <code class="docutils literal notranslate"><span class="pre">list[float]</span></code>, read as inputs then weights, and any fixed arguments, given as <code class="docutils literal notranslate"><span class="pre">args</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">weight_shape</span></code></p></td>
+<td><p>a positive <code class="docutils literal notranslate"><span class="pre">int</span></code>, or a tuple of them: the shape of the layer’s weights</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">observables</span></code></p></td>
+<td><p>a list or tuple of CUDA-Q spin operators, or one operator; one output column each. Or <code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">amplitudes</span></code></p></td>
+<td><p>keyword-only: a list of basis states whose amplitudes are the output; or <code class="docutils literal notranslate"><span class="pre">None</span></code>. A layer takes <code class="docutils literal notranslate"><span class="pre">observables</span></code> or <code class="docutils literal notranslate"><span class="pre">amplitudes</span></code>, not both</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">init</span></code></p></td>
+<td><p>keyword-only: a callable applied to the weights in place at construction</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">diff_method</span></code></p></td>
+<td><p>keyword-only: <code class="docutils literal notranslate"><span class="pre">&quot;adjoint&quot;</span></code>, the default, or <code class="docutils literal notranslate"><span class="pre">&quot;parameter-shift&quot;</span></code>, which needs observables</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">args</span></code></p></td>
+<td><p>keyword-only: a tuple of the kernel’s other arguments, in its order around its <code class="docutils literal notranslate"><span class="pre">list[float]</span></code>, each one plain value for every row, as <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code> takes it — <code class="docutils literal notranslate"><span class="pre">args=(2,)</span></code> for <code class="docutils literal notranslate"><span class="pre">block(theta:</span> <span class="pre">list[float],</span> <span class="pre">layers:</span> <span class="pre">int)</span></code>. Empty, the default, for a kernel of one <code class="docutils literal notranslate"><span class="pre">list[float]</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">x</span></code></p></td>
+<td><p>a <code class="docutils literal notranslate"><span class="pre">torch.Tensor</span></code> on the GPU at the target’s precision, <code class="docutils literal notranslate"><span class="pre">(*,</span> <span class="pre">n_inputs)</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Returns</strong> a real <code class="docutils literal notranslate"><span class="pre">torch.Tensor</span></code>, differentiable in the weights and in <code class="docutils literal notranslate"><span class="pre">x</span></code>:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Constructed with</p></th>
+<th class="head"><p>Output</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">observables=[...]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(*,</span> <span class="pre">n_obs)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">amplitudes=[...]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(*,</span> <span class="pre">2k)</span></code>: real and imaginary parts, interleaved</p></td>
+</tr>
+<tr class="row-even"><td><p>neither</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(*,</span> <span class="pre">2**(n+1))</span></code>: the state, interleaved the same way. On <code class="docutils literal notranslate"><span class="pre">cuqml</span></code> only</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Attributes:</strong> <code class="docutils literal notranslate"><span class="pre">weights</span></code>, an <code class="docutils literal notranslate"><span class="pre">nn.Parameter</span></code>; <code class="docutils literal notranslate"><span class="pre">n_qubits</span></code>, the captured circuit’s width, <code class="docutils literal notranslate"><span class="pre">None</span></code>
+until the first forward; <code class="docutils literal notranslate"><span class="pre">kernel</span></code>, <code class="docutils literal notranslate"><span class="pre">observables</span></code>, <code class="docutils literal notranslate"><span class="pre">amplitudes</span></code> and <code class="docutils literal notranslate"><span class="pre">diff_method</span></code> as given; and
+<code class="docutils literal notranslate"><span class="pre">args</span></code> as given, which may be given another tuple for the next forward. <code class="docutils literal notranslate"><span class="pre">args</span></code> is no weight:
+it takes no gradient and is not in <code class="docutils literal notranslate"><span class="pre">state_dict</span></code>, as <code class="docutils literal notranslate"><span class="pre">kernel</span></code> is not, so a checkpoint loaded
+into a layer built with other values runs another circuit.</p>
+<p>The same engine as an <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code>, for building a hybrid model:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># block is an ordinary CUDA-Q kernel whose theta is 4 data angles then 2x4 weights</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span>
+    <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span>
+    <span class="n">cuqml</span><span class="o">.</span><span class="n">TorchLayer</span><span class="p">(</span><span class="n">block</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="p">[</span><span class="n">cudaq</span><span class="o">.</span><span class="n">spin</span><span class="o">.</span><span class="n">z</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">)]),</span>
+    <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span>
+<span class="p">)</span><span class="o">.</span><span class="n">cuda</span><span class="p">()</span>
+
+<span class="n">model</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>      <span class="c1"># reaches both Linears and the layer's own weights</span>
+</pre></div>
+</div>
+<p>It owns the weights and concatenates them behind whatever it is handed, so the kernel takes
+exactly one <code class="docutils literal notranslate"><span class="pre">list[float]</span></code>, its <code class="docutils literal notranslate"><span class="pre">theta</span></code>, which is <code class="docutils literal notranslate"><span class="pre">[inputs...,</span> <span class="pre">weights...]</span></code>, beside its fixed
+arguments in <code class="docutils literal notranslate"><span class="pre">args</span></code>; a kernel with separate data and weight arguments is for
+<code class="docutils literal notranslate"><span class="pre">observe_batch(kernel,</span> <span class="pre">h,</span> <span class="pre">x,</span> <span class="pre">w)</span></code> instead. A kernel whose depth is an <code class="docutils literal notranslate"><span class="pre">int</span></code> argument,
+<code class="docutils literal notranslate"><span class="pre">deep(theta:</span> <span class="pre">list[float],</span> <span class="pre">layers:</span> <span class="pre">int)</span></code>, makes a layer at a depth: <code class="docutils literal notranslate"><span class="pre">TorchLayer(deep,</span> <span class="pre">(2,</span> <span class="pre">4),</span> <span class="pre">observables,</span> <span class="pre">args=(2,))</span></code>; a layer of another weight shape is another depth. The
+output is <code class="docutils literal notranslate"><span class="pre">(*,</span> <span class="pre">n_obs)</span></code>, every observable out of one sweep rather than one sweep each. Like
+<code class="docutils literal notranslate"><span class="pre">nn.Linear</span></code> it takes <code class="docutils literal notranslate"><span class="pre">(*,</span> <span class="pre">n_inputs)</span></code> and returns <code class="docutils literal notranslate"><span class="pre">(*,</span> <span class="pre">n_out)</span></code>, so a <code class="docutils literal notranslate"><span class="pre">(batch,</span> <span class="pre">seq,</span> <span class="pre">features)</span></code>
+activation passes straight through and the layer drops between two <code class="docutils literal notranslate"><span class="pre">Linear</span></code>s that carry a
+sequence axis. Rows are independent, so the leading axes are flattened into the engine’s
+batch — a <code class="docutils literal notranslate"><span class="pre">(32,</span> <span class="pre">128,</span> <span class="pre">4)</span></code> input is 4096 rows, and a memory refusal will say 4096. The
+gradient reaches the layer <em>in front of</em> the circuit, which is what makes a hybrid model
+train: to the engine, the inputs are just more circuit parameters.</p>
+<p><code class="docutils literal notranslate"><span class="pre">observables=None</span></code> without <code class="docutils literal notranslate"><span class="pre">amplitudes=</span></code> returns the state as <code class="docutils literal notranslate"><span class="pre">(batch,</span> <span class="pre">2**(n+1))</span></code> real
+instead — <code class="docutils literal notranslate"><span class="pre">get_state_batch</span></code> in the form a classical layer takes. That width is <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">2**n</span></code>,
+one pair per complex amplitude, interleaved as <code class="docutils literal notranslate"><span class="pre">torch.view_as_real</span></code> lays them out:
+<code class="docutils literal notranslate"><span class="pre">[re_0,</span> <span class="pre">im_0,</span> <span class="pre">re_1,</span> <span class="pre">im_1,</span> <span class="pre">...]</span></code>. It is not the split real/imag storage the kernels use
+— that layout is internal and never surfaces. With the same <code class="docutils literal notranslate"><span class="pre">block</span></code> as above, whose four
+qubits make that width <code class="docutils literal notranslate"><span class="pre">2**(4+1)</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">layer</span> <span class="o">=</span> <span class="n">cuqml</span><span class="o">.</span><span class="n">TorchLayer</span><span class="p">(</span><span class="n">block</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>       <span class="c1"># no observables -&gt; the state itself</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span><span class="n">layer</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">2</span> <span class="o">**</span> <span class="p">(</span><span class="mi">4</span> <span class="o">+</span> <span class="mi">1</span><span class="p">),</span> <span class="mi">2</span><span class="p">))</span><span class="o">.</span><span class="n">cuda</span><span class="p">()</span>
+
+<span class="n">model</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>                     <span class="c1"># reaches the Linear and the layer's weights</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">amplitudes=</span></code> takes basis states, as <code class="docutils literal notranslate"><span class="pre">get_state_batch(...).amplitudes</span></code> does, and returns
+only theirs, as <code class="docutils literal notranslate"><span class="pre">(*,</span> <span class="pre">2k)</span></code> real interleaved the same way. It is that call viewed as real, on
+either target — and on <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code>, which has no state to return, it is how a layer
+reads amplitudes at all:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">layer</span> <span class="o">=</span> <span class="n">cuqml</span><span class="o">.</span><span class="n">TorchLayer</span><span class="p">(</span><span class="n">block</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">amplitudes</span><span class="o">=</span><span class="p">[</span><span class="s2">"0000"</span><span class="p">,</span> <span class="s2">"1111"</span><span class="p">])</span>   <span class="c1"># (batch, 4) real</span>
+</pre></div>
+</div>
+<p>A layer returns observables or amplitudes, so it takes one or the other. Neither the state
+nor an amplitude is an expectation value, which is what parameter shift differentiates, so
+without observables <code class="docutils literal notranslate"><span class="pre">diff_method=&quot;parameter-shift&quot;</span></code> is refused by name; the default takes
+the gradient, by the adjoint sweep or, on <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code>, reverse mode.</p>
+<p><code class="docutils literal notranslate"><span class="pre">weights</span></code> is an ordinary <code class="docutils literal notranslate"><span class="pre">nn.Parameter</span></code> initialised uniformly on <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">2*pi)</span></code>, so
+<code class="docutils literal notranslate"><span class="pre">torch.nn.init.zeros_(layer.weights)</span></code> after construction works exactly as it does on any
+torch layer; <code class="docutils literal notranslate"><span class="pre">init=</span></code> takes the same in-place callable at construction instead. The two are
+equivalent — <code class="docutils literal notranslate"><span class="pre">init=</span></code> is PennyLane’s convention rather than torch’s, where no stock layer
+carries such an argument — so reach for whichever your model code already uses.</p>
+<p><code class="docutils literal notranslate"><span class="pre">n_qubits</span></code> reports the width of the captured circuit. The layer is never told it: the width
+belongs to the CUDA-Q kernel and is recovered by capture, so it reads <code class="docutils literal notranslate"><span class="pre">None</span></code> until the first
+forward has run. It follows the kernel: where a captured Python variable or <code class="docutils literal notranslate"><span class="pre">args</span></code> changes the
+circuit’s width, <code class="docutils literal notranslate"><span class="pre">n_qubits</span></code> is the new width from the next forward on, and the layer checks its
+parameter vector and its <code class="docutils literal notranslate"><span class="pre">amplitudes</span></code> again. With neither observables nor amplitudes it is what
+sizes the next layer’s input, <code class="docutils literal notranslate"><span class="pre">2**(n_qubits</span> <span class="pre">+</span> <span class="pre">1)</span></code>.</p>
+<p><strong>Refused</strong></p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Asked for</p></th>
+<th class="head"><p>Raised</p></th>
+<th class="head"><p>Write instead</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>A kernel that does not take exactly one <code class="docutils literal notranslate"><span class="pre">list[float]</span></code> and no <code class="docutils literal notranslate"><span class="pre">float</span></code>, or <code class="docutils literal notranslate"><span class="pre">args</span></code> that are not as many as its other arguments</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TypeError</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">observe_batch(kernel,</span> <span class="pre">h,</span> <span class="pre">x,</span> <span class="pre">w)</span></code> for separate data and weights; <code class="docutils literal notranslate"><span class="pre">args</span></code> with a value for each of the kernel’s other arguments, in its order</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">args</span></code> that is not a tuple, at construction or given later</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TypeError</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">args=(2,)</span></code> for one</p></td>
+</tr>
+<tr class="row-even"><td><p>A kernel that never reads some of the inputs or weights it is handed; found at the first forward, and again where a captured variable or <code class="docutils literal notranslate"><span class="pre">args</span></code> changes what the kernel reads</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ValueError</span></code></p></td>
+<td><p>a <code class="docutils literal notranslate"><span class="pre">weight_shape</span></code> and an input width the kernel reads in full</p></td>
+</tr>
+<tr class="row-odd"><td><p>A <code class="docutils literal notranslate"><span class="pre">weight_shape</span></code> that is not a positive <code class="docutils literal notranslate"><span class="pre">int</span></code> or a tuple of them</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ValueError</span></code></p></td>
+<td><p>a positive size</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">observables</span></code> that is empty</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ValueError</span></code></p></td>
+<td><p>at least one operator, or <code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Both <code class="docutils literal notranslate"><span class="pre">observables</span></code> and <code class="docutils literal notranslate"><span class="pre">amplitudes</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ValueError</span></code></p></td>
+<td><p>one of them</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">amplitudes</span></code> as one string, or empty</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TypeError</span></code> or <code class="docutils literal notranslate"><span class="pre">ValueError</span></code></p></td>
+<td><p>a list of basis states</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">diff_method=&quot;parameter-shift&quot;</span></code> without observables, or a <code class="docutils literal notranslate"><span class="pre">diff_method</span></code> other than the two</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ValueError</span></code></p></td>
+<td><p>the default, <code class="docutils literal notranslate"><span class="pre">&quot;adjoint&quot;</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>A basis state in <code class="docutils literal notranslate"><span class="pre">amplitudes</span></code> that is not bits, or not one bit per qubit; found at the first forward, and again where a captured variable or <code class="docutils literal notranslate"><span class="pre">args</span></code> changes the circuit’s width</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TypeError</span></code> or <code class="docutils literal notranslate"><span class="pre">ValueError</span></code></p></td>
+<td><p>a string of <code class="docutils literal notranslate"><span class="pre">0</span></code> and <code class="docutils literal notranslate"><span class="pre">1</span></code>, one per qubit</p></td>
+</tr>
+<tr class="row-odd"><td><p>On <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code>: neither observables nor amplitudes</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code></p></td>
+<td><p>observables, amplitudes, or <code class="docutils literal notranslate"><span class="pre">cuqml</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>An input that is not a tensor, has no feature axis, or is on the CPU</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TypeError</span></code> or <code class="docutils literal notranslate"><span class="pre">ValueError</span></code></p></td>
+<td><p>a CUDA tensor <code class="docutils literal notranslate"><span class="pre">(*,</span> <span class="pre">n_inputs)</span></code>; move the model with <code class="docutils literal notranslate"><span class="pre">.cuda()</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Weights at another precision than the target’s</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TypeError</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">.float()</span></code> or <code class="docutils literal notranslate"><span class="pre">.double()</span></code> to match the target</p></td>
+</tr>
+<tr class="row-even"><td><p>What the call beneath it refuses — <code class="docutils literal notranslate"><span class="pre">observe_batch</span></code> with observables, <code class="docutils literal notranslate"><span class="pre">get_state_batch</span></code> without: a kernel that resets; one that measures, with observables, and without them while the inputs or weights require grad; an operator with a complex coefficient, a second derivative, forward-mode AD, what does not fit in memory</p></td>
+<td><p>as that call raises it</p></td>
+<td><p>as for that call; without observables, a kernel that measures is evaluated under <code class="docutils literal notranslate"><span class="pre">torch.no_grad()</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="cuda-q-s-own-calls-on-the-cuqml-targets">
+<span id="cuda-qs-own-calls-on-the-cuqml-targets"></span><h2>CUDA-Q’s own calls on the cuqml targets<a class="headerlink" href="#cuda-q-s-own-calls-on-the-cuqml-targets" title="Link to this heading"></a></h2>
+<p>CUDA-Q’s functions stay CUDA-Q’s. On a cuqml target each takes what it takes on any other
+target and returns CUDA-Q’s own type; none of them has a batch axis, and none returns a torch
+tensor. The rows are backed by the run behind <a class="reference internal" href="cuqml-beside-cudaq.html"><span class="std std-doc">cuqml-beside-cudaq.md</span></a>,
+by <code class="docutils literal notranslate"><span class="pre">verify/verify_api.py</span></code> on <code class="docutils literal notranslate"><span class="pre">cuqml</span></code>, and by <code class="docutils literal notranslate"><span class="pre">verify/tensornet.py</span></code>, <code class="docutils literal notranslate"><span class="pre">verify/equivalence.py</span></code> and
+<code class="docutils literal notranslate"><span class="pre">verify/angles.py</span></code> for the refusals. Two refusals on <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code>, of
+<code class="docutils literal notranslate"><span class="pre">cudaq.State.from_data</span></code> and of a non-unitary matrix, rest on the plugin’s source alone.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>CUDA-Q call</p></th>
+<th class="head"><p>It returns</p></th>
+<th class="head"><p>On <code class="docutils literal notranslate"><span class="pre">cuqml</span></code></p></th>
+<th class="head"><p>On <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cudaq.observe(kernel,</span> <span class="pre">h,</span> <span class="pre">*args)</span></code>, with or without <code class="docutils literal notranslate"><span class="pre">shots_count</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cudaq.ObserveResult</span></code></p></td>
+<td><p>supported</p></td>
+<td><p>supported; a kernel with a <code class="docutils literal notranslate"><span class="pre">reset</span></code> is refused</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cudaq.sample(kernel,</span> <span class="pre">*args)</span></code>, with or without <code class="docutils literal notranslate"><span class="pre">explicit_measurements</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cudaq.SampleResult</span></code></p></td>
+<td><p>supported</p></td>
+<td><p>supported where the measurements are drawn as shots; a collapse or a <code class="docutils literal notranslate"><span class="pre">reset</span></code> is refused</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cudaq.get_state(kernel,</span> <span class="pre">*args)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cudaq.State</span></code>, with its <code class="docutils literal notranslate"><span class="pre">amplitude</span></code>, <code class="docutils literal notranslate"><span class="pre">amplitudes</span></code>, <code class="docutils literal notranslate"><span class="pre">overlap</span></code>, <code class="docutils literal notranslate"><span class="pre">num_qubits</span></code> and <code class="docutils literal notranslate"><span class="pre">to_numpy</span></code></p></td>
+<td><p>supported</p></td>
+<td><p>refused: use <code class="docutils literal notranslate"><span class="pre">cuqml</span></code>, or <code class="docutils literal notranslate"><span class="pre">cuqml.get_state_batch(...).amplitudes(...)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cudaq.run(kernel,</span> <span class="pre">*args)</span></code></p></td>
+<td><p>a list, one return value per shot</p></td>
+<td><p>supported</p></td>
+<td><p>refused: it collapses the state</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cudaq.gradients</span></code>, <code class="docutils literal notranslate"><span class="pre">cudaq.optimizers</span></code></p></td>
+<td><p>CUDA-Q’s own</p></td>
+<td><p>supported</p></td>
+<td><p>supported</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cudaq.register_operation(name,</span> <span class="pre">matrix)</span></code></p></td>
+<td><p>nothing</p></td>
+<td><p>supported in the shapes under <a class="reference internal" href="#custom-operations">Custom operations</a>. A non-unitary matrix is refused when a kernel that applies it runs</p></td>
+<td><p>supported; a non-unitary matrix is refused the same way</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cudaq.set_random_seed(seed)</span></code></p></td>
+<td><p>nothing</p></td>
+<td><p>supported: see <a class="reference internal" href="#seeding">Seeding</a></p></td>
+<td><p>supported</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cudaq.State.from_data(...)</span></code>, or a register started from amplitudes</p></td>
+<td><p></p></td>
+<td><p>refused</p></td>
+<td><p>refused</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">noise_model=</span></code>, <code class="docutils literal notranslate"><span class="pre">cudaq.set_noise(...)</span></code></p></td>
+<td><p></p></td>
+<td><p>refused: see <a class="reference internal" href="#noise">Noise</a></p></td>
+<td><p>refused</p></td>
+</tr>
+</tbody>
+</table>
+<p>A refusal that comes back through a CUDA-Q call is a <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code> whose text contains
+<code class="docutils literal notranslate"><span class="pre">cuqml</span> <span class="pre">target:</span></code>. CUDA-Q may put words of its own in front, as it does for <code class="docutils literal notranslate"><span class="pre">cudaq.run</span></code> on
+<code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code>.</p>
+<section id="what-comes-from-cuda-q-unchanged">
+<h3>What comes from CUDA-Q unchanged<a class="headerlink" href="#what-comes-from-cuda-q-unchanged" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">sample</span></code>, <code class="docutils literal notranslate"><span class="pre">run</span></code>, gate definitions and CUDA-Q’s own optimisers come from CUDA-Q itself,
+unchanged, on the <code class="docutils literal notranslate"><span class="pre">cuqml</span></code> target. CuQML defines no circuit API.</p>
+<p>One exception: <strong>state initialisation is not supported</strong>. <code class="docutils literal notranslate"><span class="pre">cudaq.State.from_data</span></code> raises
+here where <code class="docutils literal notranslate"><span class="pre">qpp-cpu</span></code> and <code class="docutils literal notranslate"><span class="pre">nvidia</span></code> return a state, so a state cannot be built from your own
+amplitudes and cannot be handed to a kernel as a starting point — including a state this
+target itself produced. Circuits start from <code class="docutils literal notranslate"><span class="pre">|0...0&gt;</span></code> and get there by applying gates. The
+refusal is by name rather than a state that quietly ignores the data.</p>
+</section>
+</section>
+<section id="seeding">
+<h2>Seeding<a class="headerlink" href="#seeding" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">cudaq.set_random_seed(seed)</span></code> reaches every draw cuqml makes — a shot, a mid-circuit
+collapse, a <code class="docutils literal notranslate"><span class="pre">reset</span></code>, and the <code class="docutils literal notranslate"><span class="pre">torch.binomial</span></code> behind a sampled expectation. Seed, run,
+re-seed, run again and the results are byte-identical; <code class="docutils literal notranslate"><span class="pre">verify/sampling.py</span></code> checks that
+and holds <code class="docutils literal notranslate"><span class="pre">qpp-cpu</span></code> to the same test in the same run, so the bar is what CUDA-Q delivers.
+One case is narrower: a <code class="docutils literal notranslate"><span class="pre">sample_batch</span></code> too large to hold at once draws slice by slice, so
+it repeats byte for byte only where the memory free slices it the same way — and what the
+first call leaves allocated, its own result while it is still held, can be enough to change
+that.</p>
+<p>Until you call it, draws come from torch’s default generator, so <code class="docutils literal notranslate"><span class="pre">torch.manual_seed()</span></code>
+works as it always did. Once CUDA-Q has been given a seed, that seed is the one in
+effect — which is what asking a CUDA-Q API for reproducibility ought to mean.</p>
+<p>A seed is reproducible, not portable. cuqml’s draws come from a torch generator, so the
+same seed gives a different sequence than <code class="docutils literal notranslate"><span class="pre">qpp-cpu</span></code> or <code class="docutils literal notranslate"><span class="pre">nvidia</span></code>, which share CUDA-Q’s own
+RNG and therefore match each other. The API and the distribution are unchanged; only the
+stream differs — which is why <code class="docutils literal notranslate"><span class="pre">verify/sampling.py</span></code> holds the draw to the spread CUDA-Q
+shows against its own runs rather than to its exact sequence.</p>
+</section>
+<section id="custom-operations">
+<h2>Custom operations<a class="headerlink" href="#custom-operations" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">cudaq.register_operation</span></code> names a matrix rather than a gate, so there is nothing to look
+up: the shape is the whole dispatch. A <code class="docutils literal notranslate"><span class="pre">k</span></code>-qubit unitary on 1 or 2 targets runs under up
+to 4 controls, and 3 or 4 targets run uncontrolled; anything outside that raises naming
+the gate and its shape.</p>
+<p>The operation is its matrix, whatever it is called. Register a name again with another matrix
+and every kernel first called after that runs the new one, on both targets and in every call.
+A kernel that has already been called keeps the matrix it was compiled with where the
+operation is in its own body, as on every CUDA-Q target, and follows a kernel it calls once
+that kernel is written again. <code class="docutils literal notranslate"><span class="pre">op.adj</span></code> is the adjoint matrix under the same name. A name that
+is also a built-in gate’s is the registered matrix wherever CUDA-Q hands the operation over:
+always in another case (<code class="docutils literal notranslate"><span class="pre">S</span></code>, <code class="docutils literal notranslate"><span class="pre">X</span></code>, <code class="docutils literal notranslate"><span class="pre">Rx</span></code>), and under the gate’s own spelling where CUDA-Q 0.16
+makes it the operation, which is <code class="docutils literal notranslate"><span class="pre">sdg.adj</span></code>, <code class="docutils literal notranslate"><span class="pre">sdg.ctrl</span></code>, <code class="docutils literal notranslate"><span class="pre">tdg.adj</span></code>, <code class="docutils literal notranslate"><span class="pre">tdg.ctrl</span></code> and <code class="docutils literal notranslate"><span class="pre">swap.adj</span></code>.
+<code class="docutils literal notranslate"><span class="pre">sdg(q)</span></code>, <code class="docutils literal notranslate"><span class="pre">tdg(q)</span></code>, <code class="docutils literal notranslate"><span class="pre">swap(a,</span> <span class="pre">b)</span></code>, <code class="docutils literal notranslate"><span class="pre">swap.ctrl</span></code> and every spelling of <code class="docutils literal notranslate"><span class="pre">s</span></code> and <code class="docutils literal notranslate"><span class="pre">h</span></code> stay the
+gates, on every target.</p>
+<p><strong>A non-unitary matrix is refused</strong>, which is a deliberate divergence. CUDA-Q accepts one
+— measured, <code class="docutils literal notranslate"><span class="pre">qpp-cpu</span></code> takes <code class="docutils literal notranslate"><span class="pre">diag(1,</span> <span class="pre">2)</span></code> and returns a state of norm² 2.5 — and every
+probability and expectation drawn from that state is then wrong with nothing to signal
+it. The tolerance follows the target’s precision, 1e-5 at fp32 and 1e-10 at fp64, because
+the matrix arrives already rounded to it.</p>
+</section>
+<section id="noise">
+<h2>Noise<a class="headerlink" href="#noise" title="Link to this heading"></a></h2>
+<p>Noisy simulation is not supported. There are no density-matrix or trajectory
+kernels, so a noise model raises rather than silently returning a noiseless result: a
+<code class="docutils literal notranslate"><span class="pre">noise_model=</span></code> handed to a CUDA-Q call, and one set with <code class="docutils literal notranslate"><span class="pre">cudaq.set_noise</span></code>, under which
+CUDA-Q’s calls and the four batched ones alike refuse by name — on a kernel already
+captured as on a new one — until <code class="docutils literal notranslate"><span class="pre">cudaq.unset_noise()</span></code>. A refused <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code> or
+<code class="docutils literal notranslate"><span class="pre">cudaq.run</span></code> leaves the <code class="docutils literal notranslate"><span class="pre">noise_model=</span></code> it was handed set as well — CUDA-Q 0.16 unsets it
+only when the call returns — so <code class="docutils literal notranslate"><span class="pre">cudaq.unset_noise()</span></code> is needed after one of those too.</p>
+</section>
+<section id="refusals-at-a-glance">
+<h2>Refusals at a glance<a class="headerlink" href="#refusals-at-a-glance" title="Link to this heading"></a></h2>
+<p>These are not tied to one call. Refusals that belong to one call are in its section, and
+refusals of a kernel are under <a class="reference internal" href="#kernel-arguments">Kernel arguments</a>.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Asked for</p></th>
+<th class="head"><p>Raised</p></th>
+<th class="head"><p>Write instead</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>A batched call under a target that is neither <code class="docutils literal notranslate"><span class="pre">cuqml</span></code> nor <code class="docutils literal notranslate"><span class="pre">cuqml-tensornet</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cudaq.set_target(&quot;cuqml&quot;)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>A batched call while CUDA-Q holds a noise model</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cudaq.unset_noise()</span></code>, or a CUDA-Q target built for noise</p></td>
+</tr>
+<tr class="row-even"><td><p>A tensor at the other precision</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TypeError</span></code></p></td>
+<td><p>cast it, or select the precision with <code class="docutils literal notranslate"><span class="pre">option=</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>A tensor on the CPU</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ValueError</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">.cuda()</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>A NumPy array or a list where a tensor is due</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TypeError</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">torch.as_tensor(...,</span> <span class="pre">device=&quot;cuda&quot;)</span></code> at the target’s dtype</p></td>
+</tr>
+<tr class="row-odd"><td><p>The wrong number of arguments, none of the <code class="docutils literal notranslate"><span class="pre">list[float]</span></code> and <code class="docutils literal notranslate"><span class="pre">float</span></code> ones a tensor, or a kernel with none of those</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TypeError</span></code></p></td>
+<td><p>the kernel’s own arguments, at least one a tensor; <code class="docutils literal notranslate"><span class="pre">cudaq.observe</span></code> and its siblings for a kernel whose arguments are all fixed</p></td>
+</tr>
+<tr class="row-even"><td><p>A tensor for a fixed argument</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TypeError</span></code></p></td>
+<td><p>its value, <code class="docutils literal notranslate"><span class="pre">t.item()</span></code> or <code class="docutils literal notranslate"><span class="pre">t.tolist()</span></code>; for a value per row, a call per value</p></td>
+</tr>
+<tr class="row-odd"><td><p>Tensors on two devices, batch axes of two sizes, or a tensor with too many axes for its argument</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ValueError</span></code></p></td>
+<td><p>one device, one batch size; <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> or <code class="docutils literal notranslate"><span class="pre">(batch,</span> <span class="pre">n)</span></code> for a <code class="docutils literal notranslate"><span class="pre">list[float]</span></code>, <code class="docutils literal notranslate"><span class="pre">()</span></code> or <code class="docutils literal notranslate"><span class="pre">(batch,)</span></code> for a <code class="docutils literal notranslate"><span class="pre">float</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Tensors at two dtypes</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TypeError</span></code></p></td>
+<td><p>one dtype, the target’s</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">torch._dynamo</span></code> after <code class="docutils literal notranslate"><span class="pre">cudaq</span></code> was imported before <code class="docutils literal notranslate"><span class="pre">cuqml</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ImportError</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">cuqml</span></code> before <code class="docutils literal notranslate"><span class="pre">cudaq</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="install.html" class="btn btn-neutral float-left" title="Install: why each step is there" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="known-limits.html" class="btn btn-neutral float-right" title="Known limits" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

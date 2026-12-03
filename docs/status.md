@@ -6,15 +6,14 @@ to date before stopping ([development.md](development.md) §6). Last brought up 
 
 ## 1. Baseline
 
-- **Branch from:** `issue-fixes`, once it is pushed (section 5). It is `docs-restructure`
-  (`01f45ce873eaa80b3035d6e23e605d7a42b9be7b`) plus the series section 6 lists under it:
-  sixteen commits that change code, which fix the six issues of the reviewer's report of
-  2026-11 and what fixing them found, add one capability, fixed arguments, and delete five
-  pieces of unused code, four of them listed in this file and the fifth in the report; then
-  the guide, the generated page and the published tables brought up to date, and this file.
-  It is the newest of fourteen branches stacked one on another, and holds all of them.
-- **The default branch, `main`, is 120 commits behind it** (`3573dfa`). It has no
-  tensor-network target, no fp64, no `docs/` and no `skills/`.
+- **Branch from:** `main`. Its first commit, `bf5393a`, imported as files the source
+  repository's `issue-fixes` series, which section 6 lists: sixteen commits that change code,
+  which fix the six issues of the reviewer's report of 2026-11 and what fixing them found, add
+  one capability, fixed arguments, and delete five pieces of unused code, four of them listed
+  in this file and the fifth in the report; then the guide, the generated page and the
+  published tables brought up to date, and this file. The commits section 6 and section 3 cite
+  are that repository's, and are not in this one's history.
+- **Released:** `04f0bfc`, tag `v0.1.0`, cuqml 0.1.0 on PyPI.
 
 ## 2. State
 
@@ -29,7 +28,7 @@ the run is recorded in section 3. *Accepted* means the human approved it.
 | Guide, `skills/cuqml-guide/SKILL.md` | Yes | Tested on the nine tasks this branch's changes bear on, before its edits and as it stands after them, judged on `f928efe`'s engine; its scripts print the same lines on `bb8a2d4`'s, warnings aside (`BENCHMARK.md`, `1655e24`). Its other sixteen positive tasks were last run with an earlier text, its three negative cases never | Not recorded |
 | Published benchmark tables | Yes | Every published sweep measured again at `bb8a2d4624d8003dfc16c7e1035eba686643623a`, on RTX 5090, CUDA-Q 0.16.0, torch 2.12.0+cu130, 2026-12-02: every cell comparing cuqml with CUDA-Q or cuTensorNet agreed within its sweep's bar; the 10 that printed `MISMATCH` are PennyLane's against CUDA-Q at fp64, in `hybrid_batch_sweep_fp64` and `hybrid_qubit_sweep_fp64`. PennyLane's install line for `hybrid_sweep.py` now pulls `custatevec-cu12` 1.15.1, which the re-run used and `benchmarks/README.md` now names in place of 1.15.0 | Not recorded |
 
-None of the changes in section 6 is on the default branch.
+Every change in section 6 is on `main`, imported as files in `bf5393a`.
 
 ## 3. Verification runs
 
@@ -415,10 +414,7 @@ under *Repository*.
 
 ### Repository
 
-- There is no license file.
-- The package version has been `0.1.0` since `a7a12b5` (2026-08-22), through every change in
-  section 6.
-- `requirements.txt:24` pins pytest "for the test suite" and `pyproject.toml:15` requires it.
+- `requirements.txt:24` pins pytest "for the test suite" and `pyproject.toml:22` requires it.
   There is no test suite.
 - `pyproject.toml:11` asks for `torch>=2.0`; the kernels build against torch 2.12's headers
   (`cuqml/cute/ops.py:280`).
@@ -498,10 +494,13 @@ under *Repository*.
 
 ## 5. Next action
 
-1. Push `issue-fixes`, on the human's yes.
-2. Open a draft pull request of it on `docs-restructure`, on a yes of its own.
-3. Decide what happens to the guide's test files.
-4. Fix the comments listed above, as a change of its own with a verification run.
+1. The 0.1.1 candidates that installing 0.1.0 from PyPI in a clean venv found, each on the
+   human's yes: README's pip route naming `cuda-quantum-cu13==0.16.0`, where `cudaq==0.16.0`
+   chose CUDA-Q's CUDA 12 build; the kernels' compiler chosen to match torch's CUDA version,
+   and named, where the host's own `nvcc` on `PATH` was taken; the NVQIR headers fetched in
+   parallel, where 67 fetched one at a time took most of an 88.6 s first import.
+2. Decide what happens to the guide's test files.
+3. Fix the comments listed above, as a change of its own with a verification run.
 
 ## 6. Changes since `main`, by branch
 

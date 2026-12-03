@@ -19,8 +19,7 @@ and replaces nothing: where it and `CLAUDE.md`/`AGENTS.md` differ, they govern.
   verified, and what is open.
 - Read [known-limits.md](known-limits.md), so that a known limit is neither reported as a
   defect nor built by accident.
-- Work on a new branch on top of the baseline that `status.md` names. The default branch is
-  behind it.
+- Work on a new branch on top of the baseline that `status.md` names.
 
 ## 2. Code map
 

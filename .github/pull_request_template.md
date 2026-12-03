@@ -11,8 +11,9 @@
 - [ ] New behaviour comes with new checks under `verify/`, held against CUDA-Q's own simulator
       on the same input, not against a hand-written value. No check is deleted; a check
       believed wrong is fixed in place, with the reason beside it.
-- [ ] Existing calls take the same arguments, return the same results and refuse the same
-      things, and the generic case runs no slower. What cannot be honoured raises, and says
+- [ ] Apart from the wrong result a fix corrects or what an addition adds, existing calls
+      take the same arguments, return the same results and refuse the same things, and the
+      generic case runs no slower. What cannot be honoured raises, and says
       what was asked for and what was missing.
 - [ ] Where speed is claimed or could move, the sweeps that cover the path are measured again
       (procedure.md Part B), each table, CSV file and figure from one run.

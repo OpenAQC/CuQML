@@ -239,6 +239,7 @@ The summary, every table and how to read them are in
 | understand how the engine works | [`docs/how-it-works.md`](https://github.com/OpenAQC/CuQML/blob/main/docs/how-it-works.md) |
 | see the benchmarks | [`benchmarks/README.md`](https://github.com/OpenAQC/CuQML/blob/main/benchmarks/README.md) |
 | see each call run beside CUDA-Q's | [`docs/cuqml-beside-cudaq.md`](https://github.com/OpenAQC/CuQML/blob/main/docs/cuqml-beside-cudaq.md), generated from one run |
+| contribute: report a bug, share your work, send a fix or a feature | [`CONTRIBUTING.md`](https://github.com/OpenAQC/CuQML/blob/main/CONTRIBUTING.md) |
 | change cuqml | [`CLAUDE.md`](https://github.com/OpenAQC/CuQML/blob/main/CLAUDE.md)/[`AGENTS.md`](https://github.com/OpenAQC/CuQML/blob/main/AGENTS.md), the rules (one text under two names), then [`docs/development.md`](https://github.com/OpenAQC/CuQML/blob/main/docs/development.md) |
 | verify a change or run a benchmark | [`docs/procedure.md`](https://github.com/OpenAQC/CuQML/blob/main/docs/procedure.md) |
 | know where development stands, before contributing | [`docs/status.md`](https://github.com/OpenAQC/CuQML/blob/main/docs/status.md) |

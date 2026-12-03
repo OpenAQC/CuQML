@@ -6,12 +6,15 @@ __pycache__/
 # superseded copies of it, so they must be ignored rather than merely deleted.
 .ipynb_checkpoints/
 
-# Build output. verify/build_backend.py rebuilds the NVQIR plugin from
-# cuqml/cute/nvqir_cuqml.cpp in one g++ call, and the CuTe kernels JIT-compile at
-# first use, so nothing here needs to ship.
+# Build output. The first `import cuqml` builds the NVQIR plugins from
+# cuqml/cute/nvqir_cuqml.cpp in a temporary directory, and the CuTe kernels JIT-compile
+# at first use, so nothing compiled needs to ship.
 build/
 *.so
 
 # Packaging output from `pip install .`
 *.egg-info/
 dist/
+
+# The documentation site, built from docs/ by `sphinx-build` (.github/workflows/docs.yml)
+docs/_build/

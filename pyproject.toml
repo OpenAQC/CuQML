@@ -21,13 +21,27 @@ Issues = "https://github.com/OpenAQC/CuQML/issues"
 [project.optional-dependencies]
 dev = ["pytest>=7.0"]
 plot = ["matplotlib==3.11.0"]   # the version the published figures were drawn with
+# The documentation site, at the versions it builds with no warning. The docs workflow
+# installs these alone: the site needs neither cuqml nor its torch.
+doc = [
+    "sphinx==9.1.1",
+    "sphinx-rtd-theme==3.1.0",
+    "myst-parser==5.2.0",
+    "sphinxcontrib-mermaid==2.1.1",
+    # what decides the parse and its warnings, pinned for the same reason
+    "docutils==0.22.4",
+    "Pygments==2.21.0",
+    "markdown-it-py==4.3.0",
+    "mdit-py-plugins==0.7.0",
+]
 
 [tool.setuptools.packages.find]
 include = ["cuqml*"]
 
 [tool.setuptools.package-data]
-# The kernels are JIT-built from these sources at first use, and
-# verify/build_backend.py compiles nvqir_cuqml.cpp against the local CUDA-Q install.
-# A wheel missing any of them installs cleanly and then fails to compile at runtime,
+# The kernels are JIT-built from these sources at first use, and the first
+# `import cuqml` compiles nvqir_cuqml.cpp against the local CUDA-Q install and installs
+# it there with the two target files, cuqml.yml and cuqml-tensornet.yml (cute/nvqir.py).
+# A wheel missing any of them installs cleanly and then fails at import or at runtime,
 # so none of it is optional.
-"cuqml.cute" = ["csrc/*.cu", "csrc/*.cuh", "csrc/*.h", "*.cpp"]
+"cuqml.cute" = ["csrc/*.cu", "csrc/*.cuh", "csrc/*.h", "*.cpp", "*.yml"]

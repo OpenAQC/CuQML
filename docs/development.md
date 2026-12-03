@@ -34,6 +34,7 @@ table restates none of it.
 | `cuqml/_ir.py` | Reads a kernel's IR: what follows an argument's value, and angle arithmetic lifted into torch | the same section |
 | `cuqml/_bridge.py` | The Python side of the two CUDA-Q targets: takes the gates the plugin buffers, owns the state | its module docstring |
 | `cuqml/cute/nvqir_cuqml.cpp` | The NVQIR plugin CUDA-Q loads. Holds no state: buffers gates and calls `_bridge` | its header comment |
+| `cuqml/cute/nvqir.py`, `cuqml.yml`, `cuqml-tensornet.yml` | The target build and the two target files: at `import cuqml`, builds the four plugins where they are stale and installs them with the target files into CUDA-Q's tree | its module docstring |
 | `cuqml/core/circuit.py`, `gates.py`, `state.py` | The circuit builder, the gate matrices, the batched state vector | their module docstrings |
 | `cuqml/core/compiler.py` | Fuses and schedules a circuit into kernel operations, and applies them: the state vector's forward pass | [how-it-works.md](how-it-works.md) › *The kernels* |
 | `cuqml/core/autograd.py` | State vector: expectation values, the adjoint sweep, parameter shift | [how-it-works.md](how-it-works.md) › *The gradient* |
@@ -43,9 +44,9 @@ table restates none of it.
 | `cuqml/core/kernels/` | Dispatch from an operation's name to its kernel | its module docstrings |
 | `cuqml/cute/ops.py` | Finds the toolchain, builds and loads the kernels, wraps each one | `README.md` › *Install* |
 | `cuqml/cute/csrc/` | The CUDA kernels | [how-it-works.md](how-it-works.md) › *The kernels* |
-| `verify/` | The checks, the two target files and the target build | [procedure.md](procedure.md), part A |
+| `verify/` | The checks | [procedure.md](procedure.md), part A |
 | `benchmarks/` | The sweeps, their CSV files and figures | [procedure.md](procedure.md), part B |
-| `docs/` | The API reference, how the engine works and these records; the generated page and, under `docs/src/`, what generates it | `docs/src/CONTRACT.md` |
+| `docs/` | The API reference, how the engine works and these records; the generated page and, under `docs/src/`, what generates it; and `conf.py`, `index.md` and `benchmarks.md`, the documentation site `.github/workflows/docs.yml` builds and publishes | `docs/src/CONTRACT.md`, `docs/conf.py` |
 | `skills/cuqml-guide/` | The guide to using cuqml | its `SKILL.md` |
 
 Dependencies point one way. `_torch.py` uses `_ir.py`, `_bridge.py`, `core/` and

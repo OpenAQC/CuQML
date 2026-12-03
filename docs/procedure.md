@@ -37,11 +37,11 @@ The verifier changes nothing. It runs, judges and reports.
 - A CUDA GPU, and the versions `README.md` › *Install* lists. Results on other versions are
   reported as such.
 - A clean checkout of the commit under test: `git status` shows nothing modified.
-- `pip install -e .`, then `python verify/build_backend.py`. That builds the four plugins and
-  installs them, with the two target files, into the CUDA-Q installation. Where that tree is
-  not writable, as in the stock image, the step uses `sudo`. Where CUDA-Q came from a wheel
-  that ships no NVQIR headers, as from 0.16 on, it fetches them once into `build/`, which
-  needs network access.
+- `pip install -e .`, then `python -c "import cuqml"`. The first import builds the four
+  plugins and installs them, with the two target files, into the CUDA-Q installation. Where
+  that tree is not writable, as in the stock image, it uses password-free sudo, `sudo -n`.
+  Where CUDA-Q came from a wheel that ships no NVQIR headers, as from 0.16 on, it fetches
+  them once into `~/.cache/cuqml`, which needs network access.
 - In anything you write yourself, `import cuqml` before `import cudaq`.
 
 ### A4. The scripts
@@ -53,7 +53,7 @@ that changes underneath fails a script instead of quietly producing wrong number
 say where a script departs from that.
 
 ```bash
-python verify/build_check.py               # the kernels build and run here
+python verify/build_check.py               # the kernels build and run here; the targets rebuild when stale
 python verify/gate_support.py              # every gate, amplitude-for-amplitude vs qpp-cpu
 python verify/verify_api.py                # sample / observe / get_state / run
 python verify/sampling.py                  # sample_batch vs cudaq.sample, exactly and statistically
@@ -73,7 +73,7 @@ Run `build_check.py` first: it fails fast on a broken toolchain. The rest run in
 
 | Script | What it checks | Reference | Bar | Note |
 |---|---|---|---|---|
-| `build_check.py` | The kernels build, and one runs | A fixed value: `<Z_0>` is 1 on the all-zero state | 1e-6, in the script | A build check, not a check of results |
+| `build_check.py` | The kernels build, and one runs. The targets, each import in a process of its own: current, `import cuqml` builds nothing, and what its check costs is timed; stale, it rebuilds them, replacing all six installed files, its line saying it is done ending "with sudo" exactly where this user cannot write the tree, and a new process selects all four builds; a target file replaced by a copy of itself, the stamp untouched, it rebuilds them, giving that file as the reason; with the check holding the tree's lock, it says it is waiting, and once the lock is released builds once, or nothing where the targets were made current while it waited; with `cudaq` imported first, it rebuilds them and refuses the import, naming the order, and refuses every later import of `cuqml` or `cuqml._bridge` in that process, and where that build fails, the next import in that process after a new process has rebuilt them; in a tree this user cannot write, with a `sudo` that refuses, it refuses naming the tree | A fixed value: `<Z_0>` is 1 on the all-zero state; for the targets, the stamp the build writes and the simulators `cudaq.set_target` loads | 1e-6, in the script | A build check, not a check of results. The verdict says how many of the eight target checks were judged. The last is not judged where this user can write the tree, as root can; any other not judged fails the run. Each target check leaves the targets current |
 | `gate_support.py` | Gate constructs on `cuqml`, amplitude for amplitude; controls in any order; a custom operation under a built-in gate's name; a non-unitary operation and a repeated control refused | `qpp-cpu` | `TOL`, 1e-4 | A construct the target refuses is printed as unsupported and does not fail the run, except on the control-order rows and the eleven custom-operation name kernels, which are not rows of the table; five of those run in a process of their own. Two measurement rows are only run, not compared |
 | `verify_api.py` | `cudaq.get_state`, `observe` and the state accessors; `cudaq.sample` and `run`; a kernel let go leaves nothing behind | `qpp-cpu` for the first three; fixed expectations for `sample` and `run` | `TOL`, 2e-4; 0.05 for `sample`, in the script | Runs on `cuqml` at fp32 only, except the last check, which goes over all four builds |
 | `sampling.py` | `sample_batch` against `cudaq.sample`: exactly where the outcome is certain, statistically elsewhere | `qpp-cpu` | `TOL`, 2e-4; statistical bars are CUDA-Q's own spread times `MARGIN`, 2.0; two checks use 0.05 | |
@@ -135,14 +135,13 @@ A bar is never loosened and a check never removed to turn a failure into a pass.
 ### A8. Cleanup
 
 A run leaves nothing that git tracks: `git status` stays clean. In the tree it leaves files
-git ignores: `build/`, which holds the built plugins and any fetched headers,
-`cuqml.egg-info/` and `__pycache__/`. Outside the tree it leaves:
+git ignores: `cuqml.egg-info/` and `__pycache__/`. Outside the tree it leaves:
 
-- the four plugins and two target files in the CUDA-Q installation, which the next build
-  replaces; there is no uninstall step;
+- the four plugins, two target files and the build's stamp in the CUDA-Q installation, which
+  the next build replaces; there is no uninstall step;
 - the editable install of `cuqml`;
-- the kernels' compiled extension in torch's extension cache, and up to two symlinks under
-  `~/.cache/cuqml`.
+- the kernels' compiled extension in torch's extension cache, and under `~/.cache/cuqml` up
+  to two symlinks and, where CUDA-Q came from a wheel, the NVQIR headers fetched for it.
 
 Release the GPU when you are done.
 

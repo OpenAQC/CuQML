@@ -48,7 +48,7 @@ Not all of it: {{cite:docs/known-limits.md}} lists more. Each row ends where the
 | {{id:not-device}} | moving a tensor to the GPU for the caller | refused | `.cuda()` | {{ref:prb-cpu-tensor}}, {{ref:prb-layer-on-cpu}} | {{cite:verify/arguments.py::check_boundary_refusals}} |
 | {{id:not-spill-or-slice}} | what does not fit — one row, a batch of whole states, a contraction: no host spill, no sliced contraction; a batch of expectation values or of shots on the state vector runs in slices ({{cite:verify/gradients.py::check_oversized_observe}}, {{cite:verify/sampling.py::check_slices}}) | refused | what the message names | {{ref:ref-memory-width}}, {{ref:ref-memory-batch}}, {{ref:ref-memory-depth}} | {{cite:verify/gradients.py::check_oversized_remedy}}; {{cite:verify/tensornet.py::check_refusal_remedies}} |
 | {{id:not-auto-target}} | choosing the engine by qubit count | absent | name the target | {{ref:ref-memory-width}} | {{cite:README.md › The tensor-network target}} |
-| {{id:not-cpu}} | CPU execution | absent | `qpp-cpu` | the targets table at {{ref:call-targets}} | {{cite:verify/cuqml.yml}} |
+| {{id:not-cpu}} | CPU execution | absent | `qpp-cpu` | the targets table at {{ref:call-targets}} | {{cite:cuqml/cute/cuqml.yml}} |
 | {{id:not-many-gpus}} | several GPUs | absent | — | cited only | {{cite:docs/known-limits.md}} |
 | {{id:not-tn-whole-state}} | tensor network: the whole state | refused | `cuqml` | {{ref:ref-tn-whole-state}}, {{ref:ref-tn-layer-state}}, {{ref:ref-tn-get-state}} | {{cite:README.md › The tensor-network target}} |
 | {{id:not-tn-collapse}} | tensor network: a collapse in a kernel | refused | `cuqml` | {{ref:ref-tn-run}} | {{cite:verify/tensornet.py::check_torch_refusals}} |

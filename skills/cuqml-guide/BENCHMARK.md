@@ -122,8 +122,10 @@ The last two differ from them in engine, analysts and tasks, and compare with ea
 ## What is in this folder
 
 `SKILL.md` is v5, byte for byte the file the edited round's writers were given, frontmatter
-and all. The three negative cases of `evals/evals.json` were not run, and its other sixteen
-positive cases were last run with v3 or v4, on the engine of 8fd4077.
+and all, but for two parts rewritten since, when `import cuqml` took over the targets' build:
+its *Set up* section, and the comment on `import cuqml` in *A correct script*. No round has
+run those two. The three negative cases of `evals/evals.json` were not run, and its other
+sixteen positive cases were last run with v3 or v4, on the engine of 8fd4077.
 
 ## Freshness
 

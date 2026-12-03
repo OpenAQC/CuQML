@@ -2,7 +2,7 @@ name: ~Build sdist and wheel
 
 # Reusable: builds the sdist and the one wheel, checks them, and uploads both as the
 # artifact `dist`. cuqml ships its kernels as source -- they are JIT-built at first use,
-# and verify/build_backend.py compiles nvqir_cuqml.cpp against the local CUDA-Q install --
+# and the first `import cuqml` compiles nvqir_cuqml.cpp against the local CUDA-Q install --
 # so the wheel is pure Python and needs no CUDA toolkit to build.
 
 on:

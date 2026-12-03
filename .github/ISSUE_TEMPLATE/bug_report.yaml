@@ -74,8 +74,9 @@ body:
       label: Environment
       description: |
         Please give the actual version numbers, and for cuqml built from source the
-        first 7-8 characters of the commit hash. `python verify/build_backend.py --check`
-        reports the state of the installed backend.
+        first 7-8 characters of the commit hash. Add what `python -c "import cuqml"`
+        prints: nothing where its targets are current, else the lines that say it built
+        them, or the error that says what it could not do.
       # Keep the trailing spaces on the following lines
       value: |
         - **cuqml version or commit**:

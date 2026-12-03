@@ -264,9 +264,9 @@ def _require_backend_available() -> None:
 
     if not cute_available():
         raise RuntimeError(
-            "cuqml target: the CuTe backend is not available. Build it with "
-            "`python verify/build_backend.py` and check the toolchain "
-            "(g++, ninja, CUDA headers)."
+            "cuqml target: the CuTe backend is not available. Its kernels compile at "
+            "first use, which needs ninja on PATH and a CUDA installation with bin/nvcc: "
+            "check the toolchain (g++, ninja, CUDA headers)."
         )
 
 

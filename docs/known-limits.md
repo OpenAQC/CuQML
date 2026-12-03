@@ -173,3 +173,17 @@ and what to write instead.
 - **For sampling on the state vector, `cuqml`, at 25 qubits or more, use `option="fp64"`.**
   At fp32, the default, sampled frequencies drift from the exact ones as the state grows; at
   fp64 they do not.
+- **A CUDA-Q installation that this user cannot write, without password-free sudo, cannot
+  take the targets.** CUDA-Q reads targets only from its own tree, so `import cuqml` installs
+  them there; where it cannot, the import fails naming the tree, and the command its owner
+  runs after each install or upgrade of cuqml or CUDA-Q to install them.
+- **A process can go on with the targets it read before a rebuild, unrefused.** CUDA-Q reads
+  its targets once, when `cudaq` is imported, so a process that imported `cudaq` before cuqml
+  is refused where its own import of cuqml finds the targets stale, and at every import
+  after that. Two cases are not caught. A process that imported `cudaq`, or loaded the
+  plugin, before another process rebuilt the targets goes on with what CUDA-Q read: its
+  imports of cuqml after the rebuild find the targets current, and any part of cuqml it
+  imports after an upgrade is the upgraded one. And a program compiled with nvq++ has no
+  `cudaq` module, so where its plugin was stale, the import of cuqml it makes rebuilds the
+  targets and is not refused, while the program runs the plugin it loaded. Start such a
+  process again after upgrading cuqml or CUDA-Q.

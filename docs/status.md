@@ -2,7 +2,7 @@
 
 Where development stands, for whoever picks it up next. Read it before starting; bring it up
 to date before stopping ([development.md](development.md) §6). Last brought up to date on
-2026-12-02.
+2026-12-03.
 
 ## 1. Baseline
 
@@ -23,7 +23,7 @@ the run is recorded in section 3. *Accepted* means the human approved it.
 
 | Area | Implemented | Verified | Accepted |
 |---|---|---|---|
-| State vector, `cuqml`, fp32 and fp64 | Yes | Part A at `bb8a2d4`, the last commit that changes code: Pass (section 3) | Not recorded |
+| State vector, `cuqml`, fp32 and fp64 | Yes | Part A at `53385b0`, whose `cuqml/` and `verify/` the commit after `bf5393a` holds unchanged: Pass (section 3) | Not recorded |
 | Tensor network, `cuqml-tensornet`, fp32 and fp64 | Yes | The same run | Not recorded |
 | Generated page, `docs/cuqml-beside-cudaq.md` | Yes, generated at `0101939` | Its own run is recorded (section 3) | Not recorded |
 | Guide, `skills/cuqml-guide/SKILL.md` | Yes | Tested on the nine tasks this branch's changes bear on, before its edits and as it stands after them, judged on `f928efe`'s engine; its scripts print the same lines on `bb8a2d4`'s, warnings aside (`BENCHMARK.md`, `1655e24`). Its other sixteen positive tasks were last run with an earlier text, its three negative cases never | Not recorded |
@@ -43,6 +43,10 @@ One row per run, added as [procedure.md](procedure.md) §A6 says.
 | `f928efee6759bbe2ea5232e1ce1efacaea628b1a` | run 2026-12-01 | RTX 5090, CUDA-Q 0.16.0, torch 2.12.0+cu130 | The 14 scripts of [procedure.md](procedure.md) §A4, `build_check.py` first, each in a container of its own of the project image; `verify/qkan/cuqml_solver.py` in the image `verify/qkan/Dockerfile` builds, on CUDA-Q 0.16.0 from its wheel, torch 2.13.0+cu132 and qkan 0.2.3 | Pass: every script exited 0, none skipped or stopped early, `git status` clean before and after each; 4179 rows, 4172 ok and none failed, the other 7 judging nothing (`measure.py`'s 6 timings, and `gate_support.py`'s mid-circuit measurement, which `qpp-cpu` refuses too). QKAN exited 0: its 6 solver cases, the layer and the fit agree, 8 rows ok | `docs/src/sample.py`, the generated page's run, which sits beside the set |
 | `bb8a2d4624d8003dfc16c7e1035eba686643623a` | committed and run 2026-12-02 | RTX 5090, CUDA-Q 0.16.0, torch 2.12.0+cu130 | The 14 scripts of [procedure.md](procedure.md) §A4, each in a container of its own from the project image; `verify/qkan/cuqml_solver.py` in the image `verify/qkan/Dockerfile` builds (CUDA-Q 0.16.0 from its wheel, torch 2.13.0+cu132, qkan 0.2.3) | Pass: every script exited 0, none was skipped or stopped early, and `git status` was clean before and after each. 4225 rows ok, 0 failed; 8 judge nothing (`measure.py`'s 6 timings, and `gate_support.py`'s 2 measurement rows, one only run and one n/a). QKAN: 8 rows ok, 0 failed | Nothing |
 | `010193914df48047eddbfe246b5f8c8453d1eedd` | run 2026-12-02 | RTX 5090, CUDA-Q 0.16.0, torch 2.12.0+cu130 | `docs/src/sample.py` | 126 checks, 22 refusals, 7 probes, 3 child runs and 7 tripwires, none failed; stored in `docs/src/run.json` | Every script under `verify/`: this commit's code is `bb8a2d4`'s, whose run is above |
+| `9a6c2339518d875102c2486899bd43983cadd58a`, a first form of `53385b0` (below) | run 2026-12-03 | RTX 5090, CUDA-Q 0.16.0, torch 2.12.0+cu130 | The 14 scripts of [procedure.md](procedure.md) §A4, `build_check.py` first, each in its own container of the project image after §A3's setup: `pip install -e .`, then `python -c "import cuqml"`, which built the targets and installed them into `/opt/nvidia/cudaq` with `sudo -n`. Also `verify/qkan/cuqml_solver.py`, in the image `verify/qkan/Dockerfile` builds (CUDA-Q 0.16.0 from its wheel, torch 2.13.0+cu132, qkan 0.2.3), after `python3 -c "import cuqml"` | Pass: every script exited 0, none was skipped or stopped early, and `git status` was clean before and after each. 4229 rows ok and 0 failed. 8 rows judge nothing: `measure.py`'s 6 timings, and `gate_support.py`'s 2 measurement rows, one only run and one n/a. All four of `build_check.py`'s target checks were judged, the unwritable-tree check included. QKAN: 8 rows ok, 0 failed | `docs/src/sample.py`, the generated page's run, which sits beside the set |
+| `a5b13f9eaf01d9fe3f99c12c3dcf147f47f17071`, a second form of `53385b0` (below) | run 2026-12-03 | RTX 5090, CUDA-Q 0.16.0, torch 2.12.0+cu130 | The 14 scripts of [procedure.md](procedure.md) §A4, `build_check.py` first, each in its own container of the project image; `verify/qkan/cuqml_solver.py` in the image `verify/qkan/Dockerfile` builds (CUDA-Q 0.16.0 from its wheel, torch 2.13.0+cu132, qkan 0.2.3) | Pass: every script exited 0, none was skipped or stopped early, and `git status` was clean before and after each. 4230 rows ok, 0 failed; 8 judge nothing (`measure.py`'s 6 timings, and `gate_support.py`'s 2 measurement rows: one only run, one n/a). `build_check.py`: the kernel ran, and its target checks were 5 of 5 judged, all ok. QKAN: 8 rows ok, 0 failed | `docs/src/sample.py`, the generated page's run, which sits beside the set |
+| `cd9f68b08aacab3f817e31056ea2918e62257aa2`, a third form of `53385b0` (below) | run 2026-12-03 | RTX 5090, CUDA-Q 0.16.0, torch 2.12.0+cu130 | The 14 scripts of [procedure.md](procedure.md) §A4, `build_check.py` first, each in a container of its own from the project image; `verify/qkan/cuqml_solver.py` in the image `verify/qkan/Dockerfile` builds (CUDA-Q 0.16.0 from its wheel, torch 2.13.0+cu132, qkan 0.2.3) | Pass: every script exited 0, none was skipped or stopped early, and `git status` was clean before and after each. 4233 rows ok, 0 failed; 8 judge nothing (`measure.py`'s 6 timings, and `gate_support.py`'s 2 measurement rows, one only run and one n/a). `build_check.py` judged 8 of its 8 target checks, all ok. QKAN: 8 rows ok, 0 failed | `docs/src/sample.py`, the generated page's run, which sits beside the set |
+| `53385b0220557ec5eb0f0fd9e04e43a39ff7d760` | run 2026-12-03 | RTX 5090, CUDA-Q 0.16.0, torch 2.12.0+cu130 | The 14 scripts of [procedure.md](procedure.md) §A4, `build_check.py` first. Each ran in its own container of the project image, after §A3's `pip install -e .` and `python -c "import cuqml"`. `verify/qkan/cuqml_solver.py` ran in the image `verify/qkan/Dockerfile` builds (CUDA-Q 0.16.0 from its wheel, torch 2.13.0+cu132, qkan 0.2.3) | Pass: every script exited 0, none was skipped or stopped early, and `git status` was clean before and after each. 4233 rows ok, 0 failed. 8 judge nothing: `measure.py`'s 6 timings, and `gate_support.py`'s 2 measurement rows (one only run, one n/a). `build_check.py` judged 8 of its 8 target checks, all ok. QKAN: 8 rows ok, 0 failed | `docs/src/sample.py`, the generated page's run, which sits beside the set. It was not asked for in this verification |
 
 `b04ee2a` and `a25f872` are the last two forms of `6bbaee1`, the fix of section 3.3 of the
 reviewer's report, each verified by a fresh agent as it stood; neither is in this branch's
@@ -54,6 +58,13 @@ differs. `b04ee2a` differs from `a25f872` in `cuqml/_ir.py` and `cuqml/_torch.py
 message, 4226 rows ok, count it ok: the counters differ, not the results. What the other code
 commits' messages say of their runs is their author's: a claim, not a record. No run's output
 is kept in the repository: these rows are the record.
+
+`53385b0`, the commit that builds the CUDA-Q targets at the first import of cuqml, was
+squashed before anything was pushed, with the README, these rows and the documentation
+site, into the one commit that follows `bf5393a`, whose `cuqml/` and `verify/` are
+`53385b0`'s, byte for byte. `9a6c233`, `a5b13f9` and `cd9f68b` are earlier forms of
+`53385b0`, each amended after a review found gaps and each verified by a fresh agent as
+it stood. None of the four is in this repository's history.
 
 ## 4. Open items
 
@@ -292,8 +303,6 @@ Fixing these changes code files, so it is a change of its own, with its own veri
   down and not used (`cuqml/cute/ops.py:377`).
 - `cuqml/__init__.py:32`: says "all three" cost one adjoint sweep. The lines above it list four
   calls, and `sample_batch` takes no gradient.
-- `cuqml/cute/__init__.py:3`: says a backend is one directory plus one target file. The target
-  files are in `verify/`.
 - `verify/gate_support.py:13`: says the README table is a copy of its output. The README has
   no such table.
 - `cuqml/cute/csrc/layout.cuh:27-28`: says the kernels stride over the batch. Past 65,535
@@ -352,7 +361,7 @@ under *Repository*.
 - The 14 scripts are run by hand. There is no runner and no CI, and no run's output is kept in
   the repository.
 - `verify/verify_backend_selection.py:32-34` covers one of the four builds.
-- `verify/build_check.py:47-52` compares with a value written by hand.
+- `verify/build_check.py:71-76` compares with a value written by hand.
 - Each acceptance bar is set inside its script, most as a constant at the top.
   [procedure.md](procedure.md) names them; no specification sets them.
 - Several checks reach into the engine's private names, `verify/gradients.py`,
@@ -431,7 +440,7 @@ under *Repository*.
   them `np.float32`, gives capturing the value from Python as the remedy, where line 316
   refuses an angle computed from a captured `np.float32` (recorded only here).
 - [procedure.md](procedure.md) writes `2**25` and `2**23` bare in §A4's row for
-  `verify/equivalence.py` (line 81), and [api.md](api.md) `-2**63` to `2**63 - 1` (line 330):
+  `verify/equivalence.py` (line 81), and [api.md](api.md) `-2**63` to `2**63 - 1` (line 334):
   CommonMark renders what lies between each pair of asterisks bold, "25 and 2" and "63 to 2"
   (recorded only here).
 - [known-limits.md](known-limits.md) (line 48) leaves unjudged a read in a loop whose start or
@@ -456,11 +465,12 @@ under *Repository*.
 - `SKILL.md` still calls `README.md` the reference (line 24); the reference is now
   `docs/api.md`. `1655e24`'s message names it among what that commit left out, as outside the
   series.
-- `SKILL.md`'s row for a tensor handed to an `int` or other fixed argument (line 103) gives one
+- `SKILL.md`'s row for a tensor handed to an `int` or other fixed argument (line 97) gives one
   remedy, one plain value; [api.md](api.md)'s (line 329) also gives the one for a value per
   row, a call per value with the rows that share it (found when the guide's commit was
   reviewed; recorded only here). Either edit, this one or the one above, would leave `SKILL.md`
-  other than the text the edited round tested, which `BENCHMARK.md` says it is, byte for byte.
+  other than the text the edited round tested, which `BENCHMARK.md` says it is, byte for byte,
+  outside the two parts it names.
 - `evals/evals.json`'s teleportation ground truth (line 125) says that `observe_batch`, "like
   `cudaq.observe`", refuses any kernel that contains `mz`. Since `676d383` the two differ where
   a called kernel's `mz` runs; the case's own kernel measures in its own body, so its

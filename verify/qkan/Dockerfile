@@ -72,7 +72,7 @@ RUN python3 -m pip install --break-system-packages --no-cache-dir \
 #
 # 0.16.0 is the version the root Dockerfile's base image ships, so a QKAN result that
 # differs cannot be CUDA-Q differing underneath it. Its wheel ships no NVQIR headers, so
-# verify/build_backend.py fetches them, once, from CUDA-Q's source at the wheel's commit.
+# the first `import cuqml` fetches them, once, from CUDA-Q's source at the wheel's commit.
 RUN python3 -m pip install --break-system-packages --no-cache-dir \
         "cuda-quantum-cu13==0.16.0"
 
@@ -108,8 +108,8 @@ RUN QKAN_SKIP_CUDA_BUILD=TRUE python3 -m pip install \
 # is the mapping, not the source, and a container started without the mount then fails on
 # import instead of silently running a snapshot frozen at build time.
 #
-# cuqml is imported first on purpose -- it loads torch's compiler stack while that is still
-# safe, and warns if cudaq and torch got there ahead of it.
+# cuqml is imported first on purpose -- it builds its CUDA-Q targets into the wheel's tree
+# before cudaq reads them, and loads torch's compiler stack while that is still safe.
 COPY pyproject.toml /work/pyproject.toml
 COPY cuqml /work/cuqml
 RUN python3 -m pip install --break-system-packages --no-cache-dir -e /work \

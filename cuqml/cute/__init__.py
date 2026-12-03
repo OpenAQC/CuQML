@@ -1,5 +1,6 @@
-"""The CuTe backend: kernels, their JIT build, and the NVQIR plugin source.
+"""The CuTe backend: kernels, their JIT build, the NVQIR plugin source, its build and its
+two target files.
 
-Self-contained by design — a backend is one directory plus one target `.yml`, so adding
+Self-contained by design — a backend is one directory, its target files in it, so adding
 or removing one is a directory operation.
 """

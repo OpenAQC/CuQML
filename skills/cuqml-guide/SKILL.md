@@ -31,24 +31,18 @@ cuqml needs a CUDA GPU and CUDA-Q. From a checkout of the repository, with Docke
 docker build -t cuqml .
 docker run --rm -it --gpus all -v "$PWD":/work -w /work cuqml   # the entrypoint is bash -l
 pip install -e .
-python verify/build_backend.py   # registers cuqml and cuqml-tensornet with CUDA-Q
+python -c "import cuqml"   # builds cuqml and cuqml-tensornet, and registers them with CUDA-Q
 ```
 
 Without Docker, and for the versions everything was verified on, follow `README.md` ›
-*Install*. Until `verify/build_backend.py` has run, neither target can be selected. Then check
-that the kernels build and run on this machine:
-
-```bash
-python verify/build_check.py
-```
-
-The kernels are compiled at first use, so a first call is slow; that check gets it out of the
-way.
+*Install*. Until `import cuqml` has run once, neither target can be selected. The kernels are
+compiled at their first call, so a first call is slow: run `README.md`'s Quick start once to
+get it out of the way.
 
 ## A correct script
 
 ```python
-import cuqml                     # FIRST. With cudaq first, the first torch optimiser raises ImportError
+import cuqml                     # FIRST. With cudaq first, this import raises when its targets needed a build, and the first torch optimiser raises ImportError
 import cudaq
 import torch
 

@@ -15,7 +15,7 @@
 //       nvqir_cuqml.cpp -o libnvqir-cuqml_sv_fp32.so \
 //       -L$CUDA_QUANTUM_PATH/lib -lnvqir -lcudaq-common -lpython3.12
 //
-// verify/build_backend.py does exactly this.
+// nvqir.py, beside this file, does exactly this, at the first `import cuqml`.
 
 #include "nvqir/CircuitSimulator.h"
 

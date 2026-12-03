@@ -2276,8 +2276,8 @@ def _kinds(kernel) -> tuple[str, ...]:
                 raise RuntimeError(
                     f"cuqml: argument {i} of kernel '{kernel.name}' is {t}, list[float] as "
                     f"CUDA-Q spelled it before 0.16, and cuqml reads 0.16's IR. Install "
-                    f"CUDA-Q 0.16 or newer, then rebuild with "
-                    f"`python verify/build_backend.py`."
+                    f"CUDA-Q 0.16 or newer: the next `import cuqml` rebuilds the targets "
+                    f"for it."
                 )
             else:
                 raise TypeError(

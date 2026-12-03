@@ -54,7 +54,11 @@ Import cuqml **before** cudaq: CUDA-Q embeds LLVM and so does triton, which torc
 lazily, with `torch._dynamo` — constructing an optimiser is enough, and so is
 `torch.compile` or `torch.use_deterministic_algorithms`. Importing cuqml first loads it
 while that is still safe; in the other order that import raises an `ImportError` saying
-so, where it would abort the process. Nothing else about the order matters.
+so, where it would abort the process. Importing cuqml first also builds the two targets,
+where they are missing or stale, before CUDA-Q reads its targets, which it does once, at
+`import cudaq`; with cudaq first, such a build still runs and the import raises an
+`ImportError`, as does every later import of cuqml in that process, since that process
+cannot use the targets. Nothing else about the order matters.
 
 ### Precision
 

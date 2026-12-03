@@ -32,11 +32,23 @@ interop. One import brings in everything it offers:
 All three are batched over data samples and cost one adjoint sweep for the whole batch.
 ``sample``, ``run`` and CUDA-Q's own optimisers come from CUDA-Q, on the cuqml target.
 
-Import cuqml before cudaq. CUDA-Q embeds LLVM and so does triton, which torch loads
-lazily, with torch._dynamo: constructing an optimiser is enough to ask for it. Importing
-cuqml first loads it while that is still safe. In the other order that import is refused,
-with an ImportError saying so, where it would abort the process. Nothing else about the
-order matters, and there is no environment to configure.
+The first import builds the two targets, ``cuqml`` and ``cuqml-tensornet``, in a few
+seconds, or about half a minute the first time where CUDA-Q came from pip and its headers
+are fetched, and installs them into the CUDA-Q this Python imports, where cudaq.set_target
+finds them; it builds them again whenever CUDA-Q or cuqml changes, and says so on stderr
+each time. Where CUDA-Q's tree is root-owned it installs with password-free sudo, never
+asking for a password; where CUDA-Q came from pip, it fetches CUDA-Q's NVQIR headers once,
+which needs network access. Every other import only checks that the targets are current.
+cuqml/cute/nvqir.py does this.
+
+Import cuqml before cudaq. CUDA-Q reads its targets once, when cudaq is imported, so where
+a build was needed and cudaq came first, the import installs the targets and then raises
+an ImportError, as does every later import of cuqml in that process: it cannot use them.
+And CUDA-Q embeds LLVM and so does triton, which torch loads lazily, with torch._dynamo:
+constructing an optimiser is enough to ask for it. Importing cuqml first loads it while
+that is still safe. In the other order that import is refused, with an ImportError saying
+so, where it would abort the process. Nothing else about the order matters, and there is
+no environment to configure.
 """
 
 import sys
@@ -81,6 +93,11 @@ def _prepare_torch() -> None:
 
 
 _prepare_torch()
+
+# The standard library alone: a build, where one is needed, runs in a child process.
+from cuqml.cute import nvqir as _nvqir  # noqa: E402
+
+_nvqir.ensure()
 
 
 def __getattr__(name: str):

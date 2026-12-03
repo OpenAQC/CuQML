@@ -47,7 +47,8 @@ NVIDIA/cuda-quantum's `skills/cudaq-guide/evals/EVAL.md`.
   an isolated workspace has no GPU and no cuqml build, and cannot run the script. No
   `ground_truth` states a number that depends on a random draw.
 - Every positive case was also run: `BENCHMARK.md` says how, and what came of it. Running an
-  answer needs a GPU, CUDA-Q 0.16 and cuqml built (`python verify/build_backend.py`).
+  answer needs a GPU, CUDA-Q 0.16 and cuqml installed, its targets built by a first
+  `import cuqml`.
 - The negative cases set `expected_skill: null` and `should_trigger: false`. They were
   written for routing and have not been run.
 - `config.yml` follows `skills/cudaq-guide/evals/config.yml` key for key. It has not been run

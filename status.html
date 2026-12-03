@@ -115,15 +115,14 @@ to date before stopping (<a class="reference internal" href="development.html"><
 <section id="baseline">
 <span id="1-baseline"></span><h2>1. Baseline<a class="headerlink" href="#baseline" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p><strong>Branch from:</strong> <code class="docutils literal notranslate"><span class="pre">issue-fixes</span></code>, once it is pushed (section 5). It is <code class="docutils literal notranslate"><span class="pre">docs-restructure</span></code>
-(<code class="docutils literal notranslate"><span class="pre">01f45ce873eaa80b3035d6e23e605d7a42b9be7b</span></code>) plus the series section 6 lists under it:
-sixteen commits that change code, which fix the six issues of the reviewer’s report of
-2026-11 and what fixing them found, add one capability, fixed arguments, and delete five
-pieces of unused code, four of them listed in this file and the fifth in the report; then
-the guide, the generated page and the published tables brought up to date, and this file.
-It is the newest of fourteen branches stacked one on another, and holds all of them.</p></li>
-<li><p><strong>The default branch, <code class="docutils literal notranslate"><span class="pre">main</span></code>, is 120 commits behind it</strong> (<code class="docutils literal notranslate"><span class="pre">3573dfa</span></code>). It has no
-tensor-network target, no fp64, no <code class="docutils literal notranslate"><span class="pre">docs/</span></code> and no <code class="docutils literal notranslate"><span class="pre">skills/</span></code>.</p></li>
+<li><p><strong>Branch from:</strong> <code class="docutils literal notranslate"><span class="pre">main</span></code>. Its first commit, <code class="docutils literal notranslate"><span class="pre">bf5393a</span></code>, imported as files the source
+repository’s <code class="docutils literal notranslate"><span class="pre">issue-fixes</span></code> series, which section 6 lists: sixteen commits that change code,
+which fix the six issues of the reviewer’s report of 2026-11 and what fixing them found, add
+one capability, fixed arguments, and delete five pieces of unused code, four of them listed
+in this file and the fifth in the report; then the guide, the generated page and the
+published tables brought up to date, and this file. The commits section 6 and section 3 cite
+are that repository’s, and are not in this one’s history.</p></li>
+<li><p><strong>Released:</strong> <code class="docutils literal notranslate"><span class="pre">04f0bfc</span></code>, tag <code class="docutils literal notranslate"><span class="pre">v0.1.0</span></code>, cuqml 0.1.0 on PyPI.</p></li>
 </ul>
 </section>
 <section id="state">
@@ -166,7 +165,7 @@ the run is recorded in section 3. <em>Accepted</em> means the human approved it.
 </tr>
 </tbody>
 </table>
-<p>None of the changes in section 6 is on the default branch.</p>
+<p>Every change in section 6 is on <code class="docutils literal notranslate"><span class="pre">main</span></code>, imported as files in <code class="docutils literal notranslate"><span class="pre">bf5393a</span></code>.</p>
 </section>
 <section id="verification-runs">
 <span id="3-verification-runs"></span><h2>3. Verification runs<a class="headerlink" href="#verification-runs" title="Link to this heading"></a></h2>
@@ -632,10 +631,7 @@ would run again.</p></li>
 <section id="repository">
 <h3>Repository<a class="headerlink" href="#repository" title="Link to this heading"></a></h3>
 <ul class="simple">
-<li><p>There is no license file.</p></li>
-<li><p>The package version has been <code class="docutils literal notranslate"><span class="pre">0.1.0</span></code> since <code class="docutils literal notranslate"><span class="pre">a7a12b5</span></code> (2026-08-22), through every change in
-section 6.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">requirements.txt:24</span></code> pins pytest “for the test suite” and <code class="docutils literal notranslate"><span class="pre">pyproject.toml:15</span></code> requires it.
+<li><p><code class="docutils literal notranslate"><span class="pre">requirements.txt:24</span></code> pins pytest “for the test suite” and <code class="docutils literal notranslate"><span class="pre">pyproject.toml:22</span></code> requires it.
 There is no test suite.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">pyproject.toml:11</span></code> asks for <code class="docutils literal notranslate"><span class="pre">torch&gt;=2.0</span></code>; the kernels build against torch 2.12’s headers
 (<code class="docutils literal notranslate"><span class="pre">cuqml/cute/ops.py:280</span></code>).</p></li>
@@ -722,8 +718,11 @@ budget left (<code class="docutils literal notranslate"><span class="pre">010193
 <section id="next-action">
 <span id="5-next-action"></span><h2>5. Next action<a class="headerlink" href="#next-action" title="Link to this heading"></a></h2>
 <ol class="arabic simple">
-<li><p>Push <code class="docutils literal notranslate"><span class="pre">issue-fixes</span></code>, on the human’s yes.</p></li>
-<li><p>Open a draft pull request of it on <code class="docutils literal notranslate"><span class="pre">docs-restructure</span></code>, on a yes of its own.</p></li>
+<li><p>The 0.1.1 candidates that installing 0.1.0 from PyPI in a clean venv found, each on the
+human’s yes: README’s pip route naming <code class="docutils literal notranslate"><span class="pre">cuda-quantum-cu13==0.16.0</span></code>, where <code class="docutils literal notranslate"><span class="pre">cudaq==0.16.0</span></code>
+chose CUDA-Q’s CUDA 12 build; the kernels’ compiler chosen to match torch’s CUDA version,
+and named, where the host’s own <code class="docutils literal notranslate"><span class="pre">nvcc</span></code> on <code class="docutils literal notranslate"><span class="pre">PATH</span></code> was taken; the NVQIR headers fetched in
+parallel, where 67 fetched one at a time took most of an 88.6 s first import.</p></li>
 <li><p>Decide what happens to the guide’s test files.</p></li>
 <li><p>Fix the comments listed above, as a change of its own with a verification run.</p></li>
 </ol>
